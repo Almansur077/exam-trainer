@@ -1,0 +1,877 @@
+{
+ "id": "FB05",
+ "subject": "FB",
+ "n": 5,
+ "title_ru": "Недостатки ERP, контроль и реинжиниринг процессов (кейс FoxMeyer vs SAP)",
+ "title_en": "ERP Disadvantages, Controls and Process Redesign",
+ "source": "Lecture 5: ERP Challenges (slides) + SAP America hit with a $500M suit (Philadelphia Business Journal, 1998)",
+ "summary_ru": "Лекция о том, почему ERP может провалиться: ERP — это не просто софт, а организационно-техническое изменение, которое усиливает то, что уже есть в компании (хорошие процессы — в рычаг, плохие — в масштабированную слабость). Разбирается кейс FoxMeyer: внедрение SAP R/3 и автоматизации складов (Delta III), страх сотрудников, потери запасов $34M, банкротство в 1996 г. и иск на $500M к SAP. Важные идеи для экзамена: socio-technical failure, TCO (цена лицензии — только входной билет), разделение обязанностей (SoD), красные флаги процесса по Bradford и принцип Hammer & Champy «реинжиниринг до автоматизации».",
+ "exam_focus_ru": [
+  "ERP failure is socio-technical: «soft» (people, incentives, training, leadership, governance) и «technical» (system fit, data quality, integration, capacity, reliability) должны двигаться вместе.",
+  "Кейс FoxMeyer/SAP: R/3 обрабатывал лишь 10 000 транзакций за ночь против 420 000 у старой системы; иск $500M от конкурсного управляющего; $34M потерь запасов; банкротство в августе 1996.",
+  "TCO: лицензия — только entry fee; затраты на внедрение, данные/обучение, кастомизацию, апгрейды и поддержку; каждая кастомизация — будущая проблема апгрейда.",
+  "Segregation of duties: разделять custody of assets, authorization/approval и recording/reporting; ERP-контроли = roles, approvals, audit trails.",
+  "Hammer & Champy (1993): сначала реинжиниринг (ценность для клиента → оспорить допущения → перепроектировать end-to-end), потом IT/ERP — «Do not digitize waste».",
+  "Good business + ERP = leverage; weak process + ERP = scaled weakness; ERP — не стратегия, а усилитель и ограничение."
+ ],
+ "topics": [
+  {
+   "term": "ERP as an amplifier",
+   "kid_ru": "ERP — как громкоговоритель: если ты хорошо поёшь, тебя услышит весь стадион; если фальшивишь — фальшь тоже услышат все.",
+   "tech_ru": "Ключевая мысль лекции: ERP сильна именно потому, что меняет способ работы фирмы. Вопрос не «работает ли ERP?», а «что ERP усиливает?». Она масштабирует существующие процессы, данные и культуру — и хорошие, и плохие.",
+   "en": "ERP is powerful precisely because it changes how the firm works. The question is not 'Does ERP work?' It is 'What does ERP amplify?'",
+   "asked_as": [
+    "According to the lecture, the key question about ERP is ___",
+    "Why is ERP described as an amplifier?",
+    "ERP is a powerful constraint and a powerful ___"
+   ],
+   "trap_ru": "Не путай: лекция не говорит «ERP не работает». Она говорит, что ERP усиливает то, что уже есть.",
+   "example_ru": "Магазин с хаотичным учётом склада ставит ERP — теперь хаос видят и распространяют все отделы мгновенно."
+  },
+  {
+   "term": "Socio-technical failure",
+   "kid_ru": "Чтобы машина поехала, нужны и исправный мотор (техника), и водитель, который умеет и хочет ехать (люди). Сломается любое — машина стоит.",
+   "tech_ru": "Провал ERP — социотехнический: внедрение одновременно организационное и техническое изменение. SOFT: people, incentives, training, leadership, governance. TECHNICAL: system fit, data quality, integration, capacity, reliability. ERP успешна только когда обе стороны двигаются вместе.",
+   "en": "ERP failure is socio-technical: 'soft stuff' and 'technical stuff' must move together. ERP implementation is organizational + technical change.",
+   "asked_as": [
+    "Which of the following is a 'soft' factor of ERP implementation?",
+    "ERP implementation should be viewed as ___ change.",
+    "Which factor belongs to the TECHNICAL side of ERP success?"
+   ],
+   "trap_ru": "Data quality и capacity — это TECHNICAL, а incentives и governance — SOFT. Частая ловушка — отнести governance к техническим факторам.",
+   "example_ru": "Kaspi внедряет новую систему: сервера мощные (technical), но кассиров не обучили и им не объяснили бонусы (soft) — проект буксует."
+  },
+  {
+   "term": "FoxMeyer case",
+   "kid_ru": "Компания купила роботов на склад, а работники испугались, что их уволят, — расстроились, работали плохо, и товар портился и терялся.",
+   "tech_ru": "FoxMeyer Drugs (1990s) внедряла Delta III: ERP SAP R/3 + автоматизацию складов. Автоматизация угрожала рабочим местам → мораль рухнула → запасы повреждались; в кейсе сообщается о $34M потерь запасов. Урок: риск внедрения может исходить из стимулов и страха, а не только из софта (Scott, 1999, AMCIS).",
+   "en": "FoxMeyer: the 'soft stuff' became operational risk. Delta III ERP + warehouse automation; automation threatened jobs, morale collapsed, inventory was damaged; $34M inventory losses.",
+   "asked_as": [
+    "What was the main lesson of the FoxMeyer case according to the lecture?",
+    "In the FoxMeyer case, warehouse automation led to ___",
+    "How much inventory loss was reported in the FoxMeyer case?"
+   ],
+   "trap_ru": "Ловушка: думать, что FoxMeyer — чисто техническая неудача. Лекция подчёркивает «soft stuff» (страх потери работы, мораль) как операционный риск, хотя проблема мощности R/3 тоже была.",
+   "example_ru": "Склад Magnum ставит автоматические конвейеры, не объяснив персоналу, кто сохранит работу, — растёт саботаж и порча товара."
+  },
+  {
+   "term": "SAP lawsuit",
+   "kid_ru": "Продавец пообещал, что машина довезёт 420 пассажиров, а она везёт только 10. Компания разорилась, и её управляющий подал в суд на продавца.",
+   "tech_ru": "В 1998 г. конкурсный управляющий (Chapter 7 trustee) FoxMeyer Bart A. Brown Jr. подал иск на $500M к SAP America и SAP AG (а также отдельно на $500M к Andersen). Утверждалось, что R/3 не справлялся с объёмом транзакций: после доработки — 10 000 транзакций за ночь против 420 000 у заменяемой системы. FoxMeyer ($3.4B выручки, очень тонкая маржа) заключила контракт в сентябре 1993 с SAP, Andersen Consulting и Arthur Andersen, обанкротилась в августе 1996; 17 старых складов так и остались на старой системе. SAP ответила, что иск «without merit» и все контрактные обязательства выполнены.",
+   "en": "SAP America was sued for $500 million by the bankruptcy trustee for FoxMeyer, alleging that R/3 could not cope with the volume of transactions (10,000 vs. 420,000 transactions per night).",
+   "asked_as": [
+    "How many transactions per night could R/3 handle after SAP's fix, compared to the old system?",
+    "Who sued SAP America for $500 million?",
+    "Why was R/3 a risky choice for FoxMeyer according to the suit?"
+   ],
+   "trap_ru": "Числа путают: 10 000 — это R/3, 420 000 — старая система. Иск подал не сам FoxMeyer, а конкурсный управляющий (bankruptcy trustee). R/3 до этого использовался в основном производителями, а не дистрибьюторами.",
+   "example_ru": "Похоже на то, как если бы банк перевёл процессинг карт на систему, проверенную только в малом бизнесе, и в «чёрную пятницу» она обрабатывала бы 2% нужного объёма."
+  },
+  {
+   "term": "Total Cost of Ownership (TCO)",
+   "kid_ru": "Купить щенка дёшево — но потом корм, ветеринар, прививки и игрушки годами. Цена щенка — это только «входной билет».",
+   "tech_ru": "Цена лицензии — лишь entry fee; ERP создаёт «длинный хвост» затрат. Категории: acquisition (software), implementation, training/change (data + training), customization, maintenance and upgrades (support). Обслуживание может пережить сам проект. Решение принимают по TCO, а не по ценнику.",
+   "en": "The license price is only the entry fee; ERP creates a long tail of cost. TCO includes software, implementation, data + training, customization, upgrades + support. Maintenance can outlive the project.",
+   "asked_as": [
+    "Which statement best describes the license price of an ERP system?",
+    "Which of the following is NOT one of the ERP cost categories?",
+    "'Count lifetime cost' means using ___ rather than the price tag."
+   ],
+   "trap_ru": "TCO ≠ цена лицензии и ≠ только стоимость внедрения. Обслуживание и апгрейды — часть TCO и часто самая долгая.",
+   "example_ru": "Университет покупает ERP за 50 млн тг, но за 5 лет тратит ещё вдвое больше на консультантов, миграцию данных, обучение и поддержку."
+  },
+  {
+   "term": "Customization",
+   "kid_ru": "Если перешить купленный костюм под себя, то каждую новую коллекцию придётся снова перешивать — это дорого.",
+   "tech_ru": "Кастомизация — изменение стандартного кода/функциональности ERP под особенности компании. По лекции: «Every customization becomes a future upgrade problem» — при каждом обновлении вендора доработки нужно переносить и тестировать, что раздувает TCO.",
+   "en": "Every customization becomes a future upgrade problem.",
+   "asked_as": [
+    "Why does customization increase the long-term cost of ERP?",
+    "Every customization becomes a future ___ problem."
+   ],
+   "trap_ru": "Кастомизация не бесплатна «один раз» — её цена повторяется при каждом апгрейде.",
+   "example_ru": "Банк переписал модуль кредитов в SAP под свои правила; при переходе на новую версию SAP пришлось заново переписывать и тестировать доработки."
+  },
+  {
+   "term": "IT as an enabler",
+   "kid_ru": "Хороший мяч поможет хорошему футболисту, но плохого игрока он не сделает Месси.",
+   "tech_ru": "IT — enabler (средство), а не сам бизнес; технология не заменяет core competence. GOOD BUSINESS + ERP = leverage (рычаг); WEAK PROCESS + ERP = scaled weakness (масштабированная слабость). Компания всё равно должна выигрывать в том, за что платят клиенты.",
+   "en": "IT is an enabler—not the business. Technology cannot substitute for core competence. Good business + ERP = leverage; weak process + ERP = scaled weakness.",
+   "asked_as": [
+    "What happens when a weak process is combined with ERP?",
+    "According to the lecture, technology cannot substitute for ___",
+    "Good business + ERP = ___"
+   ],
+   "trap_ru": "ERP не «чинит» слабый процесс — она его масштабирует.",
+   "example_ru": "Кафе с плохим кофе ставит дорогую POS-систему — продажи не растут, ведь клиенты платят за кофе, а не за кассу."
+  },
+  {
+   "term": "Successful business process criteria",
+   "kid_ru": "Прежде чем ставить робота-пылесос, реши: какие комнаты убирать, как часто, и чтобы было чисто и быстро.",
+   "tech_ru": "Пять критериев успешного бизнес-процесса до автоматизации: 01 Cost efficiency (меньше потерь), 02 Customer value (удовлетворённость + дифференциация), 03 Standardization (shared services, где полезно), 04 Value-added work (убрать шаги без ценности), 05 Agility + speed (быстро реагировать). ERP должна поддерживать эти результаты, а не становиться результатом.",
+   "en": "Five criteria before automation: cost efficiency, customer value, standardization, value-added work, agility + speed. ERP should support these outcomes—not become the outcome.",
+   "asked_as": [
+    "Which is NOT one of the five criteria of a successful business process?",
+    "Removing non-value steps corresponds to which criterion?",
+    "ERP should support these outcomes—not ___"
+   ],
+   "trap_ru": "«Внедрить ERP» — не критерий успеха процесса. Критерии — про результаты бизнеса.",
+   "example_ru": "Smart Campus: перед автоматизацией записи на курсы убираем лишние подписи (value-added work) и делаем единый портал (standardization)."
+  },
+  {
+   "term": "Segregation of duties (SoD)",
+   "kid_ru": "Один человек не должен и держать кассу, и разрешать траты, и записывать их в тетрадку — иначе легко украсть и скрыть.",
+   "tech_ru": "SoD — классический внутренний контроль: разделять несовместимые обязанности — custody of assets (хранение активов), authorization/approval (утверждение), recording/reporting (учёт/отчётность). ERP может усилить или ослабить контроль; ERP-контроли: roles, approvals, audit trails. SoD violations — красный флаг по Bradford.",
+   "en": "ERP can strengthen—or weaken—internal control. Segregation of duties separates incompatible duties: custody of assets, authorization/approval, recording/reporting.",
+   "asked_as": [
+    "Which three duties should be separated under segregation of duties?",
+    "A clerk who can both approve a purchase and record the payment represents ___",
+    "Which ERP feature supports segregation of duties?"
+   ],
+   "trap_ru": "SoD — это не про разделение отделов вообще, а именно про три несовместимые функции: custody, authorization, recording.",
+   "example_ru": "В ERP бухгалтер, который вводит счёт поставщика, не должен иметь роль, позволяющую утвердить платёж по нему."
+  },
+  {
+   "term": "ERP controls",
+   "kid_ru": "Как в школе: у каждого своя роль (ученик/учитель), подпись директора для важных дел и журнал, где всё записано.",
+   "tech_ru": "ERP реализует внутренний контроль через roles (ролевой доступ), approvals (утверждения/workflow) и audit trails (журнал аудита — кто, что, когда изменил). Плохо настроенные роли ослабляют контроль — ERP может как усилить, так и ослабить его.",
+   "en": "ERP controls: roles • approvals • audit trails.",
+   "asked_as": [
+    "Which of the following are ERP controls named in the lecture?",
+    "An audit trail in ERP is used to ___"
+   ],
+   "trap_ru": "ERP не гарантирует контроль автоматически: если всем дали «суперправа», контроль слабее, чем на бумаге.",
+   "example_ru": "В 1С/SAP журнал изменений показывает, кто изменил цену товара в 23:40 — это audit trail."
+  },
+  {
+   "term": "Process red flags",
+   "kid_ru": "Перед тем как починить велосипед моторчиком, проверь: нет ли спущенной шины, ржавой цепи и сломанного тормоза.",
+   "tech_ru": "Красные флаги процесса (адаптировано из таблицы Bradford, Modern ERP): 1 FLOW — bottlenecks, cycle time, handoffs, intermediaries; 2 DATA — duplication, paper records, manual steps; 3 PEOPLE — authority ambiguity, role ambiguity, old ways; 4 QUALITY — quality control, rework; 5 CONTROL — segregation of duties violations. Вопрос: remove? combine? standardize? automate?",
+   "en": "Process red flags before you automate (Bradford): Flow, Data, People, Quality, Control. Ask: remove? combine? standardize? automate?",
+   "asked_as": [
+    "Duplication, paper records and manual steps are red flags in which category?",
+    "Which red flag belongs to the CONTROL category?",
+    "Role ambiguity is a red flag in the ___ category."
+   ],
+   "trap_ru": "Rework — это QUALITY, а не FLOW; handoffs — FLOW, а не PEOPLE; SoD violations — CONTROL.",
+   "example_ru": "Заявка на отпуск проходит 6 подписей (handoffs — FLOW) и печатается на бумаге (paper records — DATA)."
+  },
+  {
+   "term": "Business process reengineering (Hammer & Champy)",
+   "kid_ru": "Не надо покупать робота, чтобы он быстрее носил воду в дырявом ведре — сначала почини ведро или придумай водопровод.",
+   "tech_ru": "Hammer & Champy, «Reengineering the Corporation: A Manifesto for Business Revolution» (1993). Шаги: 1 начать с ценности для клиента, 2 оспорить допущения, 3 перепроектировать процесс end-to-end, 4 затем использовать IT/ERP. Девиз: «Do not digitize waste» — реинжиниринг до автоматизации.",
+   "en": "Hammer & Champy: reengineer before you automate. Start with customer value, challenge assumptions, redesign end-to-end, then use IT/ERP. Do not digitize waste.",
+   "asked_as": [
+    "According to Hammer & Champy, what should come before automation?",
+    "What is the first step of reengineering in the lecture?",
+    "'Do not digitize waste' means ___"
+   ],
+   "trap_ru": "Порядок важен: IT/ERP — ПОСЛЕДНИЙ шаг, а первый — customer value. Книга вышла в 1993 году.",
+   "example_ru": "Вместо оцифровки бумажной справки с 5 подписями университет спрашивает: зачем студенту эта справка? — и выдаёт её автоматически онлайн."
+  },
+  {
+   "term": "Error propagation in integrated systems",
+   "kid_ru": "Если в общем чате класса кто-то напишет неправильное время экзамена, ошибку сразу увидят все.",
+   "tech_ru": "Интеграция ERP — плюс и минус: связав функции, ERP может распространять ошибочную информацию по всей компании «со скоростью молнии». Пример из статьи: A-dec (производитель стоматологического оборудования) через 3 месяца после внедрения ERP Baan начал испытывать нехватку материалов — неверные bills of material из производства передались менеджерам запасов.",
+   "en": "By linking business functions, ERP can spread erroneous information throughout operations at lightning speed (A-dec: incorrect bills of material passed to inventory managers).",
+   "asked_as": [
+    "What problem did A-dec experience after implementing ERP?",
+    "Why can integration be a disadvantage of ERP?"
+   ],
+   "trap_ru": "Интеграция — не только преимущество: ошибка в одном модуле мгновенно портит данные в других (garbage in — everywhere out).",
+   "example_ru": "Ошибка в справочнике цен в ERP торговой сети мгновенно уходит во все магазины и онлайн-витрину."
+  },
+  {
+   "term": "ERP is not the strategy",
+   "kid_ru": "Компас помогает идти, но не решает, куда идти.",
+   "tech_ru": "Итог лекции: ERP — мощное ограничение и мощный усилитель, но не стратегия. Четыре правила: 1 Redesign first (не автоматизируй потери), 2 Manage people (сопротивление — операционный риск), 3 Protect controls (роли и SoD важны), 4 Count lifetime cost (TCO, не ценник). Лучший вопрос перед ERP: «What process are we trying to make better?»",
+   "en": "ERP is not the strategy. It is a powerful constraint—and a powerful amplifier. Redesign first; manage people; protect controls; count lifetime cost.",
+   "asked_as": [
+    "What is the best question to ask before ERP according to the lecture?",
+    "Which is NOT one of the four closing recommendations?",
+    "'Resistance is operational risk' relates to which recommendation?"
+   ],
+   "trap_ru": "Не путай «Manage people» с «Protect controls»: сопротивление — про людей, SoD — про контроли.",
+   "example_ru": "Перед выбором SAP или 1С сеть аптек сначала формулирует: «хотим сократить время пополнения полок с 3 дней до 1»."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "ERP as an amplifier",
+   "q": "According to the lecture, what is the most important question to ask about ERP?",
+   "options": [
+    "Does ERP work?",
+    "Which ERP vendor is the cheapest?",
+    "How fast can ERP be installed?",
+    "What does ERP amplify?"
+   ],
+   "answer": 3,
+   "explain_ru": "Лекция прямо говорит: вопрос не «Does ERP work?», а «What does ERP amplify?». Цена и скорость установки — второстепенны; «Does ERP work?» — это как раз неправильный вопрос."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "ERP as an amplifier",
+   "q": "The lecture states that ERP is powerful precisely because it changes how the firm works.",
+   "answer": true,
+   "explain_ru": "Верно — это первая мысль слайда 1."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "IT as an enabler",
+   "q": "A company with a weak, chaotic order process implements ERP. According to the lecture, the most likely result is:",
+   "options": [
+    "Leverage",
+    "Scaled weakness",
+    "Core competence",
+    "Automatic process improvement"
+   ],
+   "answer": 1,
+   "explain_ru": "Weak process + ERP = scaled weakness. Leverage — результат для GOOD business + ERP. ERP сама процесс не улучшает и не создаёт core competence."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "IT as an enabler",
+   "q": "Good business + ERP = ?",
+   "options": [
+    "Process waste",
+    "Socio-technical failure",
+    "Leverage",
+    "Scaled weakness"
+   ],
+   "answer": 2,
+   "explain_ru": "Хороший бизнес + ERP даёт рычаг (leverage). Scaled weakness — для слабого процесса."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "IT as an enabler",
+   "q": "According to the lecture, technology can substitute for a firm's core competence if the ERP system is good enough.",
+   "answer": false,
+   "explain_ru": "Неверно: «Technology cannot substitute for core competence». IT — enabler, не бизнес."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Socio-technical failure",
+   "q": "ERP failure is described in the lecture as:",
+   "options": [
+    "Socio-technical",
+    "Mainly technical",
+    "Mainly vendor-driven",
+    "Mainly financial"
+   ],
+   "answer": 0,
+   "explain_ru": "Слайд 2: «ERP failure is socio-technical» — soft и technical должны двигаться вместе. Чисто техническим, финансовым или «виной вендора» лекция провал не считает."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Socio-technical failure",
+   "q": "Choose THREE factors that belong to the SOFT side of ERP implementation.",
+   "options": [
+    "Incentives",
+    "Training",
+    "Data quality",
+    "Integration",
+    "Capacity",
+    "Governance"
+   ],
+   "answer": [
+    0,
+    1,
+    5
+   ],
+   "explain_ru": "SOFT: people, incentives, training, leadership, governance. Data quality, integration, capacity — TECHNICAL."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Socio-technical failure",
+   "q": "Choose TWO factors that belong to the TECHNICAL side of ERP implementation.",
+   "options": [
+    "Leadership",
+    "System fit",
+    "Reliability",
+    "People",
+    "Incentives"
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explain_ru": "TECHNICAL: system fit, data quality, integration, capacity, reliability. Leadership, people, incentives — SOFT."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Socio-technical failure",
+   "q": "Match each factor with its side of ERP implementation.",
+   "pairs": [
+    [
+     "Leadership",
+     "Soft factor"
+    ],
+    [
+     "Capacity",
+     "Technical factor"
+    ],
+    [
+     "ERP implementation",
+     "Organizational + technical change"
+    ]
+   ],
+   "explain_ru": "Leadership — soft; capacity — technical; само внедрение ERP — организационное + техническое изменение."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "FoxMeyer case",
+   "q": "What ERP-related project did FoxMeyer implement in the 1990s according to the case on the slides?",
+   "options": [
+    "XCON expert system",
+    "Baan ERP for dental equipment",
+    "Oracle CRM for pharmacies",
+    "Delta III ERP + warehouse automation"
+   ],
+   "answer": 3,
+   "explain_ru": "FoxMeyer — Delta III: ERP + автоматизация складов. Baan — это A-dec; XCON — экспертная система DEC; Oracle CRM в кейсе нет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "FoxMeyer case",
+   "q": "How much inventory loss was reported in the FoxMeyer case on the lecture slides?",
+   "options": [
+    "$500M",
+    "$3.4B",
+    "$34M",
+    "$229M"
+   ],
+   "answer": 2,
+   "explain_ru": "$34M — потери запасов. $500M — сумма иска, $3.4B — годовая выручка FoxMeyer, $229M — квартальная прибыль SAP."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "FoxMeyer case",
+   "q": "According to the lecture, what is the main lesson of FoxMeyer?",
+   "options": [
+    "Implementation risk can come from incentives and fear—not only software",
+    "Warehouse automation improves morale when workers are consulted early",
+    "Customization reduces costs because the software fits the old process",
+    "The main ERP risk lies in the license price paid to the vendor"
+   ],
+   "answer": 0,
+   "explain_ru": "Урок слайда 3: «implementation risk can come from incentives and fear—not only software». Остальные утверждения — обобщения, которых нет в лекции, или противоположны ей (цена лицензии — лишь entry fee, кастомизация — будущая проблема апгрейда)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "FoxMeyer case",
+   "q": "In the FoxMeyer case, warehouse automation threatened jobs, morale collapsed and inventory was damaged.",
+   "answer": true,
+   "explain_ru": "Верно — цепочка со слайда 3: automation threatened jobs → morale collapsed → inventory was damaged."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "SAP lawsuit",
+   "q": "Who sued SAP America for $500 million?",
+   "options": [
+    "FoxMeyer's CEO Melvyn Estrin",
+    "The bankruptcy trustee for FoxMeyer",
+    "Andersen Consulting",
+    "IMG Corp."
+   ],
+   "answer": 1,
+   "explain_ru": "Иск подал Bart A. Brown Jr., Chapter 7 trustee (конкурсный управляющий) FoxMeyer. Estrin — бывший CEO (давал интервью WSJ), Andersen был сам ответчиком по отдельному иску, IMG — консультант по R/3."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "SAP lawsuit",
+   "q": "After SAP's fix, how many transactions per night could R/3 handle compared with the old FoxMeyer system?",
+   "options": [
+    "10,000 vs. 420,000",
+    "10,000 vs. 42,000",
+    "100,000 vs. 420,000",
+    "420,000 vs. 10,000"
+   ],
+   "answer": 0,
+   "explain_ru": "R/3 после доработки — 10 000 транзакций за ночь, а заменяемая система обрабатывала 420 000. То есть R/3 справлялся примерно с 2,4% нужного объёма."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "SAP lawsuit",
+   "q": "Why was SAP's promise to FoxMeyer considered risky according to the suit?",
+   "options": [
+    "SAP refused to work with outside consultants such as Andersen",
+    "R/3 had been used primarily by manufacturers and never by a distributor",
+    "R/3 had not been tested with FoxMeyer employees before go-live",
+    "FoxMeyer's high profit margins made any failure very costly"
+   ],
+   "answer": 1,
+   "explain_ru": "Иск: SAP заявила, что R/3 справится, хотя система применялась в основном производителями и никогда — дистрибьютором. SAP как раз тестировала софт с сотрудниками FoxMeyer; маржа у FoxMeyer была «razor-thin»; консультанты (Andersen) участвовали."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "SAP lawsuit",
+   "q": "FoxMeyer competed with razor-thin margins, so it needed huge volumes to show a profit.",
+   "answer": true,
+   "explain_ru": "Верно: как у супермаркетов — маленькая маржа, поэтому важен огромный объём и скорость обработки заказов."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "SAP lawsuit",
+   "q": "When FoxMeyer filed for bankruptcy in 1996, all of its warehouses had been successfully migrated to R/3.",
+   "answer": false,
+   "explain_ru": "Неверно: 17 старых складов всё ещё работали на старом софте, который SAP должна была заменить."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "SAP lawsuit",
+   "q": "How did SAP respond to the $500M lawsuit?",
+   "options": [
+    "It agreed to replace R/3 at the 23 warehouses at its own cost",
+    "It admitted the software failed and offered financial compensation",
+    "It blamed FoxMeyer's warehouse workers for sabotaging the system",
+    "It said the action was without merit and it met all contractual commitments"
+   ],
+   "answer": 3,
+   "explain_ru": "Генеральный юрисконсульт SAP America Eric Rubino: «This action is without merit… The company met all of its contractual commitments». Признания вины не было."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "SAP lawsuit",
+   "q": "Choose THREE facts that are stated in the SAP lawsuit article.",
+   "options": [
+    "The trustee also sued Andersen for $500 million",
+    "R/3 processed 420,000 transactions per night",
+    "FoxMeyer had about $3.4 billion in annual revenues",
+    "FoxMeyer contracted with SAP and Andersen in September 1993",
+    "FoxMeyer was based in Germany"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Верно: $3.4B выручки, контракт в сентябре 1993, отдельный иск на $500M к Andersen. FoxMeyer — из Карроллтона, Техас (инкорпорирован в Делавэре); в Германии — SAP AG. 420 000 — это старая система, а не R/3."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "SAP lawsuit",
+   "q": "A distributor plans to replace a legacy system with ERP that has only been proven at manufacturers. Based on the FoxMeyer case, which risk should be tested FIRST?",
+   "options": [
+    "Number of report templates",
+    "License price",
+    "Transaction volume capacity",
+    "Screen design"
+   ],
+   "answer": 2,
+   "explain_ru": "В кейсе FoxMeyer критической стала capacity — объём транзакций (10 000 против 420 000 за ночь). Это технический фактор, который нужно проверять до запуска."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Total Cost of Ownership (TCO)",
+   "q": "According to the lecture, the ERP license price is:",
+   "options": [
+    "The largest part of total cost",
+    "Only the entry fee",
+    "Irrelevant to decision-making",
+    "The total cost of ownership"
+   ],
+   "answer": 1,
+   "explain_ru": "«The license price is only the entry fee» — ERP создаёт длинный хвост затрат."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Total Cost of Ownership (TCO)",
+   "q": "Which of the following is NOT listed as an ERP cost category in the lecture?",
+   "options": [
+    "Customization",
+    "Maintenance and upgrades",
+    "Advertising campaigns",
+    "Training/change"
+   ],
+   "answer": 2,
+   "explain_ru": "Категории TCO ERP: acquisition, implementation, training/change, customization, maintenance and upgrades. Реклама к ним не относится."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Total Cost of Ownership (TCO)",
+   "q": "According to the lecture, maintenance can outlive the ERP project.",
+   "answer": true,
+   "explain_ru": "Верно — «Maintenance can outlive the project»: поддержка длится годами после окончания внедрения."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Total Cost of Ownership (TCO)",
+   "q": "A CFO compares two ERP offers only by license price. What principle from the lecture is she ignoring?",
+   "options": [
+    "Count lifetime cost (TCO), not the price tag",
+    "Do not digitize waste; redesign first",
+    "Manage people, not just the software",
+    "Enforce segregation of duties in the ERP"
+   ],
+   "answer": 0,
+   "explain_ru": "Четвёртое правило: Count lifetime cost — TCO, not the price tag. Остальные правила о процессах, людях и контролях."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Customization",
+   "q": "According to the lecture, every customization becomes a future:",
+   "options": [
+    "Process standard",
+    "Audit trail",
+    "Competitive advantage",
+    "Upgrade problem"
+   ],
+   "answer": 3,
+   "explain_ru": "«Every customization becomes a future upgrade problem» — доработки приходится переносить в каждую новую версию."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Customization",
+   "q": "Heavy customization lowers ERP total cost of ownership because the system fits the company better.",
+   "answer": false,
+   "explain_ru": "Неверно: по лекции каждая кастомизация — будущая проблема апгрейда, т.е. увеличивает TCO."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Successful business process criteria",
+   "q": "Which is NOT one of the five criteria of a successful business process in the lecture?",
+   "options": [
+    "Value-added work",
+    "Maximum approvals",
+    "Agility + speed",
+    "Cost efficiency"
+   ],
+   "answer": 1,
+   "explain_ru": "Пять критериев: cost efficiency, customer value, standardization, value-added work, agility + speed. Максимум согласований (approvals) — не критерий, а скорее red flag (лишние handoffs)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Successful business process criteria",
+   "q": "Removing non-value steps from a process corresponds to which criterion?",
+   "options": [
+    "Customer value",
+    "Standardization",
+    "Cost efficiency",
+    "Value-added work"
+   ],
+   "answer": 3,
+   "explain_ru": "04 Value-added work — remove non-value steps. Standardization — shared services; customer value — satisfaction + differentiation; cost efficiency — less waste."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Successful business process criteria",
+   "q": "Match each criterion with its description from the lecture.",
+   "pairs": [
+    [
+     "Cost efficiency",
+     "Less waste"
+    ],
+    [
+     "Customer value",
+     "Satisfaction + differentiation"
+    ],
+    [
+     "Standardization",
+     "Shared services where useful"
+    ],
+    [
+     "Agility + speed",
+     "Respond fast"
+    ]
+   ],
+   "explain_ru": "Это четыре из пяти критериев слайда 6 (пятый — value-added work: remove non-value steps)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Successful business process criteria",
+   "q": "According to the lecture, the ERP system itself should be treated as the outcome that process improvement aims for.",
+   "answer": false,
+   "explain_ru": "Неверно: «ERP should support these outcomes—not become the outcome». Цель — результаты процесса (cost efficiency, customer value и т.д.), а ERP лишь их поддерживает."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Segregation of duties (SoD)",
+   "q": "Segregation of duties separates which incompatible duties?",
+   "options": [
+    "Planning, organizing, leading, and controlling the work",
+    "Sales, marketing, and customer service on one account",
+    "Custody of assets, authorization/approval, recording/reporting",
+    "Hardware, software, and data in the same IT system"
+   ],
+   "answer": 2,
+   "explain_ru": "SoD: custody of assets, authorization/approval, recording/reporting. Остальные — функции менеджмента, CRM-области и компоненты IT."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Segregation of duties (SoD)",
+   "q": "In an ERP system, the same employee can create a supplier, approve its invoice and record the payment. This is an example of:",
+   "options": [
+    "A segregation of duties violation",
+    "Value-added work in one process",
+    "A disruptive technology at work",
+    "Standardization of the process"
+   ],
+   "answer": 0,
+   "explain_ru": "Один человек совмещает authorization и recording (и фактически custody) — классическое нарушение SoD, красный флаг категории CONTROL."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "ERP controls",
+   "q": "Choose THREE ERP controls named in the lecture.",
+   "options": [
+    "Approvals",
+    "Customizations",
+    "Bottlenecks",
+    "Audit trails",
+    "Roles"
+   ],
+   "answer": [
+    0,
+    3,
+    4
+   ],
+   "explain_ru": "ERP controls: roles • approvals • audit trails. Customization — источник затрат, bottleneck — red flag."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "ERP controls",
+   "q": "According to the lecture, ERP can either strengthen or weaken internal control.",
+   "answer": true,
+   "explain_ru": "Верно — «ERP can strengthen—or weaken—internal control»: всё зависит от настройки ролей и утверждений."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Process red flags",
+   "q": "Duplication, paper records and manual steps are red flags in which category?",
+   "options": [
+    "Data",
+    "Flow",
+    "Quality",
+    "People"
+   ],
+   "answer": 0,
+   "explain_ru": "По Bradford: DATA — duplication, paper records, manual steps. FLOW — bottlenecks, cycle time, handoffs; PEOPLE — ambiguity, old ways; QUALITY — QC, rework."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Process red flags",
+   "q": "'Authority ambiguity, role ambiguity, old ways' belong to which red-flag category?",
+   "options": [
+    "Data",
+    "People",
+    "Control",
+    "Flow"
+   ],
+   "answer": 1,
+   "explain_ru": "Это категория PEOPLE. CONTROL — SoD violations."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Process red flags",
+   "q": "Match each red flag with its category (Bradford).",
+   "pairs": [
+    [
+     "Bottlenecks and handoffs",
+     "Flow"
+    ],
+    [
+     "Rework",
+     "Quality"
+    ],
+    [
+     "Segregation of duties violations",
+     "Control"
+    ],
+    [
+     "Paper records",
+     "Data"
+    ],
+    [
+     "Role ambiguity",
+     "People"
+    ]
+   ],
+   "explain_ru": "Пять категорий Bradford: Flow, Data, People, Quality, Control."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Process red flags",
+   "q": "Choose the questions the lecture suggests asking about a process before automating it (choose THREE).",
+   "options": [
+    "Outsource the ERP vendor?",
+    "Remove?",
+    "Increase headcount?",
+    "Combine?",
+    "Standardize?"
+   ],
+   "answer": [
+    1,
+    3,
+    4
+   ],
+   "explain_ru": "Слайд 8: «Ask: remove? combine? standardize? automate?»"
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Business process reengineering (Hammer & Champy)",
+   "q": "According to Hammer & Champy, what is the first step of reengineering?",
+   "options": [
+    "Challenge assumptions",
+    "Redesign end-to-end",
+    "Use IT / ERP",
+    "Start with customer value"
+   ],
+   "answer": 3,
+   "explain_ru": "Порядок: 1 customer value, 2 challenge assumptions, 3 redesign end-to-end, 4 then use IT/ERP."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Business process reengineering (Hammer & Champy)",
+   "q": "What does the slogan 'Do not digitize waste' mean?",
+   "options": [
+    "Reduce IT budgets before buying ERP",
+    "Keep paper records instead of digital",
+    "Redesign a process before automating it",
+    "Avoid cloud ERP for sensitive data"
+   ],
+   "answer": 2,
+   "explain_ru": "Смысл Hammer & Champy: reengineer before you automate — не переносить в ERP бесполезные шаги."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Business process reengineering (Hammer & Champy)",
+   "q": "'Reengineering the Corporation: A Manifesto for Business Revolution' was published by Hammer and Champy in 1993.",
+   "answer": true,
+   "explain_ru": "Верно — источник на слайде 9: Hammer, M. & Champy, J. (1993)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Business process reengineering (Hammer & Champy)",
+   "q": "A university wants to put its 7-signature paper approval form into ERP exactly as it is. What would Hammer & Champy advise?",
+   "options": [
+    "Add more approval signatures to the form for stronger control",
+    "Digitize the form immediately as it is, to save paper and time",
+    "Buy a more expensive ERP module that supports seven signatures",
+    "Challenge assumptions and redesign the process end-to-end before using ERP"
+   ],
+   "answer": 3,
+   "explain_ru": "Перенос 7 подписей «как есть» — это digitizing waste. Нужно начать с ценности для клиента, оспорить допущения и перепроектировать процесс, и лишь потом применять ERP."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Error propagation in integrated systems",
+   "q": "What happened at A-dec Inc. three months after it implemented Baan ERP?",
+   "options": [
+    "It doubled its profits within a quarter thanks to faster order processing",
+    "It ran out of materials because wrong bills of material reached inventory managers",
+    "Its workers went on strike because the automation threatened their jobs",
+    "It went bankrupt and sued Baan for $500 million over the failed system"
+   ],
+   "answer": 1,
+   "explain_ru": "A-dec: неверные bills of material попали из производства к менеджерам запасов → нехватка материалов. Иск на $500M — история FoxMeyer/SAP."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Error propagation in integrated systems",
+   "q": "Because ERP links business functions, it can spread erroneous information throughout operations at lightning speed.",
+   "answer": true,
+   "explain_ru": "Верно — прямая мысль статьи; пример A-dec."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "ERP is not the strategy",
+   "q": "According to the lecture, what is the best question to ask before ERP?",
+   "options": [
+    "How many users will we need to license?",
+    "Can we customize the ERP to fit our habits?",
+    "What process are we trying to make better?",
+    "Which ERP vendor offers the most modules?"
+   ],
+   "answer": 2,
+   "explain_ru": "Финальный слайд: «Best question before ERP: What process are we trying to make better?»"
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "ERP is not the strategy",
+   "q": "Choose THREE of the four closing recommendations of the lecture.",
+   "options": [
+    "Count lifetime cost",
+    "Automate first, redesign later",
+    "Redesign first",
+    "Customize everything",
+    "Protect controls"
+   ],
+   "answer": [
+    0,
+    2,
+    4
+   ],
+   "explain_ru": "Четыре правила: Redesign first, Manage people, Protect controls, Count lifetime cost. «Автоматизировать сначала» — ровно наоборот."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "ERP is not the strategy",
+   "q": "'Resistance is operational risk' is the explanation for which recommendation?",
+   "options": [
+    "Manage people",
+    "Redesign first",
+    "Protect controls",
+    "Count lifetime cost"
+   ],
+   "answer": 0,
+   "explain_ru": "Manage people — сопротивление людей является операционным риском (как в FoxMeyer)."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "ERP is not the strategy",
+   "q": "The lecture describes ERP as both a powerful constraint and a powerful amplifier.",
+   "answer": true,
+   "explain_ru": "Верно — «It is a powerful constraint—and a powerful amplifier»."
+  }
+ ]
+}

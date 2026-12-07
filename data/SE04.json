@@ -1,0 +1,1177 @@
+{
+ "id": "SE04",
+ "subject": "SE",
+ "n": 4,
+ "title_ru": "Тестирование и эволюция ПО",
+ "title_en": "Software Testing & Software Evolution",
+ "source": "Lesson #04 Lecture + Practice + Assignment #02; Book Chapters 8–9",
+ "summary_ru": "Урок о том, как проверяют ПО и что с ним происходит после выпуска. Первая половина (гл. 8): цели тестирования, verification vs validation, инспекции, три стадии тестирования (development → release → user), уровни unit/component/system, выбор тест-кейсов (partition, guideline-based), типы интерфейсов и ошибок, TDD, регрессия, release testing (black-box, requirements/scenario/performance/stress), alpha/beta/acceptance. Вторая половина (гл. 9): эволюция ПО, evolution/servicing/phase-out, urgent changes, legacy-системы и матрица качество×ценность, типы и стоимость сопровождения, reengineering, refactoring и bad smells. Практика — UML-моделирование Smart Campus (use case, class, sequence, activity) с помощью AI.",
+ "exam_focus_ru": [
+  "Verification («product right») vs Validation («right product») — почти гарантированный вопрос",
+  "Три стадии тестирования и три уровня development testing (unit/component/system); alpha vs beta vs acceptance",
+  "TDD: тест до кода, Red-Green-Refactor, 4 преимущества (coverage, regression, debugging, documentation)",
+  "Release testing: не команда разработки, black-box, validation; scenario vs performance vs stress",
+  "Legacy: 4 стратегии и матрица quality × business value; 3 типа сопровождения и что дороже всего (добавление функциональности)",
+  "Refactoring vs reengineering и bad smells"
+ ],
+ "topics": [
+  {
+   "term": "Software testing",
+   "kid_ru": "Тестирование — как пробная поездка на новом велосипеде до того, как отдать его другу: ты проверяешь, едет ли он, и ищешь, где он скрипит или ломается.",
+   "tech_ru": "Тестирование — запуск программы на искусственных данных с целью (1) показать разработчику и заказчику, что ПО соответствует требованиям (validation testing — тесты отражают ожидаемое использование) и (2) найти входы, на которых поведение неверно (defect testing — тесты специально строятся, чтобы вскрыть дефекты). Для заказного ПО должен быть хотя бы один тест на каждое требование. По Дейкстре, тестирование может показать наличие ошибок, но не их отсутствие.",
+   "en": "Testing is intended to show that a program does what it is intended to do and to discover program defects before it is put into use.",
+   "asked_as": [
+    "What are the two goals of software testing?",
+    "Validation testing differs from defect testing in that ___",
+    "\"Testing can only show the presence of errors, not their absence\" was said by ___"
+   ],
+   "trap_ru": "Validation testing (система должна сработать правильно на типичных сценариях) ≠ defect testing (тесты специально ищут ошибки, могут быть «странными»). Цитата — Edsger Dijkstra, а не Sommerville.",
+   "example_ru": "В Smart Campus validation-тест: студент бронирует свободную комнату на 1 час — бронь создаётся. Defect-тест: бронь на 0 минут или на прошедшее время — система должна отказать."
+  },
+  {
+   "term": "Verification and validation",
+   "kid_ru": "Верификация — проверить, что торт испечён точно по рецепту. Валидация — проверить, что гостю вообще нужен был этот торт, а не пицца.",
+   "tech_ru": "V&V — процессы проверки, что ПО соответствует спецификации и даёт функциональность, ожидаемую заказчиком. Verification: «Are we building the product right?» — соответствие заявленным функциональным и нефункциональным требованиям. Validation: «Are we building the right product?» — более общий процесс, проверяет, что ПО отвечает ожиданиям заказчика, выходя за рамки соответствия спецификации.",
+   "en": "Validation: Are we building the right product? Verification: Are we building the product right?",
+   "asked_as": [
+    "\"Are we building the product right?\" refers to ___",
+    "Which question describes validation?",
+    "The aim of software validation is to ___"
+   ],
+   "trap_ru": "Самая частая ловушка — перепутать формулировки. Verification = product RIGHT (по спецификации). Validation = RIGHT product (то, что нужно клиенту).",
+   "example_ru": "Kaspi-приложение прошло все тесты по ТЗ (верификация ок), но пользователи не могут найти кнопку перевода — продукт «не тот», валидация провалена."
+  },
+  {
+   "term": "Software inspection",
+   "kid_ru": "Инспекция — как учитель, который читает твоё сочинение глазами и находит ошибки, не заставляя тебя его зачитывать вслух.",
+   "tech_ru": "Инспекции и ревью — статические техники V&V: анализируют требования, модели, исходный код без выполнения программы. Преимущества перед тестированием: (1) ошибки не маскируют друг друга, поэтому за одну сессию можно найти много ошибок; (2) можно проверять неполные версии без тестовой обвязки (test harness); (3) можно оценивать более широкие качества — соответствие стандартам, переносимость, сопровождаемость. Не заменяют тестирование: плохо находят ошибки взаимодействия, тайминга и производительности.",
+   "en": "Inspections and reviews analyze and check the system requirements, design models, the program source code, and even proposed system tests; they are static V&V techniques.",
+   "asked_as": [
+    "Which is an advantage of inspections over testing?",
+    "Inspections are called static techniques because ___",
+    "Which defects are inspections NOT good at discovering?"
+   ],
+   "trap_ru": "Инспекции — static (код не запускается), тестирование — dynamic. Инспекции НЕ заменяют тестирование: проблемы производительности и тайминга ими не найти.",
+   "example_ru": "Команда до запуска читает код модуля бронирования и замечает, что переменная не инициализирована и нарушен стандарт именования."
+  },
+  {
+   "term": "Stages of testing",
+   "kid_ru": "Как готовят спектакль: сначала актёры репетируют сами (разработка), потом генеральный прогон перед режиссёром (релиз), потом показ зрителям (пользователи).",
+   "tech_ru": "Коммерческая система обычно проходит три стадии тестирования: Development testing — тестирование во время разработки для поиска багов; Release testing — отдельная команда тестирует полную версию до выпуска; User testing — пользователи или потенциальные пользователи тестируют систему в своём окружении.",
+   "en": "A commercial software system has to go through three stages of testing: development testing, release testing, and user testing.",
+   "asked_as": [
+    "Which stage of testing is carried out by a separate testing team before release?",
+    "The three stages of testing a commercial system are ___",
+    "Testing where users test the system in their own environment is ___"
+   ],
+   "trap_ru": "Не путать стадии (development/release/user) с уровнями внутри development testing (unit/component/system).",
+   "example_ru": "Smart Campus: программисты пишут unit-тесты (development), QA-команда проверяет релиз 1.0 (release), студенты пробуют бету (user)."
+  },
+  {
+   "term": "Development testing",
+   "kid_ru": "Повар сам пробует каждый ингредиент (unit), потом соус целиком (component), потом всё блюдо на тарелке (system).",
+   "tech_ru": "Development testing — все тестовые активности, выполняемые командой разработки; тестировщик — обычно сам программист. Три уровня: Unit testing — тестируются отдельные программные единицы или классы объектов; Component testing — несколько единиц интегрированы в составной компонент, проверяются интерфейсы; System testing — часть или все компоненты интегрированы, система тестируется целиком. Это прежде всего defect testing, переплетённый с отладкой (debugging) — поиском и исправлением проблем в коде. System testing во время разработки — интеграция компонентов в версию системы и тестирование интегрированной системы. Проверяет, что компоненты совместимы, правильно взаимодействуют и передают нужные данные в нужное время через интерфейсы. Фокус — взаимодействия между компонентами и объектами; также проверяются повторно используемые компоненты при интеграции с новыми. Рекомендуется инкрементная интеграция: добавить компонент — протестировать — добавить следующий.",
+   "en": "Development testing includes all testing activities that are carried out by the team developing the system; it is primarily a defect testing process.",
+   "asked_as": [
+    "Who usually performs development testing?",
+    "Which are the three stages of development testing?",
+    "Development testing is primarily a ___ testing process"
+   ],
+   "trap_ru": "Development testing — это в основном DEFECT testing (а release testing — validation). Debugging ≠ testing: debugging — это поиск места ошибки и исправление. System testing (часть development testing, делает команда разработчиков, ищет дефекты) ≠ release testing (отдельная команда, валидация).",
+   "example_ru": "Разработчик Kaspi пишет тест на класс Account, затем на компонент Payments, затем запускает интеграционный тест всего приложения."
+  },
+  {
+   "term": "Unit testing",
+   "kid_ru": "Проверяешь каждую деталь LEGO отдельно: щёлкает ли, не треснута ли — до того, как строить замок.",
+   "tech_ru": "Unit testing — тестирование отдельных единиц (функций, методов, классов объектов). Для класса тесты должны покрывать все его возможности: все операции, установка и проверка всех атрибутов, перевод объекта во все возможные состояния (симуляция всех событий, вызывающих смену состояния). Эффективный тест-кейс (1) показывает, что компонент делает то, что должен, при ожидаемом использовании и (2) вскрывает дефекты, если они есть.",
+   "en": "Unit testing is the process of testing individual program units or object classes; tests should provide coverage of all of the features of the object.",
+   "asked_as": [
+    "When testing object classes, test coverage should include ___",
+    "Unit testing focuses on ___",
+    "An effective unit test case should ___"
+   ],
+   "trap_ru": "Покрытие класса — это не только методы, но и атрибуты и ВСЕ состояния объекта.",
+   "example_ru": "Класс Booking: тестируем create(), cancel(), проверяем атрибут status и переходы Active → Cancelled."
+  },
+  {
+   "term": "Partition testing",
+   "kid_ru": "Если яблоки в одной корзине одинаковые, не надо пробовать все — попробуй одно из середины и те, что лежат на краю корзины.",
+   "tech_ru": "Partition testing (equivalence partitioning): входы делятся на группы (equivalence partitions) с общими характеристиками, которые программа должна обрабатывать одинаково. Тесты выбираются из каждого раздела; правило — брать значения на границах раздела и около середины, т.к. программисты думают о типичных значениях, а граничные (например, 0) часто упускают. Если разделы определяются по спецификации — это black-box testing. Guideline-based testing — выбор тестов по руководствам, отражающим прошлый опыт типичных ошибок (напр., последовательность из одного элемента, разные размеры, первый/средний/последний элементы).",
+   "en": "Partition testing: identify groups of inputs that have common characteristics and should be processed in the same way. Guideline-based testing: use testing guidelines to choose test cases.",
+   "asked_as": [
+    "Two strategies for choosing unit test cases are ___",
+    "Where should test cases be chosen within an equivalence partition?",
+    "Which technique uses previous experience of the kinds of errors programmers make?"
+   ],
+   "trap_ru": "Partition = группы входов. Guideline = правила из опыта. Хорошие тесты = границы + середина, а не только «типичные» значения.",
+   "example_ru": "Спецификация: 4–8 входов, пятизначные числа > 10000. Тестируем 3, 4, 7, 10, 11 входов и значения 9999, 10000, 50000, 99999, 100000."
+  },
+  {
+   "term": "Component testing",
+   "kid_ru": "Проверяешь не отдельные провода, а розетку: правильно ли вилка подходит к розетке и идёт ли ток.",
+   "tech_ru": "Component testing — тестирование составных компонентов; фокус — интерфейсы компонента ведут себя по спецификации (unit-тесты объектов внутри считаются выполненными). Типы интерфейсов: Parameter interfaces (передаются данные или ссылки на функции), Shared memory interfaces (общий блок памяти), Procedural interfaces (компонент инкапсулирует набор процедур, вызываемых другими), Message passing interfaces (компонент запрашивает сервис у другого, отправляя сообщение). Классы ошибок интерфейса: interface misuse (неверный тип/порядок/число параметров), interface misunderstanding (неверные предположения о поведении вызываемого компонента), timing errors (в real-time системах с общей памятью/сообщениями — производитель и потребитель работают с разной скоростью).",
+   "en": "Testing composite components should focus on showing that the component interface or interfaces behave according to its specification.",
+   "asked_as": [
+    "Which type of interface passes data or function references from one component to another?",
+    "Calling a binary search with an unordered array is an example of ___",
+    "Interfaces in which a block of memory is shared between components are ___"
+   ],
+   "trap_ru": "Interface misuse — ошибка в ИСПОЛЬЗОВАНИИ (порядок/тип параметров); misunderstanding — ошибка в ПОНИМАНИИ поведения. Procedural ≠ message passing: в message passing отправляют сообщение-запрос сервиса (клиент–сервер).",
+   "example_ru": "Модуль оплаты вызывает pay(amount, userId), а передаёт (userId, amount) — interface misuse."
+  },
+  {
+   "term": "Test-driven development",
+   "kid_ru": "Сначала пишешь условие задачи и ответ в конце учебника, а потом решаешь, пока ответ не совпадёт. «Сначала ломаем — потом строим».",
+   "tech_ru": "TDD — подход, где тестирование и разработка кода чередуются: код развивается маленькими инкрементами вместе с тестами, и к следующему инкременту не переходят, пока код не проходит все тесты. Появился в XP (agile), но применяется и в plan-based процессах. Автоматические unit-тесты пишутся ДО кода; цикл Red-Green-Refactor. Шаги: определить функциональность → написать автоматический тест → запустить (новый тест падает) → реализовать и рефакторить → когда все тесты проходят, перейти к следующему. Преимущества: code coverage, regression testing, simplified debugging, system documentation. Утверждения об улучшении структуры и качества кода экспериментально не подтверждены (inconclusive).",
+   "en": "Test-driven development (TDD) is an approach to program development in which you interleave testing and code development; tests are written before the code (Red-Green-Refactor).",
+   "asked_as": [
+    "Which of the following is NOT a benefit of TDD?",
+    "TDD was originally introduced as part of ___",
+    "In TDD, what happens when you first run a newly written test?"
+   ],
+   "trap_ru": "TDD родился в XP, но НЕ ограничен agile. Улучшение качества кода — «claimed», но эксперименты inconclusive. Первый запуск нового теста ДОЛЖЕН упасть (Red).",
+   "example_ru": "Пишем тест test_touching_end_is_allowed для can_book до функции; он падает; пишем код — тест зелёный; рефакторим."
+  },
+  {
+   "term": "Regression testing",
+   "kid_ru": "Починил кран на кухне — проверь, что в ванной вода всё ещё течёт: ремонт не должен сломать то, что работало.",
+   "tech_ru": "Regression testing — повторный запуск наборов тестов, которые ранее успешно выполнялись, после изменений в системе, чтобы убедиться, что изменения не внесли новых ошибок и новый код корректно взаимодействует со старым. Вручную дорого и иногда непрактично; автоматизация (как в TDD) резко снижает стоимость. Особенно ценно при эволюции системы.",
+   "en": "Regression testing involves running test sets that have successfully executed after changes have been made to a system, to check that the changes have not introduced new bugs.",
+   "asked_as": [
+    "What is the purpose of regression testing?",
+    "Which practice dramatically reduces the cost of regression testing?",
+    "Re-running previous tests after a change is called ___"
+   ],
+   "trap_ru": "Регрессия ≠ повторный тест только исправленного бага: запускают ВЕСЬ (или релевантный) ранее проходивший набор.",
+   "example_ru": "После исправления проверки перекрытия броней запускаем все 30 старых тестов can_book."
+  },
+  {
+   "term": "Release testing",
+   "kid_ru": "Перед тем как продать игрушку, отдельный контролёр (а не тот, кто её делал) проверяет, что она работает как написано на коробке.",
+   "tech_ru": "Release testing — тестирование конкретного релиза, предназначенного для использования вне команды разработки (клиенты, другие команды, product management). Отличия от system testing: (1) команда разработки НЕ отвечает за release testing; (2) это validation — проверка, что система отвечает требованиям и достаточно хороша для использования. Цель — убедить поставщика, что система готова. Обычно black-box: тесты выводятся из спецификации, поведение изучается только по входам и выходам. Подходы: requirements-based testing (требования должны быть тестируемыми), scenario testing (реалистичные истории использования), performance testing (нагрузку повышают до неприемлемой производительности; stress testing — выход за пределы проектной нагрузки, проверка fail-soft). Black-box testing — тесты выводятся из спецификации; знание внутреннего устройства не нужно; система изучается по входам и соответствующим выходам. White-box testing — тесты строятся с учётом кода (например, ветки обработки исключений → exception partitions). На слайдах: «Black box — we do not know anything, White box — we know everything». Performance testing — тесты эмерджентных свойств (производительность, надёжность) после полной интеграции; проверяют, что система обрабатывает целевую нагрузку, увеличивая нагрузку, пока производительность не станет неприемлемой. Operational profile — набор тестов, отражающий реальное соотношение типов операций. Stress testing — нагрузка сверх проектных пределов; помогает (1) проверить поведение при отказе (fail-soft, без порчи данных) и (2) выявить дефекты, проявляющиеся только при полной нагрузке. Особенно важен для распределённых систем.",
+   "en": "Release testing is the process of testing a particular release of a system that is intended for use outside of the development team; it is usually a black-box testing process.",
+   "asked_as": [
+    "Release testing differs from system testing because ___",
+    "Release testing is usually a ___ testing process",
+    "Which approach devises typical stories of use to develop test cases?"
+   ],
+   "trap_ru": "Release testing — НЕ делает команда разработки и это validation, а не defect testing. Black-box = знаем только вход/выход; white-box = смотрим в код. Equivalence partitioning по спецификации = black-box. Не путать white-box с «тестированием белой командой». Performance testing (лекция) — нагрузку повышают, пока производительность не станет неприемлемой; stress testing (книга) — разновидность performance testing, где нагрузку выводят ЗА проектные пределы (пример: система на 300 транзакций/с). Цель stress — «fail-soft», а не «не упасть никогда».",
+   "example_ru": "QA-отдел KBTU тестирует Smart Campus 1.0 по документу требований: «студент может отменить только свою бронь»."
+  },
+  {
+   "term": "User testing",
+   "kid_ru": "Альфа — твой друг пробует игру прямо рядом с тобой, пока ты её делаешь. Бета — раздал игру всему классу. Приёмка — заказчик решает, заплатить ли за игру.",
+   "tech_ru": "User (customer) testing — стадия, где пользователи или клиенты дают входные данные и советы по тестированию; нужна даже после system и release testing, т.к. рабочее окружение пользователя влияет на надёжность, производительность, юзабилити. Три типа: Alpha testing — выбранная группа пользователей работает вместе с командой разработки над ранними релизами; Beta testing — релиз (иногда незавершённый) доступен большой группе пользователей, они экспериментируют и сообщают о проблемах (выявляет проблемы взаимодействия с окружением; также форма маркетинга); Acceptance testing — клиент тестирует систему на своих данных, чтобы решить, принимать ли её от разработчика и разворачивать; приёмка подразумевает финальную оплату. Шесть стадий: 1) Define acceptance criteria — в идеале до подписания контракта, часть контракта; 2) Plan acceptance testing — ресурсы, время, бюджет, расписание, покрытие, риски; 3) Derive acceptance tests — тесты функциональных и нефункциональных характеристик; 4) Run acceptance tests — в идеале в реальном окружении; 5) Negotiate test results — договориться, достаточно ли хороша система и как исправлять проблемы; 6) Reject/accept system. Часто итог — условная приёмка (conditional acceptance).",
+   "en": "User or customer testing is a stage in the testing process in which users or customers provide input and advice on system testing: alpha, beta, and acceptance testing.",
+   "asked_as": [
+    "Which type of user testing involves users working closely with the development team?",
+    "A release made available to a larger group of users to experiment is ___",
+    "Customers test a system to decide whether it is ready to be accepted — this is ___"
+   ],
+   "trap_ru": "Alpha — маленькая группа ВМЕСТЕ с разработчиками; Beta — БОЛЬШАЯ группа, часто публично (Gmail beta, Apple beta, Ubuntu); Acceptance — для заказного ПО, решение о приёмке и оплате. Порядок важен: criteria → plan → derive → run → negotiate → accept/reject. Приёмка типична для заказного (custom) ПО, а бета — для продуктов.",
+   "example_ru": "Gmail долго был в публичной бете; закрытый альфа-тест игры Destiny Rising; Apple Beta Software Program."
+  },
+  {
+   "term": "Software evolution",
+   "kid_ru": "Программа — как дом: в нём живут десятилетиями, и всё время что-то перестраивают — новая кухня, новая проводка, ремонт крыши.",
+   "tech_ru": "Крупные системы живут долго (военные, авиадиспетчерские — 30+ лет; бизнес-системы — часто 10+ лет; MS Word — с 1983). Изменения неизбежны: появляются новые требования, меняется бизнес-среда, нужно исправлять ошибки, добавляется новое оборудование, требуется улучшить производительность/надёжность. Большая часть бюджета крупных компаний идёт на изменение существующего ПО, а не на новое. Разработка — спиральный процесс. Драйвер эволюции — change proposals, связанные с затрагиваемыми компонентами для оценки стоимости и влияния. Процесс: change requests → impact analysis → release planning (fault repair, platform adaptation, system enhancement) → change implementation → system release. Первая стадия реализации изменения может включать program understanding. Urgent changes могут внедряться без прохождения всех стадий процесса, если: нужно исправить серьёзный сбой для продолжения работы; изменения окружения (например, обновление ОС) дали неожиданные эффекты; бизнес-изменения требуют очень быстрой реакции (выход продукта конкурента). Agile: переход от разработки к эволюции бесшовный, эволюция — продолжение разработки с частыми релизами; ценно автоматическое регрессионное тестирование; изменения — новые user stories. Handover problems: (1) разработка agile, а команда эволюции хочет plan-based → ожидает подробной документации, которой нет; (2) разработка plan-based, а эволюция agile → придётся с нуля писать автотесты, код не отрефакторен.",
+   "en": "Software change is inevitable; the majority of the software budget in large companies is devoted to changing and evolving existing software rather than developing new software.",
+   "asked_as": [
+    "Which of the following is NOT a reason why software change is inevitable?",
+    "What is the driver for system evolution?",
+    "During the program understanding phase, developers must understand ___"
+   ],
+   "trap_ru": "Change implementation отличается от разработки тем, что начинается с program understanding (особенно если меняют не исходные разработчики). Не путать два handover-сценария: agile→plan-based = нет документации; plan-based→agile = нет автотестов и рефакторинга.",
+   "example_ru": "Kaspi постоянно выпускает новые версии приложения: новые функции, адаптация к новой iOS, исправления ошибок."
+  },
+  {
+   "term": "Evolution and servicing",
+   "kid_ru": "Сначала телефон получает новые функции (эволюция), потом только заплатки безопасности (обслуживание), потом обновлений нет вообще, но им ещё пользуются (вывод из эксплуатации).",
+   "tech_ru": "Стадии жизни системы после разработки: Evolution — система в эксплуатации и развивается, внедряются новые требования; Servicing — ПО полезно, но изменения только для поддержания работоспособности (исправления багов и адаптация к изменениям окружения), новой функциональности нет; Phase-out — ПО ещё используется, но изменения больше не вносятся.",
+   "en": "Evolution: new requirements are proposed and implemented. Servicing: only changes required to keep it operational, no new functionality. Phase-out: no further changes are made.",
+   "asked_as": [
+    "In which stage are only bug fixes and environment changes made, with no new functionality?",
+    "The stage where the software may still be used but no further changes are made is ___",
+    "Order the stages of a system's life after development"
+   ],
+   "trap_ru": "В servicing баги ещё исправляют; в phase-out — уже ничего не меняют.",
+   "example_ru": "Windows 7: сначала новые функции, потом только обновления безопасности, сейчас — phase-out."
+  },
+  {
+   "term": "Legacy systems",
+   "kid_ru": "Старый бабушкин холодильник: работает, но запчастей уже нет, мастеров мало, и на кухне всё расставлено под него — выбросить страшно и дорого.",
+   "tech_ru": "Legacy systems — старые системы на языках и технологиях, которые больше не используются для новых разработок; могут зависеть от старого оборудования (мейнфреймы) и связанных процессов. Это социотехнические системы: элементы — system hardware, support software, application software, application data, business processes, business policies and rules. Замена рискованна: нет полной спецификации, тесная интеграция с бизнес-процессами, недокументированные бизнес-правила, новая разработка может опоздать/выйти за бюджет. Изменение дорого: нет единого стиля, устаревшие языки, плохая документация, деградация структуры, оптимизации усложняют понимание, ошибки/дублирование данных. Стратегии: scrap (выбросить и изменить процессы), continue maintaining, transform by re-engineering, replace.",
+   "en": "Legacy systems are older systems that rely on languages and technology that are no longer used for new systems development.",
+   "asked_as": [
+    "Which of the following is NOT one of the elements of a legacy system?",
+    "Why is legacy system replacement risky?",
+    "Which strategy is NOT one of the legacy system management options?"
+   ],
+   "trap_ru": "Legacy — это не только код, а вся социотехническая система (процессы, правила, данные, железо).",
+   "example_ru": "Банковская система на COBOL на мейнфрейме, вокруг которой построены процедуры отделений."
+  },
+  {
+   "term": "Legacy system assessment",
+   "kid_ru": "Решаешь судьбу старой игрушки по двум вопросам: хорошо ли она ещё работает и нравится ли она тебе. Сломанная и ненужная — в мусор; любимая, но сломанная — чинить.",
+   "tech_ru": "Стратегия зависит от качества системы и её бизнес-ценности: Low quality, low value → scrap; Low quality, high value → re-engineer или replace (если есть подходящая система); High quality, low value → replace with COTS, scrap или maintain; High quality, high value → продолжать с обычным сопровождением. Оценка бизнес-ценности — с разных точек зрения (end-users, business customers, line managers, IT managers, senior managers); факторы: использование системы, поддерживаемые процессы, надёжность, важность выходных данных. Оценка качества: business process assessment, environment assessment, application assessment; измерения: число запросов на изменения (выше → ниже качество), число разных UI, объём данных.",
+   "en": "The strategy chosen should depend on the system quality and its business value.",
+   "asked_as": [
+    "A low-quality, high-business-value legacy system should be ___",
+    "A low-quality, low-business-value system should be ___",
+    "Which metric indicates lower application quality when it increases?"
+   ],
+   "trap_ru": "High quality + high value → просто сопровождать (не переписывать!). Low quality + high value → re-engineer/replace. Чем БОЛЬШЕ change requests, тем НИЖЕ качество.",
+   "example_ru": "Система заказа командировок мало используется из-за веб-сервисов бронирования — low business value."
+  },
+  {
+   "term": "Software maintenance",
+   "kid_ru": "Обслуживание машины после покупки: чинишь поломки, ставишь зимние шины под новый климат и добавляешь новую магнитолу.",
+   "tech_ru": "Maintenance — изменение программы после ввода в эксплуатацию (в основном для заказного ПО; продукты «эволюционируют» в новые версии); обычно без серьёзных изменений архитектуры. Типы: Fault repairs (исправление багов/уязвимостей), Environmental adaptation (адаптация к другому окружению: компьютер, ОС), Functionality addition and modification (новые требования). Распределение усилий (книга): functionality addition ~58%, fault repair ~24%, environmental adaptation ~19%. Стоимость обычно больше разработки (2×–100×), растёт со временем; добавлять функции при сопровождении дороже, т.к. новой команде нужно разбираться, нет стимула писать сопровождаемый код, работа непопулярна (неопытный персонал), структура деградирует. Прогнозирование: complexity metrics (управляющие структуры, структуры данных, размер объектов/методов/модулей) и process metrics (число запросов на corrective maintenance, время impact analysis, время реализации изменения, число открытых запросов). По книге также законы Лемана (программа должна постоянно меняться; при изменении структура деградирует).",
+   "en": "Software maintenance is modifying a program after it has been put into use; types are fault repairs, environmental adaptation, and functionality addition and modification.",
+   "asked_as": [
+    "Which type of maintenance consumes the largest share of effort?",
+    "Changing a system so that it operates on a different OS is ___",
+    "Why is it more expensive to add features during maintenance than during development?"
+   ],
+   "trap_ru": "Больше всего усилий уходит НЕ на исправление багов, а на добавление/изменение функциональности. Рост process metrics = падение сопровождаемости.",
+   "example_ru": "Перенос Smart Campus с Windows-сервера на Linux — environmental adaptation."
+  },
+  {
+   "term": "Software reengineering",
+   "kid_ru": "Ремонт старого дома без изменения планировки: меняешь проводку, штукатурку, подписываешь все трубы — жить можно так же, но чинить станет проще.",
+   "tech_ru": "Reengineering — реструктуризация или переписывание части/всего legacy-системы БЕЗ изменения функциональности, чтобы облегчить сопровождение (система может быть реструктурирована и заново задокументирована). Применяется, когда часть подсистем требует частого сопровождения. Преимущества: reduced risk (новая разработка рискованна) и reduced cost. Активности: source code translation (перевод на новый язык), reverse engineering (анализ программы для понимания), program structure improvement (автоматическая реструктуризация), program modularisation (реорганизация структуры), data reengineering (очистка и реструктуризация данных). Факторы стоимости: качество ПО, поддержка инструментов, объём конвертации данных, наличие экспертов.",
+   "en": "Software reengineering is restructuring or rewriting part or all of a legacy system without changing its functionality.",
+   "asked_as": [
+    "Which reengineering activity analyses the program to understand it?",
+    "Converting code to a new language is called ___",
+    "Which is an advantage of reengineering over replacement?"
+   ],
+   "trap_ru": "Reengineering НЕ меняет функциональность. Reverse engineering = понять программу; source code translation = перевести на другой язык.",
+   "example_ru": "Перевод банковского модуля с COBOL на Java с сохранением всех правил расчёта процентов."
+  },
+  {
+   "term": "Refactoring",
+   "kid_ru": "Уборка в комнате каждый день, чтобы не было завалов, — вместо генеральной уборки раз в год.",
+   "tech_ru": "Refactoring — улучшение программы для замедления деградации при изменениях; «preventative maintenance». Улучшает структуру, снижает сложность, облегчает понимание; функциональность НЕ добавляется. Отличие от reengineering: reengineering — после долгого сопровождения, когда растут затраты, с автоматическими инструментами; refactoring — непрерывный процесс во время разработки и эволюции. Bad smells: Duplicate code; Long methods; Switch (case) statements (заменять полиморфизмом); Data clumping (одни и те же группы данных — заменить объектом); Speculative generality (обобщения «на будущее» — удалить).",
+   "en": "Refactoring is the process of making improvements to a program to slow down degradation through change; you should not add functionality.",
+   "asked_as": [
+    "Refactoring can be thought of as ___ maintenance",
+    "Which is a 'bad smell' that can be replaced with polymorphism?",
+    "How does refactoring differ from reengineering?"
+   ],
+   "trap_ru": "Refactoring — непрерывно и без новой функциональности; reengineering — разово, для legacy, когда стоимость сопровождения растёт.",
+   "example_ru": "Параметры (start, end) повторяются в 10 функциях — data clumping; выносим в объект TimeSlot."
+  },
+  {
+   "term": "UML diagrams for system modeling",
+   "kid_ru": "Четыре разных рисунка одного и того же дома: кто в нём живёт и что делает (use case), из каких комнат он состоит (class), кто кому что передаёт по порядку (sequence) и как идёт утро шаг за шагом (activity).",
+   "tech_ru": "Практика #04: выбор UML-диаграммы под вопрос. Use case — «Кто какие цели преследует?» (actors, goals, system boundary; акторы ВНЕ границы системы). Class — «Какова структура?» (classes, attributes, relationships; multiplicity на каждом конце ассоциации, например 1 и 0..*; наследование только для настоящего «is a»; классы — понятия предметной области, а не экраны). Sequence — «Кто взаимодействует и когда?» (lifelines, messages, alternatives alt; сообщение идёт от отправителя к получателю, время течёт вниз). Activity — «Как идёт работа?» (actions, decisions с guards [valid]/[invalid], start/end nodes). Ограничения, которые multiplicity не выражает (например, запрет пересечения броней), описываются отдельно.",
+   "en": "Use case: who needs which goals? Class: what is the structure? Sequence: who interacts, and when? Activity: how does work flow?",
+   "asked_as": [
+    "Which UML diagram answers 'who interacts, and when?'",
+    "In a use-case diagram, actors are placed ___",
+    "Which diagram uses lifelines and messages?"
+   ],
+   "trap_ru": "Sequence vs activity: sequence — взаимодействие объектов во времени (lifelines, сообщения); activity — поток работы (действия, решения). Multiplicity не может выразить все бизнес-правила.",
+   "example_ru": "Smart Campus: Student и Administrator — акторы вне границы системы; Booking связан с одним Student и одной Room (1), а у Room много Booking (0..*)."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software testing",
+   "q": "What are the two main goals of software testing according to the lecture?",
+   "options": [
+    "To write documentation and to train users",
+    "To estimate cost and to plan releases",
+    "To demonstrate that the software meets its requirements and to discover defects",
+    "To prove that the program has no errors and to optimize performance"
+   ],
+   "answer": 2,
+   "explain_ru": "Тестирование (1) показывает, что ПО отвечает требованиям, и (2) находит дефекты. Доказать отсутствие ошибок нельзя (Дейкстра). Документация и планирование — не цели тестирования."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software testing",
+   "q": "Testing in which test cases are designed to expose defects, and may be deliberately obscure, is called:",
+   "options": [
+    "Defect testing",
+    "Acceptance testing",
+    "Validation testing",
+    "Scenario testing"
+   ],
+   "answer": 0,
+   "explain_ru": "Defect testing — тесты строятся, чтобы вскрыть ошибки. Validation testing использует тесты, отражающие ожидаемое использование. Acceptance и scenario — отдельные виды тестов, не ответ на определение."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Software testing",
+   "q": "According to Dijkstra, testing can show the presence of errors but not their absence.",
+   "answer": true,
+   "explain_ru": "Это знаменитая цитата Эдсгера Дейкстры из слайдов: тестирование не может доказать, что ошибок нет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Verification and validation",
+   "q": "Which question best describes VERIFICATION?",
+   "options": [
+    "Are we building the right product?",
+    "Are we building the product right?",
+    "Is the product cheaper than competitors?",
+    "Will the users buy the product?"
+   ],
+   "answer": 1,
+   "explain_ru": "Verification = «Are we building the product RIGHT?» — соответствие спецификации. «Right product» — это validation. Цена и продажи к V&V не относятся."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Verification and validation",
+   "q": "A banking app passes all tests derived from its specification, but customers say it does not support the way they actually pay bills. Which activity has failed?",
+   "options": [
+    "Verification",
+    "Regression testing",
+    "Unit testing",
+    "Validation"
+   ],
+   "answer": 3,
+   "explain_ru": "Система построена «правильно» по спецификации (верификация пройдена), но это «не тот продукт» для клиентов — провалена валидация."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Software inspection",
+   "q": "Choose THREE advantages of software inspections over testing.",
+   "options": [
+    "Errors do not mask other errors, so many errors can be found in one session",
+    "Incomplete versions of a system can be inspected without additional costs",
+    "Inspections can consider broader quality attributes such as compliance with standards and maintainability",
+    "Inspections are best for discovering timing and performance problems",
+    "Inspections completely replace the need for testing"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Три преимущества из книги: нет маскировки ошибок, можно проверять неполные версии без test harness, оцениваются стандарты/переносимость/сопровождаемость. Тайминг и производительность инспекции как раз находят плохо, и они НЕ заменяют тестирование."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Software inspection",
+   "q": "Software inspections are dynamic V&V techniques because they require executing the program.",
+   "answer": false,
+   "explain_ru": "Наоборот: инспекции — static техники, программа не выполняется. Динамическая техника — тестирование."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Stages of testing",
+   "q": "In which stage of testing does a separate testing team test a complete version of the system before it is released?",
+   "options": [
+    "Release testing",
+    "Unit testing",
+    "Development testing",
+    "User testing"
+   ],
+   "answer": 0,
+   "explain_ru": "Release testing — отдельная команда тестирует полную версию до выпуска. Development testing делают сами разработчики; unit — уровень внутри development testing; user testing — пользователи в своём окружении."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Development testing",
+   "q": "Development testing is primarily a ___ process and is usually interleaved with ___.",
+   "options": [
+    "validation testing; deployment",
+    "performance testing; refactoring",
+    "acceptance testing; negotiation",
+    "defect testing; debugging"
+   ],
+   "answer": 3,
+   "explain_ru": "Development testing — в основном defect testing, переплетён с debugging (поиск и исправление проблем в коде)."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Development testing",
+   "q": "Match each level of development testing with what is tested.",
+   "pairs": [
+    [
+     "Unit testing",
+     "Individual program units or object classes"
+    ],
+    [
+     "Component testing",
+     "Several units integrated into composite components, focusing on interfaces"
+    ],
+    [
+     "System testing",
+     "Some or all components integrated and tested as a whole"
+    ]
+   ],
+   "explain_ru": "Unit — отдельные единицы; component — составные компоненты и их интерфейсы; system — система целиком."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Unit testing",
+   "q": "When testing an object class, which THREE things should your tests cover?",
+   "options": [
+    "All operations associated with the object",
+    "Setting and checking the values of all attributes",
+    "Putting the object into all possible states",
+    "Only the most frequently used method",
+    "Only the user interface screens"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Покрытие класса: все операции, все атрибуты, все состояния (симуляция всех событий, меняющих состояние). Только один метод или экраны — недостаточно."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Partition testing",
+   "q": "Identifying groups of inputs that have common characteristics and should be processed in the same way is:",
+   "options": [
+    "Guideline-based testing",
+    "Scenario testing",
+    "Partition testing",
+    "Stress testing"
+   ],
+   "answer": 2,
+   "explain_ru": "Partition testing — разбиение входов на equivalence partitions. Guideline-based использует опыт типичных ошибок; scenario — истории использования; stress — нагрузка сверх пределов."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Partition testing",
+   "q": "According to the book, which test values should be chosen from an equivalence partition?",
+   "options": [
+    "A few randomly chosen values spread across the whole partition",
+    "Values on the boundaries of the partition plus values close to the midpoint",
+    "A single typical value taken from the middle of the partition",
+    "Invalid values just outside the partition, but not values inside it"
+   ],
+   "answer": 1,
+   "explain_ru": "Правило: границы + середина. Программисты думают о типичных значениях (середина), а граничные значения часто упускают."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Partition testing",
+   "q": "A program accepts integers between 10000 and 99999. Which set of test inputs best follows partition testing guidance?",
+   "options": [
+    "10000, 25000, 50000, 75000, 99999",
+    "40000, 49999, 50000, 50001, 60000",
+    "9999, 10000, 50000, 99999, 100000",
+    "1, 9999, 50000, 100000, 999999"
+   ],
+   "answer": 2,
+   "explain_ru": "Нужно взять значения на границах каждого раздела (9999/10000, 99999/100000) и середину (50000) — это пример из книги (Figure 8.6). Набор только из валидных значений (10000…99999) не проверяет невалидные разделы; значения около середины не проверяют границы; в последнем наборе нет самих границ 10000 и 99999."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Component testing",
+   "q": "Interfaces in which one component requests a service from another component by passing a message to it are:",
+   "options": [
+    "Parameter interfaces",
+    "Shared memory interfaces",
+    "Procedural interfaces",
+    "Message passing interfaces"
+   ],
+   "answer": 3,
+   "explain_ru": "Message passing — запрос сервиса через сообщение (клиент–сервер). Parameter — передаются данные/ссылки на функции; shared memory — общий блок памяти; procedural — компонент инкапсулирует набор процедур."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Component testing",
+   "q": "Match each interface type with its description.",
+   "pairs": [
+    [
+     "Parameter interfaces",
+     "Data or function references are passed from one component to another"
+    ],
+    [
+     "Shared memory interfaces",
+     "A block of memory is shared between components"
+    ],
+    [
+     "Procedural interfaces",
+     "One component encapsulates a set of procedures that can be called by others"
+    ],
+    [
+     "Message passing interfaces",
+     "One component requests a service from another by passing a message"
+    ]
+   ],
+   "explain_ru": "Четыре типа интерфейсов между компонентами из лекции."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Component testing",
+   "q": "A component calls a binary search method, passing it an unordered array, assuming it will still work. Which class of interface error is this?",
+   "options": [
+    "Interface misunderstanding",
+    "Interface misuse error",
+    "Interface timing error",
+    "Data clumping"
+   ],
+   "answer": 0,
+   "explain_ru": "Это пример из книги: вызывающий компонент неправильно понимает спецификацию вызываемого — interface misunderstanding. Misuse — неверный тип/порядок/число параметров; timing — в real-time с общей памятью; data clumping — bad smell."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Component testing",
+   "q": "Passing parameters of the wrong type or in the wrong order to another component is:",
+   "options": [
+    "Interface misunderstanding",
+    "Interface misuse",
+    "Timing error",
+    "Regression"
+   ],
+   "answer": 1,
+   "explain_ru": "Interface misuse — ошибка в использовании интерфейса, типична для parameter interfaces (тип, порядок, количество параметров)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Development testing",
+   "q": "System testing during development should focus on:",
+   "options": [
+    "Testing each method and object class in isolation from the rest of the system",
+    "Testing the interactions between the components and objects that make up a system",
+    "Negotiating with the customer whether the test results make the system acceptable",
+    "Checking user satisfaction while the system runs in the users' own environment"
+   ],
+   "answer": 1,
+   "explain_ru": "System testing проверяет совместимость и взаимодействие компонентов, передачу правильных данных в нужное время. Изолированные методы — unit; переговоры — acceptance; окружение пользователя — user testing."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Test-driven development",
+   "q": "In test-driven development, tests are written:",
+   "options": [
+    "Before writing the production code for each increment",
+    "After the whole system is finished and ready for release",
+    "By the customer, as part of the acceptance testing stage",
+    "During release testing, by a separate independent team"
+   ],
+   "answer": 0,
+   "explain_ru": "TDD: автоматические unit-тесты пишутся ДО кода, цикл Red-Green-Refactor."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Test-driven development",
+   "q": "Choose THREE benefits of test-driven development listed in the lecture.",
+   "options": [
+    "Code coverage",
+    "Simplified debugging",
+    "System documentation",
+    "Guaranteed absence of all defects",
+    "No need for any refactoring"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Преимущества TDD: code coverage, regression testing, simplified debugging, system documentation. Отсутствие дефектов не гарантируется; рефакторинг — часть цикла TDD."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Test-driven development",
+   "q": "Which statement about TDD is NOT correct?",
+   "options": [
+    "It helps programmers clarify what a code segment is supposed to do",
+    "Tests act as a form of system documentation",
+    "Experiments have conclusively proven that TDD always improves code quality",
+    "It can be used in both agile and plan-based processes"
+   ],
+   "answer": 2,
+   "explain_ru": "Улучшение структуры и качества кода — это claim, но эксперименты были inconclusive (неубедительны). Остальные утверждения верны."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Test-driven development",
+   "q": "In TDD, when you first run a newly written test before implementing the functionality, the test is expected to fail.",
+   "answer": true,
+   "explain_ru": "Да: функциональность ещё не реализована, новый тест падает (Red) — это показывает, что тест действительно что-то добавляет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Regression testing",
+   "q": "Running test sets that have successfully executed before, after making changes to a system, is called:",
+   "options": [
+    "Scenario testing",
+    "Stress testing",
+    "Alpha testing",
+    "Regression testing"
+   ],
+   "answer": 3,
+   "explain_ru": "Regression testing проверяет, что изменения не внесли новых ошибок. Остальные варианты — другие виды тестирования."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Release testing",
+   "q": "Choose TWO important distinctions between release testing and system testing.",
+   "options": [
+    "The system development team should not be responsible for release testing",
+    "Release testing is a validation process to check the system is good enough for use",
+    "Release testing is always white-box testing",
+    "Release testing is done before unit testing"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Два отличия из лекции: release testing выполняет не команда разработки, и это validation-проверка. Он обычно black-box и проводится после интеграции."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Release testing",
+   "q": "Release testing is usually a:",
+   "options": [
+    "White-box testing process whereby tests are derived from the program source code",
+    "User testing process performed by end users in their own working environment",
+    "Static inspection process whereby reviewers read the system code and documents",
+    "Black-box testing process whereby tests are derived from the system specification"
+   ],
+   "answer": 3,
+   "explain_ru": "Release testing — black-box: тесты из спецификации, поведение изучается по входам и выходам."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Release testing",
+   "q": "Match each release testing approach with its description.",
+   "pairs": [
+    [
+     "Requirements-based testing",
+     "Requirements are written so a test can be designed for each of them"
+    ],
+    [
+     "Scenario testing",
+     "Typical stories of use are devised to develop test cases"
+    ],
+    [
+     "Performance testing",
+     "Load is increased until system performance becomes unacceptable"
+    ]
+   ],
+   "explain_ru": "Три подхода к release testing из лекции."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Release testing",
+   "q": "A tester writes a realistic story: 'Anna logs in, searches for a free room on Friday, books it, then cancels it', and derives test cases from it. Which technique is this?",
+   "options": [
+    "Partition testing",
+    "Scenario testing",
+    "Interface testing",
+    "Unit testing"
+   ],
+   "answer": 1,
+   "explain_ru": "Scenario testing — реалистичные истории использования, с которыми могут соотнестись реальные пользователи."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Release testing",
+   "q": "A system designed for 300 transactions per second is tested with gradually increasing load well beyond 300 until it fails. This is:",
+   "options": [
+    "Stress testing",
+    "Scenario testing",
+    "Alpha testing",
+    "Requirements-based testing"
+   ],
+   "answer": 0,
+   "explain_ru": "Нагрузка сверх проектных пределов — stress testing (пример из книги). Он проверяет поведение при отказе (fail-soft) и дефекты при полной нагрузке."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Release testing",
+   "q": "Stress testing checks that overloading the system causes it to 'fail-soft' rather than collapse under its load.",
+   "answer": true,
+   "explain_ru": "Да, одна из двух целей stress testing — проверить поведение при отказе: без порчи данных и неожиданной потери сервисов."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Release testing",
+   "q": "Which testing approach uses knowledge of the program's code (e.g., exception handlers) to find additional tests?",
+   "options": [
+    "Black-box testing",
+    "Beta testing",
+    "White-box testing",
+    "Acceptance testing"
+   ],
+   "answer": 2,
+   "explain_ru": "White-box — смотрим в код (например, выделяем exception partitions). Black-box — только спецификация и входы/выходы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "User testing",
+   "q": "In which type of user testing does a selected group of users work closely with the development team to test early releases?",
+   "options": [
+    "Beta testing",
+    "Alpha testing",
+    "Acceptance testing",
+    "Release testing"
+   ],
+   "answer": 1,
+   "explain_ru": "Alpha — небольшая группа пользователей вместе с разработчиками. Beta — большая группа, Acceptance — решение клиента о приёмке, Release — не user testing."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "User testing",
+   "q": "Beta testing is mostly used for:",
+   "options": [
+    "Software products that are used in many different settings",
+    "Custom systems developed for a single, well-known customer",
+    "Unit testing of individual object classes during development",
+    "Legacy systems that are scheduled to be phased out soon"
+   ],
+   "answer": 0,
+   "explain_ru": "Бета выявляет проблемы взаимодействия ПО с разными операционными окружениями, которые разработчик не может воспроизвести; используется для продуктов. Для заказных систем типична acceptance testing."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "User testing",
+   "q": "User testing is unnecessary if comprehensive system and release testing have already been carried out.",
+   "answer": false,
+   "explain_ru": "Неверно: user testing нужен всегда, т.к. рабочее окружение пользователя сильно влияет на надёжность, производительность, юзабилити и устойчивость, и разработчик не может его воспроизвести."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "User testing",
+   "q": "What is the FIRST stage of the acceptance testing process?",
+   "options": [
+    "Run acceptance tests",
+    "Negotiate test results",
+    "Plan acceptance testing",
+    "Define acceptance criteria"
+   ],
+   "answer": 3,
+   "explain_ru": "Порядок: define criteria → plan → derive tests → run → negotiate → accept/reject. Критерии в идеале определяют до подписания контракта."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Software evolution",
+   "q": "Choose THREE reasons why software change is inevitable (from the lecture).",
+   "options": [
+    "New requirements emerge when the software is used",
+    "The business environment changes",
+    "Errors must be repaired",
+    "Programmers enjoy rewriting code",
+    "Compilers forget old programs"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Причины изменений: новые требования, изменение бизнес-среды, исправление ошибок, новое оборудование, улучшение производительности/надёжности. Остальные — не причины из курса."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Software evolution",
+   "q": "The majority of the software budget in large companies is devoted to developing new software rather than changing existing software.",
+   "answer": false,
+   "explain_ru": "Наоборот: большая часть бюджета идёт на изменение и эволюцию существующего ПО (по книге 60–90% затрат — эволюция)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Evolution and servicing",
+   "q": "In which stage does the software remain useful but the only changes made are bug fixes and environment changes, with no new functionality?",
+   "options": [
+    "Evolution",
+    "Phase-out",
+    "Servicing",
+    "Development"
+   ],
+   "answer": 2,
+   "explain_ru": "Servicing — только изменения для поддержания работоспособности. Evolution — добавляются новые требования; Phase-out — изменений нет вовсе."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Software evolution",
+   "q": "A system was developed using agile methods, but the evolution team prefers a plan-based approach. What problem is most likely?",
+   "options": [
+    "The evolution team may expect detailed documentation that was not produced",
+    "The code will contain too many automated tests for the evolution team to run",
+    "The requirements will be lost because agile teams do not record user stories",
+    "The evolution team will find no automated tests and no culture of refactoring"
+   ],
+   "answer": 0,
+   "explain_ru": "Agile → plan-based: команда эволюции ждёт подробную документацию, которой в agile нет. Отсутствие автотестов и рефакторинга — это обратный случай (plan-based → agile), ловушка. Лишние тесты проблемой не являются, а user stories в agile как раз ведутся."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Legacy systems",
+   "q": "Legacy systems are best described as:",
+   "options": [
+    "New systems built with modern frameworks that replace older business applications",
+    "Systems that have passed acceptance testing and been formally released to the customer",
+    "Older systems that rely on languages and technology no longer used for new development",
+    "Open-source libraries that many organizations reuse instead of developing their own code"
+   ],
+   "answer": 2,
+   "explain_ru": "Определение из лекции. Legacy — это ещё и социотехническая система: железо, ПО, данные, процессы, правила."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Legacy systems",
+   "q": "Choose THREE reasons why legacy system replacement is risky.",
+   "options": [
+    "Lack of complete system specification",
+    "Undocumented business rules embedded in the legacy system",
+    "New software development may be late and/or over budget",
+    "Legacy systems always have high quality",
+    "Modern languages cannot read old data"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Риски замены: нет полной спецификации, тесная интеграция с бизнес-процессами, недокументированные правила, новая разработка может опоздать/выйти за бюджет."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Legacy systems",
+   "q": "Which of the following is NOT one of the four strategies for managing legacy systems?",
+   "options": [
+    "Scrap the system and modify business processes",
+    "Continue maintaining the system",
+    "Transform the system by re-engineering",
+    "Convert the system into a beta release"
+   ],
+   "answer": 3,
+   "explain_ru": "Четыре стратегии: scrap, continue maintaining, re-engineer, replace. «Beta release» — вид тестирования, а не стратегия."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Legacy system assessment",
+   "q": "A legacy system makes an important business contribution but is expensive to maintain because of poor quality. What should be done?",
+   "options": [
+    "Scrap it",
+    "Re-engineer it or replace it if a suitable system is available",
+    "Continue normal maintenance",
+    "Replace it with COTS only because it has low value"
+   ],
+   "answer": 1,
+   "explain_ru": "Low quality + high business value → re-engineer или replace. Scrap — для low/low; normal maintenance — для high/high; COTS — вариант для high quality/low value."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Legacy system assessment",
+   "q": "Match each legacy system category with the recommended action.",
+   "pairs": [
+    [
+     "Low quality, low business value",
+     "Scrap the system"
+    ],
+    [
+     "Low quality, high business value",
+     "Re-engineer or replace if a suitable system is available"
+    ],
+    [
+     "High quality, low business value",
+     "Replace with COTS, scrap completely or maintain"
+    ],
+    [
+     "High quality, high business value",
+     "Continue in operation using normal maintenance"
+    ]
+   ],
+   "explain_ru": "Матрица качество × бизнес-ценность."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Legacy system assessment",
+   "q": "The higher the accumulated number of system change requests, the higher the quality of the system.",
+   "answer": false,
+   "explain_ru": "Наоборот: чем больше запросов на изменение, тем НИЖЕ качество системы."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Software maintenance",
+   "q": "Match each type of maintenance with its description.",
+   "pairs": [
+    [
+     "Fault repairs",
+     "Fixing bugs and vulnerabilities and correcting deficiencies in meeting requirements"
+    ],
+    [
+     "Environmental adaptation",
+     "Changing a system so it operates in a different environment (computer, OS)"
+    ],
+    [
+     "Functionality addition and modification",
+     "Modifying the system to satisfy new requirements"
+    ]
+   ],
+   "explain_ru": "Три типа сопровождения из лекции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Software maintenance",
+   "q": "According to the maintenance effort distribution, which type of maintenance consumes the MOST effort?",
+   "options": [
+    "Fault repair (corrective maintenance)",
+    "Functionality addition or modification",
+    "Environmental adaptation (new platform)",
+    "Refactoring and code restructuring"
+   ],
+   "answer": 1,
+   "explain_ru": "По книге: functionality addition/modification ≈58%, fault repair ≈24%, environmental adaptation ≈19%. Исправление багов — не самое дорогое."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Software maintenance",
+   "q": "A university system is moved from an old Windows server to a new Linux platform without changing what it does. This is:",
+   "options": [
+    "Fault repair",
+    "Functionality addition",
+    "Environmental adaptation",
+    "Phase-out"
+   ],
+   "answer": 2,
+   "explain_ru": "Изменение для работы в другом окружении (компьютер, ОС) — environmental adaptation."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Software maintenance",
+   "q": "Choose TWO reasons why adding features during maintenance is more expensive than during development.",
+   "options": [
+    "A new team has to understand the programs being maintained",
+    "As programs age, their structure degrades and they become harder to change",
+    "Maintenance staff are usually the most experienced engineers",
+    "Maintenance always uses the newest programming languages"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Причины: новая команда должна разбираться, нет стимула писать сопровождаемый код, работа непопулярна (неопытный персонал), структура деградирует. Утверждения про «самых опытных инженеров» и «новейшие языки» противоположны правде: персонал часто неопытный, языки устаревшие."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Software maintenance",
+   "q": "Which of the following is a PROCESS metric that may indicate declining maintainability if it increases?",
+   "options": [
+    "Number of requests for corrective maintenance",
+    "Complexity of control structures in the code",
+    "Average size of methods and object classes",
+    "Depth of inheritance in the class hierarchy"
+   ],
+   "answer": 0,
+   "explain_ru": "Process metrics: число запросов на corrective maintenance, время impact analysis, время реализации изменения, число открытых запросов. Сложность управляющих структур, размер методов и глубина наследования — это метрики сложности (продукта), а не процесса."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software reengineering",
+   "q": "Restructuring or rewriting part or all of a legacy system WITHOUT changing its functionality is:",
+   "options": [
+    "Phase-out",
+    "Functionality addition",
+    "Beta testing",
+    "Software reengineering"
+   ],
+   "answer": 3,
+   "explain_ru": "Reengineering — реструктуризация без изменения функциональности для облегчения сопровождения."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Software reengineering",
+   "q": "Match each reengineering activity with its description.",
+   "pairs": [
+    [
+     "Source code translation",
+     "Convert code to a new language"
+    ],
+    [
+     "Reverse engineering",
+     "Analyse the program to understand it"
+    ],
+    [
+     "Program modularisation",
+     "Reorganise the program structure"
+    ],
+    [
+     "Data reengineering",
+     "Clean up and restructure system data"
+    ]
+   ],
+   "explain_ru": "Активности процесса реинжиниринга; ещё одна — program structure improvement (автоматическая реструктуризация)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Software reengineering",
+   "q": "Choose TWO advantages of reengineering compared with developing new software.",
+   "options": [
+    "Reduced risk",
+    "Reduced cost",
+    "Adds lots of new functionality",
+    "Removes the need for testing"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Преимущества: reduced risk (новая разработка рискованна) и reduced cost. Реинжиниринг не добавляет функциональность и не отменяет тестирование."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Refactoring",
+   "q": "Refactoring can be thought of as:",
+   "options": [
+    "Corrective maintenance that repairs faults reported by system users",
+    "Functionality addition that changes the system to meet new requirements",
+    "Reengineering that translates the code into a new programming language",
+    "Preventative maintenance that reduces the problems of future change"
+   ],
+   "answer": 3,
+   "explain_ru": "Refactoring — «preventative maintenance»: улучшает структуру, без новой функциональности и без исправления багов. Перевод на новый язык — часть reengineering."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Refactoring",
+   "q": "How does refactoring differ from reengineering?",
+   "options": [
+    "Refactoring is continuous during development and evolution; reengineering is done after maintenance costs have grown",
+    "Refactoring adds new functionality to the system; reengineering only improves its structure without new features",
+    "Refactoring is done once a system becomes legacy; reengineering is a continuous activity during development",
+    "Refactoring changes only the user interface; reengineering changes only the database and data structures"
+   ],
+   "answer": 0,
+   "explain_ru": "Refactoring — непрерывно, чтобы избежать деградации; reengineering — после долгого сопровождения, когда затраты выросли, с автоматическими инструментами, для legacy. Вариант с переставленными ролями — ловушка. Ни один из них не добавляет функциональность."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Refactoring",
+   "q": "Match each 'bad smell' with its description.",
+   "pairs": [
+    [
+     "Duplicate code",
+     "The same or very similar code appears in different places"
+    ],
+    [
+     "Long methods",
+     "A method that should be redesigned as several shorter methods"
+    ],
+    [
+     "Data clumping",
+     "The same group of data items re-occurs in several places"
+    ],
+    [
+     "Speculative generality",
+     "Generality included in case it is required in the future"
+    ]
+   ],
+   "explain_ru": "Bad smells из лекции; ещё один — switch (case) statements, которые часто заменяют полиморфизмом."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Refactoring",
+   "q": "When you refactor a program, you should add new functionality at the same time.",
+   "answer": false,
+   "explain_ru": "Нет: при рефакторинге функциональность не добавляют, а сосредотачиваются на улучшении программы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "UML diagrams for system modeling",
+   "q": "Which UML diagram best answers the question 'Who interacts, and when?'",
+   "options": [
+    "Use-case diagram",
+    "Class diagram",
+    "Sequence diagram",
+    "Activity diagram"
+   ],
+   "answer": 2,
+   "explain_ru": "Sequence — lifelines и сообщения во времени (время течёт вниз). Use case — цели акторов; class — структура; activity — поток работы с решениями."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "UML diagrams for system modeling",
+   "q": "Match each UML diagram with the question it answers.",
+   "pairs": [
+    [
+     "Use-case diagram",
+     "Who needs which goals?"
+    ],
+    [
+     "Class diagram",
+     "What is the structure?"
+    ],
+    [
+     "Sequence diagram",
+     "Who interacts, and when?"
+    ],
+    [
+     "Activity diagram",
+     "How does work flow?"
+    ]
+   ],
+   "explain_ru": "Четыре UML-представления из практики #04."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "UML diagrams for system modeling",
+   "q": "In a use-case diagram, actors are drawn inside the system boundary.",
+   "answer": false,
+   "explain_ru": "Акторы (Student, Administrator) остаются ВНЕ границы системы; внутри — use cases."
+  }
+ ]
+}

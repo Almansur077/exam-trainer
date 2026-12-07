@@ -1,0 +1,1017 @@
+{
+ "id": "SE10",
+ "subject": "SE",
+ "n": 10,
+ "title_ru": "Agent-ready кодовые базы и фоновые кодинг-агенты",
+ "title_en": "Agent-Ready Codebases and Background Coding Agent Workflows",
+ "source": "Lesson #10 Lecture + Practice + Assignment #05",
+ "summary_ru": "Урок о том, как подготовить репозиторий, чтобы AI-агент мог сам безопасно исследовать, менять, тестировать и проверять код (agent-ready codebase), и о фоновых (background) агентах, которые работают асинхронно в облаке и отдают ветку/PR. Для экзамена важнее всего: определения codebase, agent-ready, tribal knowledge; список «what breaks agents» (пары причина→последствие); уровни готовности 1/2/3 и порог 80%; сравнение in-editor vs background агентов; изоляция через git worktree и оркестраторы. Практика добавляет риск-ревью: risk/finding/mitigation/residual risk, score = likelihood × impact и решения GO/CONDITIONAL/NO-GO.",
+ "exam_focus_ru": [
+  "Определение agent-ready codebase и tribal knowledge (definition → term и наоборот).",
+  "Пары «What breaks agents»: no tests → can't verify correctness, no observability → can't debug и т.д.",
+  "Уровни готовности: Level 1 Baseline / Level 2 Documented / Level 3 Agent-Ready и порог 80%.",
+  "Таблица in-editor vs background agents (где работает, внимание, ресурсы, результат) и прогрессия 15% → 25–35% → 2x+.",
+  "Изоляция агентов: git worktree, оркестраторы (Conductor, Claude Code Swarms) и их минусы; AI sandbox.",
+  "Risk vs finding vs mitigation vs residual risk, score = likelihood × impact (1–9), GO/CONDITIONAL/NO-GO."
+ ],
+ "topics": [
+  {
+   "term": "Coding agent loop",
+   "kid_ru": "Ты (пользователь) говоришь помощнику-повару (клиенту: Cursor, Claude Code, Windsurf), что приготовить. Повар советуется с «мозгом» (LLM). Иногда мозг говорит: «достань нож из ящика» — и нож достаёт сам повар, а не мозг. Так и тут: LLM только просит, а инструменты запускает клиент.",
+   "tech_ru": "Пользователь работает с клиентом кодинг-агента (Windsurf, Cursor, Claude Code), который крутит цикл (loop) с базовой LLM. Иногда LLM выдаёт tool calls (вызовы инструментов: прочитать файл, запустить тесты, выполнить команду), а клиент исполняет их вне модели (off-LLM) и возвращает результат обратно в цикл.",
+   "en": "User interacts with a coding agent client (Windsurf, Cursor, Claude Code) and runs a loop with an underlying LLM. Sometimes the LLM issues tool calls which the client executes (off-LLM).",
+   "asked_as": [
+    "In a coding agent workflow, who executes the tool calls issued by the LLM?",
+    "Which statement describes how a coding agent works?",
+    "Tool calls in a coding agent are executed ___."
+   ],
+   "trap_ru": "Ловушка: думать, что LLM сама запускает команды. Нет — LLM только «просит» вызов инструмента, а выполняет его клиент (off-LLM).",
+   "example_ru": "Ты пишешь в Claude Code «почини тест». LLM решает вызвать инструмент «запустить npm test», клиент запускает команду, отдаёт вывод модели, и цикл продолжается."
+  },
+  {
+   "term": "Agent context (AGENTS.md)",
+   "kid_ru": "Перед уроком учителю дают папку: правила школы (system prompt), заметки о классе (Memory.md), расписание (env info), инструменты (MCP tools), умения (skills) и памятку для этого класса (AGENTS.md). Чем лучше папка, тем лучше урок.",
+   "tech_ru": "«The context story» — из чего складывается контекст агента: System prompt, Memory.md, Env info (информация о среде), MCP tools, Skills, AGENTS.md (global) и AGENTS.md (local). AGENTS.md — это agent-specific playbook: файл в репозитории с правилами для агента (назначение, архитектура, setup, безопасные команды, конвенции кода, ожидания по тестам, запрещённые действия, review gates). Global — общий для всех проектов, local — для конкретного репозитория/папки.",
+   "en": "The context of a coding agent includes the system prompt, Memory.md, environment info, MCP tools, skills, and global/local AGENTS.md; AGENTS.md is an agent-specific playbook.",
+   "asked_as": [
+    "Which file serves as an agent-specific playbook?",
+    "Which of the following is NOT part of the agent's context?",
+    "What should AGENTS.md contain?"
+   ],
+   "trap_ru": "Не путай AGENTS.md с README.md: README — для людей (как запустить проект), AGENTS.md — для агента (правила, безопасные/запрещённые команды, границы). Также не путай global и local AGENTS.md.",
+   "example_ru": "В репозитории Smart Campus в AGENTS.md написано: «Запускай только npm test и npm run lint; не меняй данные бронирований; не делай deploy»."
+  },
+  {
+   "term": "Codebase",
+   "kid_ru": "Кодовая база — это весь «конструктор LEGO» проекта: детали (код), инструкция (документация), коробка с наклейками (конфиги) и проверки (тесты). Для агента это ещё и «комната», за пределы которой он не видит.",
+   "tech_ru": "Codebase — полный набор исходного кода, конфигурационных файлов, build-скриптов, тестов и связанных ресурсов, нужных, чтобы собрать, протестировать и запустить программу. В контексте AI-агентов (Cursor, Claude Code, Codex) — это также документация и ассеты, и, главное, рабочая среда и граница памяти (working environment and memory boundary), которую агент должен исследовать, понять и безопасно редактировать.",
+   "en": "A codebase is the complete collection of source code, configuration files, build scripts, tests, documentation and assets; for an AI agent it represents the working environment and memory boundary it must explore, understand and safely edit.",
+   "asked_as": [
+    "What is a codebase?",
+    "For an AI agent, a codebase represents ___.",
+    "Which of the following is part of a codebase?"
+   ],
+   "trap_ru": "Ловушка: codebase — это не только исходный код. Сюда входят конфиги, build-скрипты, тесты, документация. И для агента это «memory boundary», а не обучающие данные модели.",
+   "example_ru": "Кодовая база Kaspi-подобного приложения: папки src/, tests/, package.json, Dockerfile, README.md, AGENTS.md."
+  },
+  {
+   "term": "Agent-ready codebase",
+   "kid_ru": "Представь кухню, где всё подписано: «ножи здесь», «соль тут», «рецепт на стене», «проверь вкус так». Любой новый повар (даже робот) сразу готовит без вопросов. Это и есть agent-ready кухня.",
+   "tech_ru": "Agent-ready codebase — проект, структурированный и задокументированный так, чтобы автономный AI-агент (Claude Code, Cursor, GitHub Copilot) мог безопасно навигировать, изменять, тестировать и проверять код без «держания за руку» человеком. Агент может исследовать, планировать, менять и верифицировать код самостоятельно, не угадывая tribal knowledge и не ломая сборку. Цель: оптимизировать кодбазу/окружение так, чтобы и человек, и агент понимали, что происходит. Причина: большинство кодбаз сегодня не готовы для агентов, а путаница LLM часто возникает из-за грязного или неполного окружения.",
+   "en": "An agent-ready codebase is a software project structured and documented so that an autonomous AI coding agent can safely navigate, modify, test and verify code without human hand-holding, without guessing tribal knowledge or breaking the build.",
+   "asked_as": [
+    "Which of the following best describes an agent-ready codebase?",
+    "Why should a codebase be optimized for agents?",
+    "An agent-ready repository allows an AI agent to ___."
+   ],
+   "trap_ru": "Ловушка: agent-ready ≠ «код, написанный AI» и ≠ «проект с LLM внутри». Речь о структуре, документации, тестах и проверках, удобных и для человека, и для агента.",
+   "example_ru": "Smart Campus: есть актуальный README, AGENTS.md, команды npm test/npm run lint, понятные модули — агент сам находит функцию проверки брони, правит и прогоняет тесты."
+  },
+  {
+   "term": "Tribal knowledge",
+   "kid_ru": "Это «секреты класса», которые все знают, но нигде не записаны: «дверь в кабинет открывается, если её приподнять». Новенький (или робот) об этом не узнает, пока не спросит.",
+   "tech_ru": "Tribal knowledge — любая неписаная информация, shortcut или операционная процедура, известная людям внутри конкретной группы, команды или организации, но никогда официально не задокументированная и не распространённая. Человек может спросить коллегу, а агент — нет, поэтому agent-ready репозиторий должен убрать зависимость от tribal knowledge (это решается на Level 2: Documented). В code review пункт «best practices» тоже связан с tribal knowledge.",
+   "en": "Tribal knowledge is any unwritten information, shortcut or operational procedure known by people within a specific group, team or organization but never officially documented or widely shared.",
+   "asked_as": [
+    "What is tribal knowledge?",
+    "Which readiness level eliminates reliance on tribal knowledge?",
+    "Inconsistent programmatic patterns that humans work around are an example of ___."
+   ],
+   "trap_ru": "Не путай с technical debt (долг в коде) или документацией. Tribal knowledge — именно НЕзаписанные знания в головах людей.",
+   "example_ru": "В команде все знают «перед тестами надо вручную запустить локальную БД на порту 5433», но это нигде не написано — агент будет падать."
+  },
+  {
+   "term": "What humans can work around",
+   "kid_ru": "Человек, если в классе нет мела, попросит у соседа. Робот так не умеет — ему нужно, чтобы мел всегда лежал на месте.",
+   "tech_ru": "Люди умеют обходить слабые места репозитория, а агенты — нет. Список из лекции: insufficient test coverage → manual testing; outdated documentation → bother your teammates; no linter → проверяешь точки с запятой сам; flaky build → retry; complex setup/onboarding → bother your teammates; difficult or missing observability → check logs; no security scanning → «не волнуйся пока»; inconsistent programmatic patterns → implicit tribal knowledge.",
+   "en": "Humans can work around insufficient test coverage (manual testing), outdated documentation (bother teammates), no linter, flaky builds (retry), complex setup, missing observability (check logs), no security scanning and inconsistent patterns (tribal knowledge).",
+   "asked_as": [
+    "How does a human typically work around a flaky build?",
+    "Which workaround do humans use for outdated documentation?",
+    "Why can't agents rely on the same workarounds as humans?"
+   ],
+   "trap_ru": "Ловушка: сопоставление «проблема → обходной путь». Flaky build → retry; outdated docs → спросить коллег; insufficient tests → ручное тестирование; missing observability → смотреть логи.",
+   "example_ru": "Разработчик видит упавшую сборку и просто нажимает «перезапустить». Агент же может решить, что его изменение всё сломало, и начать «чинить» не то."
+  },
+  {
+   "term": "Agent-ready structure",
+   "kid_ru": "Как в хорошей библиотеке: отдельная полка с правилами, книги разложены по темам, сначала даётся оглавление, а подробности — по запросу, и одна кнопка «найти книгу».",
+   "tech_ru": "Agent-ready кодбаза организует контекст, правила и инструменты в предсказуемые точки входа, чтобы агент не тратил токены и не терялся. Четыре элемента: Dedicated AI & Rule Directories (отдельные папки для правил/инструкций агента), Progressive Disclosure (сначала краткий обзор, детали — по мере необходимости), Modular Code Layout (модульная структура кода), Single-Command Ergonomics (сборка/тесты запускаются одной командой).",
+   "en": "An agent-ready codebase organizes context, rules and tooling into predictable entry points so the agent doesn't waste tokens or get lost: dedicated AI & rule directories, progressive disclosure, modular code layout, single-command ergonomics.",
+   "asked_as": [
+    "Which of the following is NOT a structural element of an agent-ready codebase?",
+    "Why should context be organized into predictable entry points?",
+    "What does single-command ergonomics mean?"
+   ],
+   "trap_ru": "Ловушка: «монолитный один файл» или «вся информация сразу в одном огромном промпте» — это НЕ agent-ready. Progressive disclosure = раскрывать детали постепенно.",
+   "example_ru": "В Smart Campus: папка .claude/ или AGENTS.md с правилами, src/validation, src/availability, src/ui отдельно, и npm test запускает всё одной командой."
+  },
+  {
+   "term": "Readiness levels",
+   "kid_ru": "Как пояса в карате: белый (база — умеешь стоять в стойке), жёлтый (всё записано в тетрадь), зелёный (тренер-автомат сам проверяет каждое движение). Чтобы получить следующий пояс, надо сдать 80% упражнений.",
+   "tech_ru": "Оценка готовности обычно идёт по уровням с порогом ~80% для перехода: Level 1 (Basic), Level 2 (Structured), Level 3 (Autonomous-Ready / Production Target), Level 4–5 (Fully Autonomous). Таблица эволюции: Level 1 Baseline — formatter, linter, type-checker, базовые unit-тесты локально, все зависимости pinned → убирает синтаксические ошибки окружения и угадывание компиляции. Level 2 Documented — workflows записаны через шаблоны (.env.example), схемы архитектуры, сильные правила AGENTS.md → убирает зависимость от tribal knowledge и даёт явные «negative guardrails». Level 3 Agent-Ready — автоматизация: pre-commit hooks, CI pipelines, integration testing, API schema docs → даёт агенту «un-gameable» автоматический цикл валидации до человеческого review. В практике уровни — это рубрика аудита, а не автоматическая сертификация.",
+   "en": "Level 1 Baseline: formatter, linter, type-checker, basic unit tests, pinned dependencies. Level 2 Documented: .env.example, architecture schemas, AGENTS.md rules. Level 3 Agent-Ready: pre-commit hooks, CI pipelines, integration testing, API schema docs. An 80% threshold is often required to clear a level.",
+   "asked_as": [
+    "At which readiness level are pre-commit hooks and CI pipelines introduced?",
+    "Which level eliminates reliance on tribal knowledge?",
+    "What threshold is often required to clear a readiness level?",
+    "A repository has a linter, type checks and pinned dependencies but no AGENTS.md. Which level is it?"
+   ],
+   "trap_ru": "Частая путаница уровней: pinned dependencies и linter — это Level 1, а не 2; AGENTS.md и .env.example — Level 2; CI и pre-commit hooks — Level 3. Порог — 80%, не 50% и не 100%.",
+   "example_ru": "Smart Campus с ESLint и unit-тестами = Level 1; добавили AGENTS.md и .env.example = Level 2; настроили GitHub Actions CI и pre-commit хуки = Level 3."
+  },
+  {
+   "term": "What breaks agents",
+   "kid_ru": "Робот-уборщик ломается, если: нет датчиков (тестов) — не знает, чисто ли; нет карты комнаты (документации); пол постоянно меняется (ненадёжная сборка); нет камеры (observability); в доме сложно включить свет (сложный setup); нет замков (security).",
+   "tech_ru": "Что ломает агентов: No tests → can't verify correctness; No docs/standards → can't ensure consistency; Unreliable build → can't verify changes; No observability → can't debug; Complex setup → no environment reproducibility; No security check → introduces vulnerabilities.",
+   "en": "No tests → can't verify correctness; no docs/standards → can't ensure consistency; unreliable build → can't verify changes; no observability → can't debug; complex setup → no environment reproducibility; no security check → introduces vulnerabilities.",
+   "asked_as": [
+    "What happens to an agent if a repository has no tests?",
+    "Which missing element prevents the agent from debugging?",
+    "Complex setup leads to ___."
+   ],
+   "trap_ru": "Ловушка — перепутать пары. Тесты → корректность (correctness); документация → консистентность (consistency); сборка → проверка изменений; observability → отладка (debug); setup → воспроизводимость; security check → уязвимости.",
+   "example_ru": "В проекте нет логов: агент видит, что страница бронирования пустая, но не может понять почему — no observability → can't debug."
+  },
+  {
+   "term": "Agent-ready checklist",
+   "kid_ru": "Чек-лист перед полётом: топливо (тесты), исправный двигатель (герметичная сборка), понятная инструкция (документация без устаревших страниц), приборы проверки (verifiable checks) и памятка пилоту (AGENTS.md).",
+   "tech_ru": "Agent-ready environment checklist: sufficient test coverage; hermetic build system (сборка, изолированная от внешнего окружения и воспроизводимая); well-documented, consistent design patterns (no outdated READMEs); verifiable checks; an agent-specific playbook (AGENTS.md etc.). Это же список требований для background-агентов (плюс isolated development environments). Что это даёт: large task completion (миграции), multiple agent workloads across team members, automated code review, long-running agentic tasks with verifiable outcomes, brownfield codebase agent workloads.",
+   "en": "Agent-ready environment checklist: sufficient test coverage, hermetic build system, well-documented consistent design patterns (no outdated READMEs), verifiable checks, an agent-specific playbook (AGENTS.md). It enables large task completion, multiple agent workloads, automated code review, long-running agentic tasks and brownfield workloads.",
+   "asked_as": [
+    "Which of the following is part of the agent-ready environment checklist?",
+    "What does an agent-ready codebase enable?",
+    "Which item is required by background agents but NOT listed in the basic checklist?"
+   ],
+   "trap_ru": "Ловушка: «outdated README» — это анти-пункт. Также «brownfield» = существующая (legacy) кодбаза, а не новый проект (greenfield). Отличие списков: background-агентам дополнительно нужны isolated development environments.",
+   "example_ru": "Команда делает миграцию с JavaScript на TypeScript во всём проекте силами агентов — это «large task completion», возможна только при хорошем покрытии тестами."
+  },
+  {
+   "term": "Background coding agent workflow",
+   "kid_ru": "Ты даёшь роботу-помощнику задание «убери в гараже» и идёшь в школу. Он работает сам, в своём гараже, а вечером показывает фото «до/после», и ты решаешь, принять ли работу.",
+   "tech_ru": "Background coding agent workflow — асинхронный процесс разработки, где автономный AI-агент пишет, тестирует и рефакторит код в удалённой облачной среде, пока вы заняты другим. Отличия от in-editor/inline агентов (GitHub Copilot, Cursor Chat): где работает — локально в IDE vs в удалённой sandbox-VM/контейнере; внимание разработчика — нужен активный надзор и steering в реальном времени vs асинхронно (пока вы на встрече или спите); ресурсы — ваш CPU, память и порты vs облачная инфраструктура; результат — изменения прямо в ваших файлах vs отдельная git-ветка, commit evidence или reviewable pull request. Примеры background: Cursor Cloud Agents, GitHub Copilot Coding Agent, Devin.",
+   "en": "A background coding agent workflow is an asynchronous software development process where an autonomous AI agent writes, tests and refactors code in a remote cloud environment while you work on other tasks; it delivers a dedicated git branch or a reviewable pull request.",
+   "asked_as": [
+    "What is a background coding agent workflow?",
+    "How do background agents differ from in-editor assistants?",
+    "What is the deliverable of a background coding agent?",
+    "Where does an in-editor agent run?"
+   ],
+   "trap_ru": "Ловушка в сравнительной таблице: in-editor работает ЛОКАЛЬНО и меняет файлы прямо в рабочей папке; background — в ОБЛАКЕ, асинхронно, и отдаёт ветку/PR. Copilot (inline) ≠ Copilot Coding Agent (background).",
+   "example_ru": "Вечером ты ставишь Devin задачу «добавь тест на 121 минуту», утром видишь готовый PR с логами тестов."
+  },
+  {
+   "term": "Evolution of coding agent capabilities",
+   "kid_ru": "Сначала велосипед с моторчиком (подсказка следующего слова), потом мопед (один целый таск при тебе), теперь целый автопарк машин без водителя, которые едут одновременно.",
+   "tech_ru": "Прогрессия возможностей кодинг-агентов: Tab complete (2021) — ~15% прироста эффективности; Synchronous single-task completion (2024) — ~25–35%; Background multi-task completion (2026+) — открывает 2x+ прироста. Главное: переход от одной синхронной задачи к множеству параллельных асинхронных задач.",
+   "en": "Progression: tab complete (2021) ~15% efficiency gains; synchronous single-task completion (2024) ~25–35%; background multi-task completion (2026+) unlocks 2x+ efficiency gains.",
+   "asked_as": [
+    "What efficiency gain is associated with background multi-task completion?",
+    "In which year did synchronous single-task completion appear?",
+    "Match each stage with its efficiency gain."
+   ],
+   "trap_ru": "Не перепутай цифры: 15% — tab complete; 25–35% — synchronous single-task; 2x+ — background multi-task.",
+   "example_ru": "2021: Copilot дописывает строку; 2024: Cursor Agent делает одну задачу, пока ты смотришь; 2026: пять облачных агентов параллельно закрывают пять тикетов."
+  },
+  {
+   "term": "Agent isolation",
+   "kid_ru": "Если пять детей рисуют на одном листе, они мешают друг другу. Дай каждому свой лист (worktree) — и все рисуют параллельно. Воспитатель (оркестратор) раздаёт листы сам, но краски (база данных, порты) всё ещё общие.",
+   "tech_ru": "Изоляция агентов: 1) Git worktrees — отдельная рабочая папка с отдельной веткой для каждого агента: git worktree add -b my-new-branch ../my-new-branch. 2) Multi-agent orchestrators — Conductor, Cursor parallel agents, Claude Code Swarms или свой (roll your own). Плюс: абстрагируют низкоуровневую настройку вроде создания worktrees. Минусы: иногда жёсткие UI; общие ресурсы изолированы не полностью (базы данных, порты).",
+   "en": "Agent isolation uses git worktrees (git worktree add -b my-new-branch ../my-new-branch) and multi-agent orchestrators (Conductor, Cursor parallel agents, Claude Code Swarms) which abstract away worktree setup but can have rigid UIs and shared resources (databases, ports) that are not completely isolated.",
+   "asked_as": [
+    "Which Git feature isolates parallel agents?",
+    "What is a disadvantage of multi-agent orchestrators?",
+    "Which is an example of a multi-agent orchestrator?"
+   ],
+   "trap_ru": "Ловушка: git stash / git rebase — не про изоляцию. И оркестраторы НЕ дают полной изоляции общих ресурсов — БД и порты могут конфликтовать.",
+   "example_ru": "Два агента одновременно правят Smart Campus: один в worktree ../fix-duration, другой в ../fix-overlap — но оба запускают dev-сервер на порту 3000 и конфликтуют."
+  },
+  {
+   "term": "Cloud agents",
+   "kid_ru": "Это как службы доставки еды: ты можешь заказать через сайт, приложение в телефоне, мессенджер или прямо из списка дел — а кухня (облако) всё приготовит сама.",
+   "tech_ru": "Cloud agents берут на себя всю сложность запуска агентов с нужными окружениями; запускать их можно из разных «поверхностей» (surface areas): Browser (Codex, Claude Code, Devin); Code review (Graphite, Claude, Devin Review); Communications platforms (Claude Code, Codex in Slack); Mobile (нативное приложение или через Slack); Task tracking software (Linear issue). Вывод лекции: background-агенты не заменяют разработчиков, а берут хорошо определённую, повторяющуюся работу из бэклога; для этого кодбаза должна быть agent-ready. Context engineering — самая сложная проблема; агенты стабильно ошибаются на неоднозначных требованиях и сложных архитектурных решениях, но для узких задач с ясными acceptance criteria дают измеримую пользу уже сейчас.",
+   "en": "Cloud agents handle the complexity of spinning off agents with necessary environments and can be launched from the browser, code review tools, communication platforms (Slack), mobile, and task tracking software (Linear).",
+   "asked_as": [
+    "From which surfaces can cloud agents be spun off?",
+    "According to the conclusion, on what do background agents fail consistently?",
+    "What is the hardest remaining problem for background agents?"
+   ],
+   "trap_ru": "Ловушка: «агенты заменят разработчиков» — неверно. И агенты хороши для scoped tasks с clear acceptance criteria, а не для ambiguous requirements.",
+   "example_ru": "В Slack пишешь «@Claude почини валидацию длительности» — облачный агент создаёт ветку и PR, пока ты на паре."
+  },
+  {
+   "term": "AI sandbox",
+   "kid_ru": "Песочница на детской площадке: внутри можно копать что угодно, но песок не попадёт в дом. Агент «играет» с кодом в песочнице, а твой компьютер и пароли остаются в безопасности.",
+   "tech_ru": "AI sandbox — изолированная, контролируемая среда исполнения, где AI-агенты, tool calls LLM или AI-сгенерированный код выполняются вдали от вашей host-машины и production-систем. Sandboxing позволяет агентам свободно выполнять код, оставляя host и его credentials вне досягаемости. В практике: для background-агентов требуются isolated branches/worktrees, test evidence и human approval.",
+   "en": "An AI sandbox is an isolated, controlled execution environment where AI coding agents, LLM tool calls or AI-generated code run away from your host machine and production systems, keeping the host and its credentials out of reach.",
+   "asked_as": [
+    "What is an AI sandbox?",
+    "Why do developers use AI sandboxing?",
+    "Running agent-generated code away from the host and production is called ___."
+   ],
+   "trap_ru": "Не путай sandbox с git worktree: worktree изолирует только файлы/ветку, а sandbox изолирует исполнение (процессы, сеть, credentials).",
+   "example_ru": "Агент запускает npm install неизвестного пакета в контейнере-песочнице: даже если пакет вредоносный, он не увидит SSH-ключи разработчика."
+  },
+  {
+   "term": "Risk review and release decision",
+   "kid_ru": "Врач: риск — «можешь простыть» (возможное событие); находка (finding) — «у тебя температура 38» (факт); лечение (mitigation) — таблетка; остаточный риск — то, что осталось после лечения. Оценка = вероятность × тяжесть. В конце врач говорит: «в школу можно / можно с условиями / нельзя» (GO / CONDITIONAL / NO-GO).",
+   "tech_ru": "Risk — правдоподобное событие с возможным негативным последствием. Finding — наблюдаемое доказательство (падающий тест, отсутствие защиты). Mitigation — точечное изменение, снижающее вероятность или влияние. Residual risk — что остаётся после проверенной mitigation. Likelihood 1–3 (unlikely/possible/likely), Impact 1–3 (minor/moderate/serious), Risk score = likelihood × impact (1–9). Категории: correctness, security/privacy, reliability, agent operations. AI-находки маркируются: confirmed, plausible/unverified, unsupported; AI-предложение — не доказательство; не выдавать невыполненный тест за пройденный. Release decision: GO — ключевые проверки пройдены, неприемлемых нерешённых рисков нет; CONDITIONAL — известные ограничения имеют задокументированных владельцев и контроли; NO-GO — серьёзные неснятые риски или нет критической верификации.",
+   "en": "Risk: a plausible event with a potential adverse consequence. Finding: observed evidence. Mitigation: a focused change that reduces likelihood or impact. Residual risk: what remains after mitigation is verified. Risk score = likelihood × impact (1–9). Release decision: GO / CONDITIONAL / NO-GO.",
+   "asked_as": [
+    "What is the difference between a risk and a finding?",
+    "A risk has likelihood 2 and impact 3. What is its score?",
+    "Which release decision fits when limitations have documented owners and controls?",
+    "How should an unverified AI finding be labeled?"
+   ],
+   "trap_ru": "Ловушки: finding — это ФАКТ (evidence), а risk — возможное событие. Score — произведение, не сумма (3×3=9, а не 6). CONDITIONAL ≠ GO: при CONDITIONAL ограничения есть, но у них есть владельцы и контроли.",
+   "example_ru": "Риск: «агент может пропустить пересечение броней». Finding: тест на смежные интервалы падает. Mitigation: исправить условие сравнения. Likelihood 3 × Impact 3 = 9 → в топ-2 для исправления."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent-ready codebase",
+   "q": "Which of the following best describes an agent-ready codebase?",
+   "options": [
+    "A project structured and documented so that an AI coding agent can safely navigate, modify, test and verify code without hand-holding",
+    "A codebase whose source code was written entirely by AI agents, with humans only approving the final pull requests",
+    "A repository that integrates an LLM into the application's runtime features, such as chat assistants or AI search",
+    "A codebase that only humans may modify, while AI agents are limited to reading the code and suggesting reviews"
+   ],
+   "answer": 0,
+   "explain_ru": "Верный ответ — определение из лекции: агент сам безопасно навигирует, меняет, тестирует и проверяет код без «держания за руку». Кто написал код (AI или люди) — неважно. LLM внутри продукта (чат, AI-поиск) — это LLM-enabled приложение, а не agent-ready репозиторий. Запрет агенту менять код — противоположность цели."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Codebase",
+   "q": "In the context of AI coding agents, a codebase represents the ___ that an AI agent must explore, understand and safely edit.",
+   "options": [
+    "final compiled binary",
+    "working environment and memory boundary",
+    "training dataset of the language model",
+    "chat history between the user and the agent"
+   ],
+   "answer": 1,
+   "explain_ru": "В лекции: для агента кодбаза — это working environment and memory boundary. Бинарник, обучающие данные модели и история чата — не кодбаза."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Tribal knowledge",
+   "q": "Unwritten information, shortcuts or operational procedures known by people within a team but never officially documented is called:",
+   "options": [
+    "Technical debt",
+    "Progressive disclosure",
+    "Tribal knowledge",
+    "Context rot"
+   ],
+   "answer": 2,
+   "explain_ru": "Tribal knowledge — «знания племени», которые только в головах. Technical debt — долг в качестве кода; progressive disclosure — постепенное раскрытие контекста; context rot — деградация контекста LLM."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "What breaks agents",
+   "q": "According to the lecture, what happens when a repository has NO tests?",
+   "options": [
+    "The agent can't ensure consistency",
+    "The agent can't debug",
+    "The agent introduces vulnerabilities",
+    "The agent can't verify correctness"
+   ],
+   "answer": 3,
+   "explain_ru": "No tests → can't verify correctness. Consistency связана с отсутствием docs/standards, debug — с observability, уязвимости — с отсутствием security check."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "What breaks agents",
+   "q": "Which missing element means an agent 'can't debug'?",
+   "options": [
+    "Observability",
+    "Documentation and standards",
+    "Pinned dependencies",
+    "AGENTS.md"
+   ],
+   "answer": 0,
+   "explain_ru": "No observability → can't debug (нет логов/метрик — нечем отлаживать). Нет документации → нет консистентности."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "What breaks agents",
+   "q": "According to the lecture, a complex setup leads to:",
+   "options": [
+    "Introduced vulnerabilities",
+    "No environment reproducibility",
+    "Inability to ensure consistency",
+    "Inability to verify correctness"
+   ],
+   "answer": 1,
+   "explain_ru": "Complex setup → no environment reproducibility: агент не может надёжно воспроизвести окружение."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "What breaks agents",
+   "q": "A repository has no coding standards and no documentation. What is the main consequence for an AI agent?",
+   "options": [
+    "It can't verify correctness",
+    "It can't debug",
+    "It can't ensure consistency",
+    "It can't install packages"
+   ],
+   "answer": 2,
+   "explain_ru": "No docs/standards → can't ensure consistency: агент будет писать код в своём стиле, не совпадающем с проектом."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Readiness levels",
+   "q": "Readiness scoring typically uses a tiered progression. What threshold is often required to clear a level?",
+   "options": [
+    "50%",
+    "70%",
+    "80%",
+    "100%"
+   ],
+   "answer": 2,
+   "explain_ru": "В лекции: often requiring an 80% threshold to clear a level."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Readiness levels",
+   "q": "At which readiness level are a formatter, linter, type-checker, basic unit tests and pinned dependencies the core characteristics?",
+   "options": [
+    "Level 1: Baseline",
+    "Level 2: Documented",
+    "Level 3: Agent-Ready",
+    "Level 4–5: Fully Autonomous"
+   ],
+   "answer": 0,
+   "explain_ru": "Это Level 1 Baseline — устраняет синтаксические ошибки окружения и угадывание компиляции. Level 2 — документация; Level 3 — автоматизация (CI, hooks)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Readiness levels",
+   "q": "A repository has .env.example templates, architecture schemas and a detailed AGENTS.md, but no CI pipeline and no pre-commit hooks. Which readiness level best fits it?",
+   "options": [
+    "Level 1: Baseline",
+    "Level 2: Documented",
+    "Level 3: Agent-Ready",
+    "Level 5: Fully Autonomous"
+   ],
+   "answer": 1,
+   "explain_ru": "Документация, .env.example и AGENTS.md — признаки Level 2. Для Level 3 нужна автоматизация: CI, pre-commit hooks, integration tests."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Readiness levels",
+   "q": "Which gap does Level 3 (Agent-Ready) solve?",
+   "options": [
+    "It eliminates environment syntax errors and core compilation guessing for the agent",
+    "It eliminates reliance on tribal knowledge and provides explicit negative guardrails",
+    "It provides the agent with an un-gameable, automated validation loop before human code review",
+    "It removes the need for human code review because CI approves every change automatically"
+   ],
+   "answer": 2,
+   "explain_ru": "Level 3 даёт агенту un-gameable автоматический цикл проверки (pre-commit hooks, CI) ДО человеческого review. Устранение синтаксических ошибок окружения — Level 1; отказ от tribal knowledge и negative guardrails — Level 2. Утверждение, что CI заменяет human review, неверно: review остаётся."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent-ready structure",
+   "q": "Which of the following is NOT listed as a structural element of an agent-ready codebase?",
+   "options": [
+    "Dedicated AI & rule directories",
+    "Progressive disclosure of context",
+    "Single-command build and test ergonomics",
+    "One monolithic file containing all logic"
+   ],
+   "answer": 3,
+   "explain_ru": "Четыре элемента: dedicated AI & rule directories, progressive disclosure, modular code layout, single-command ergonomics. Монолитный файл противоречит modular code layout."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Background coding agent workflow",
+   "q": "A ___ is an asynchronous software development process where an autonomous AI agent writes, tests and refactors code in a remote cloud environment while you work on other tasks.",
+   "options": [
+    "inline code completion",
+    "pair programming session",
+    "background coding agent workflow",
+    "continuous integration pipeline"
+   ],
+   "answer": 2,
+   "explain_ru": "Это определение background coding agent workflow. Inline completion работает в IDE синхронно; CI просто запускает проверки, а не пишет код."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Background coding agent workflow",
+   "q": "What is the typical deliverable of a background coding agent?",
+   "options": [
+    "Changes applied directly to your active workspace files",
+    "A dedicated git branch, commit evidence or a reviewable pull request",
+    "A tab-completion suggestion in the editor",
+    "A direct deployment to production"
+   ],
+   "answer": 1,
+   "explain_ru": "Background-агент отдаёт отдельную ветку/PR для review. Изменения прямо в рабочих файлах — это in-editor агенты. Deploy без review недопустим."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Background coding agent workflow",
+   "q": "Where does an in-editor (inline) agent such as GitHub Copilot or Cursor Chat run?",
+   "options": [
+    "Locally on your machine inside your open IDE",
+    "In a remote sandboxed cloud virtual machine",
+    "Inside the CI server after each push",
+    "Inside the production database"
+   ],
+   "answer": 0,
+   "explain_ru": "In-editor агенты работают локально в IDE и используют ваш CPU, память и порты. Удалённая VM — это background-агенты."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Background coding agent workflow",
+   "q": "Which statement about developer attention is correct?",
+   "options": [
+    "Both in-editor and background agents require active supervision and real-time steering",
+    "Background agents require real-time steering, while in-editor agents run asynchronously",
+    "In-editor agents run out of sight while you sleep, while background agents need supervision",
+    "In-editor agents require active supervision, while background agents run asynchronously"
+   ],
+   "answer": 3,
+   "explain_ru": "Из таблицы: in-editor — active supervision and real-time steering; background — asynchronous, работает пока вы на встрече или спите."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Evolution of coding agent capabilities",
+   "q": "Approximately what efficiency gain is associated with tab complete (2021)?",
+   "options": [
+    "~25–35%",
+    "~15%",
+    "2x+",
+    "~90%"
+   ],
+   "answer": 1,
+   "explain_ru": "Tab complete (2021) ≈ 15%; synchronous single-task (2024) ≈ 25–35%; background multi-task (2026+) ≈ 2x+."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Evolution of coding agent capabilities",
+   "q": "According to the lecture, background multi-task completion (2026+) unlocks:",
+   "options": [
+    "~15% efficiency gains",
+    "~25–35% efficiency gains",
+    "2x+ efficiency gains",
+    "No measurable gains yet"
+   ],
+   "answer": 2,
+   "explain_ru": "Background multi-task completion — unlock 2x+ efficiency gains, благодаря параллельности."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Agent isolation",
+   "q": "Two AI agents must fix two different issues in the same repository at the same time without overwriting each other's files. Which Git feature gives each agent its own directory on its own branch?",
+   "options": [
+    "git stash",
+    "git worktree",
+    "git rebase",
+    "git cherry-pick"
+   ],
+   "answer": 1,
+   "explain_ru": "git worktree add -b my-new-branch ../my-new-branch создаёт отдельную рабочую папку с новой веткой. stash прячет изменения, rebase переносит коммиты, cherry-pick копирует коммит."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agent isolation",
+   "q": "Which is a stated disadvantage of multi-agent orchestrators?",
+   "options": [
+    "Shared resources such as databases and ports are not completely isolated",
+    "They cannot run more than one agent at a time on the same repository",
+    "They require the developer to manually create every git worktree",
+    "They only work inside Slack and cannot be launched from the terminal"
+   ],
+   "answer": 0,
+   "explain_ru": "Минусы из лекции: иногда жёсткий UI и неполная изоляция общих ресурсов (БД, порты). Создание worktree они как раз автоматизируют."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent context (AGENTS.md)",
+   "q": "Which file serves as the agent-specific playbook in a repository?",
+   "options": [
+    ".gitignore",
+    "README.md",
+    "package-lock.json",
+    "AGENTS.md"
+   ],
+   "answer": 3,
+   "explain_ru": "AGENTS.md — agent-specific playbook. README — для людей; .gitignore — исключения из Git; package-lock.json — зафиксированные версии зависимостей."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent context (AGENTS.md)",
+   "q": "Which of the following is NOT listed as part of a coding agent's context ('the context story')?",
+   "options": [
+    "System prompt and Memory.md",
+    "MCP tools and environment info",
+    "Skills and AGENTS.md files",
+    "The compiled production binary"
+   ],
+   "answer": 3,
+   "explain_ru": "Контекст: system prompt, Memory.md, env info, MCP tools, skills, AGENTS.md (global/local). Бинарник в контекст не входит."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Coding agent loop",
+   "q": "In a coding agent workflow, who executes the tool calls issued by the LLM?",
+   "options": [
+    "The coding agent client, outside the LLM (off-LLM)",
+    "The LLM itself, inside its weights",
+    "The end user, by copying commands manually",
+    "The Git hosting server"
+   ],
+   "answer": 0,
+   "explain_ru": "LLM только выдаёт tool call, а исполняет его клиент (Cursor, Claude Code, Windsurf) — off-LLM."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI sandbox",
+   "q": "An isolated, controlled execution environment where AI agents or AI-generated code run away from the host machine and production systems is called:",
+   "options": [
+    "A git worktree",
+    "A linter",
+    "An AI sandbox",
+    "A pull request"
+   ],
+   "answer": 2,
+   "explain_ru": "Это AI sandbox. Worktree изолирует только файлы и ветку, linter анализирует код, PR — запрос на слияние."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Risk review and release decision",
+   "q": "In a risk review, observed evidence such as a failing test or a missing safeguard is called a:",
+   "options": [
+    "Risk",
+    "Finding",
+    "Mitigation",
+    "Residual risk"
+   ],
+   "answer": 1,
+   "explain_ru": "Finding = observed evidence. Risk — возможное событие; mitigation — изменение, снижающее риск; residual risk — остаток после mitigation."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Risk review and release decision",
+   "q": "What remains after a mitigation has been verified is called:",
+   "options": [
+    "Residual risk",
+    "Risk finding",
+    "Likelihood",
+    "Inherent risk"
+   ],
+   "answer": 0,
+   "explain_ru": "Residual risk — то, что осталось после проверенной mitigation."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Risk review and release decision",
+   "q": "A risk has likelihood 3 (likely) and impact 2 (moderate). What is its risk score?",
+   "options": [
+    "5",
+    "6",
+    "9",
+    "1"
+   ],
+   "answer": 1,
+   "explain_ru": "Score = likelihood × impact = 3 × 2 = 6. 5 — это сумма (ошибка), 9 — максимум 3×3."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Risk review and release decision",
+   "q": "Known limitations remain, but each has a documented owner and controls. Which release decision fits?",
+   "options": [
+    "GO",
+    "NO-GO",
+    "CONDITIONAL",
+    "ROLLBACK"
+   ],
+   "answer": 2,
+   "explain_ru": "CONDITIONAL — known limitations have documented owners and controls. GO — нет неприемлемых рисков; NO-GO — серьёзные неснятые риски; ROLLBACK — не вариант решения в курсе."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Risk review and release decision",
+   "q": "An AI assistant claims 'the overlap check fails for adjacent bookings', but you have not yet run any test or inspected the code. How should this finding be labeled?",
+   "options": [
+    "Confirmed by AI analysis",
+    "Unsupported / rejected",
+    "Accepted residual risk",
+    "Plausible / unverified"
+   ],
+   "answer": 3,
+   "explain_ru": "Пока нет доказательств ни за, ни против — plausible/unverified. Confirmed — только с evidence; unsupported — когда проверка опровергла утверждение."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Agent-ready checklist",
+   "q": "A team wants a background agent to fix bugs overnight without supervision. Which repository property is MOST critical so the agent can verify its own changes?",
+   "options": [
+    "Sufficient test coverage and verifiable checks",
+    "A detailed README written for human onboarding",
+    "Tab-completion enabled in the developer's IDE",
+    "Removing AGENTS.md to keep the context smaller"
+   ],
+   "answer": 0,
+   "explain_ru": "Без тестов и проверяемых checks агент не может убедиться, что изменения корректны. Остальные варианты не помогают верификации."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Cloud agents",
+   "q": "Launching a cloud agent directly from a Linear issue is an example of spinning off agents from:",
+   "options": [
+    "The browser",
+    "A code review tool",
+    "Task tracking software",
+    "A communications platform"
+   ],
+   "answer": 2,
+   "explain_ru": "Linear — система трекинга задач (task tracking software). Slack — communications platform; Graphite — code review; Codex в браузере — browser."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Cloud agents",
+   "q": "According to the lecture's conclusion, background coding agents consistently fail on:",
+   "options": [
+    "Well-defined, repetitive tasks from the team's backlog",
+    "Narrowly scoped tasks with clear acceptance criteria",
+    "Writing small unit tests for existing functions",
+    "Ambiguous requirements and complex architectural decisions"
+   ],
+   "answer": 3,
+   "explain_ru": "Лекция: агенты стабильно ошибаются на неоднозначных требованиях и сложных архитектурных решениях; а на узких задачах с ясными критериями они полезны."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Cloud agents",
+   "q": "Which is described as the hardest remaining problem for background coding agents?",
+   "options": [
+    "Context engineering",
+    "Typing speed",
+    "Screen resolution",
+    "Version control"
+   ],
+   "answer": 0,
+   "explain_ru": "«Context engineering remains the hardest problem» — дать агенту правильный контекст сложнее всего."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "What humans can work around",
+   "q": "According to the lecture, how do humans typically work around a flaky build?",
+   "options": [
+    "Manual testing",
+    "Retry",
+    "Check logs",
+    "Bother teammates"
+   ],
+   "answer": 1,
+   "explain_ru": "Flaky build → retry. Manual testing — обход недостатка тестов; check logs — обход плохой observability; bother teammates — обход устаревшей документации и сложного setup."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Agent-ready checklist",
+   "q": "Choose THREE items from the agent-ready environment checklist.",
+   "options": [
+    "Sufficient test coverage",
+    "Hermetic build system",
+    "Outdated README kept for history",
+    "An agent-specific playbook (AGENTS.md)",
+    "Manual-only testing"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain_ru": "Чек-лист: тесты, hermetic build, документированные паттерны без устаревших README, verifiable checks, AGENTS.md. Устаревший README и только ручное тестирование — анти-пункты."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Readiness levels",
+   "q": "Choose TWO characteristics of Level 2 (Documented).",
+   "options": [
+    ".env.example templates",
+    "Pre-commit hooks and CI pipelines",
+    "Robust AGENTS.md rules",
+    "Formatter and linter run locally"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Level 2 — workflows записаны: .env.example, архитектурные схемы, AGENTS.md. CI/hooks — Level 3; formatter/linter — Level 1."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Agent-ready checklist",
+   "q": "Choose THREE things an agent-ready codebase enables.",
+   "options": [
+    "Large task completion such as migrations",
+    "Removing all human review",
+    "Automated code review",
+    "Brownfield codebase agent workloads",
+    "Eliminating the need for tests"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Lecture: large task completion, multiple agent workloads, automated code review, long-running agentic tasks with verifiable outcomes, brownfield workloads. Human review и тесты не исчезают."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Background coding agent workflow",
+   "q": "Choose TWO extra risks of background coding agents mentioned in the practice.",
+   "options": [
+    "Parallel tasks can conflict through shared ports, databases or branches",
+    "Background agents always use the developer's local CPU",
+    "Unclear permissions can allow unnecessary external actions",
+    "Background agents cannot modify any files"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Практика: агент меняет файлы, пока вас нет; параллельные задачи конфликтуют через общие порты/БД/ветки; неясные права ведут к лишним внешним действиям. Background-агенты работают на облачной инфраструктуре, а не на локальном CPU, и файлы они как раз меняют — поэтому остальные утверждения неверны."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Risk review and release decision",
+   "q": "Choose THREE risk categories used in the Practice #10 risk review.",
+   "options": [
+    "Correctness",
+    "Marketing",
+    "Reliability",
+    "Agent operations",
+    "Pricing"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Категории: correctness, security/privacy, reliability, agent operations. Marketing и pricing там нет."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Cloud agents",
+   "q": "Choose THREE surfaces from which cloud agents can be spun off, according to the lecture.",
+   "options": [
+    "Browser",
+    "Communications platforms such as Slack",
+    "Printer drivers",
+    "Mobile",
+    "BIOS settings"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain_ru": "Surfaces: browser, code review, communications platforms (Slack), mobile, task tracking (Linear)."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Agent isolation",
+   "q": "Choose TWO examples of multi-agent orchestrators mentioned in the lecture.",
+   "options": [
+    "Conductor",
+    "ESLint",
+    "Claude Code Swarms",
+    "Semgrep",
+    ".env.example"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Оркестраторы: Conductor, Cursor parallel agents, Claude Code Swarms, roll your own. ESLint — линтер, Semgrep — security-сканер."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Cloud agents",
+   "q": "Background coding agents are intended to replace developers entirely.",
+   "answer": false,
+   "explain_ru": "Неверно. Вывод лекции: они не заменяют разработчиков, а берут хорошо определённую повторяющуюся работу из бэклога."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Agent-ready codebase",
+   "q": "Most codebases today are already set up for agent success.",
+   "answer": false,
+   "explain_ru": "Неверно: «Most codebases today aren't set up for agent success»."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Risk review and release decision",
+   "q": "Risk score = likelihood × impact, giving a range from 1 to 9.",
+   "answer": true,
+   "explain_ru": "Верно: likelihood 1–3 × impact 1–3 = 1…9."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Risk review and release decision",
+   "q": "An AI suggestion is sufficient proof that a risk exists.",
+   "answer": false,
+   "explain_ru": "Неверно: «A risk claim requires evidence; an AI suggestion is not proof». Нужно проверить тестом, кодом или документацией."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Agent isolation",
+   "q": "Multi-agent orchestrators abstract away lower-level setup such as creating worktrees.",
+   "answer": true,
+   "explain_ru": "Верно — это их плюс. Минус — жёсткие UI и неполная изоляция БД/портов."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Background coding agent workflow",
+   "q": "In-editor agents use remote cloud infrastructure, while background agents use your local CPU, memory and open ports.",
+   "answer": false,
+   "explain_ru": "Наоборот: in-editor — локальные ресурсы; background — облачная инфраструктура."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Readiness levels",
+   "q": "The readiness levels should be used as an audit rubric, not as an automatic certification.",
+   "answer": true,
+   "explain_ru": "Верно — так сказано в практике #10."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "AI sandbox",
+   "q": "Human review remains necessary before accepting agent-produced changes.",
+   "answer": true,
+   "explain_ru": "Верно. Даже с sandbox и тестами нужен human approval перед merge/deploy."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "What breaks agents",
+   "q": "Match each missing element with what breaks for the agent.",
+   "pairs": [
+    [
+     "No tests",
+     "Can't verify correctness"
+    ],
+    [
+     "No docs/standards",
+     "Can't ensure consistency"
+    ],
+    [
+     "Unreliable build",
+     "Can't verify changes"
+    ],
+    [
+     "No observability",
+     "Can't debug"
+    ],
+    [
+     "No security check",
+     "Introduces vulnerabilities"
+    ]
+   ],
+   "explain_ru": "Запомни пары из слайда «What breaks agents»."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Readiness levels",
+   "q": "Match each readiness level with its core characteristics.",
+   "pairs": [
+    [
+     "Level 1: Baseline",
+     "Formatter, linter, type-checker, unit tests, pinned dependencies"
+    ],
+    [
+     "Level 2: Documented",
+     ".env.example, architecture schemas, AGENTS.md rules"
+    ],
+    [
+     "Level 3: Agent-Ready",
+     "Pre-commit hooks, CI pipelines, integration tests, API schema docs"
+    ]
+   ],
+   "explain_ru": "Baseline — инструменты качества; Documented — записанные workflows; Agent-Ready — автоматизация проверки."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Risk review and release decision",
+   "q": "Match each term with its definition.",
+   "pairs": [
+    [
+     "Risk",
+     "A plausible event with a potential adverse consequence"
+    ],
+    [
+     "Finding",
+     "Observed evidence such as a failing test"
+    ],
+    [
+     "Mitigation",
+     "A focused change that reduces likelihood or impact"
+    ],
+    [
+     "Residual risk",
+     "What remains after the mitigation is verified"
+    ]
+   ],
+   "explain_ru": "Risk — возможное; finding — наблюдаемое; mitigation — исправление; residual — остаток."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Evolution of coding agent capabilities",
+   "q": "Match each stage of coding agent capability with its efficiency gain.",
+   "pairs": [
+    [
+     "Tab complete (2021)",
+     "~15%"
+    ],
+    [
+     "Synchronous single-task completion (2024)",
+     "~25–35%"
+    ],
+    [
+     "Background multi-task completion (2026+)",
+     "2x+"
+    ]
+   ],
+   "explain_ru": "15% → 25–35% → 2x+."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Risk review and release decision",
+   "q": "Match each release decision with its condition.",
+   "pairs": [
+    [
+     "GO",
+     "Key checks pass and no unacceptable unresolved risks remain"
+    ],
+    [
+     "CONDITIONAL",
+     "Known limitations have documented owners and controls"
+    ],
+    [
+     "NO-GO",
+     "Serious unmitigated risks or missing critical verification"
+    ]
+   ],
+   "explain_ru": "Три решения из практики #10 и Assignment #05."
+  }
+ ]
+}

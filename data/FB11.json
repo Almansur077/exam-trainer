@@ -1,0 +1,836 @@
+{
+ "id": "FB11",
+ "subject": "FB",
+ "n": 11,
+ "title_ru": "Теория решений 2: теория игр, асимметрия информации; бизнес-расчёты (кредит, сложный процент, NPV, IRR)",
+ "title_en": "Decision Theory 2: Strategic Interaction, Information Asymmetry and Business Calculations",
+ "source": "Lecture 11: BIS_DT2 slides + BusinessCalculations.xlsx (BankLoan, Compound Interest Rate, Project Selection)",
+ "summary_ru": "Первая часть — решения, зависящие от поведения других: ценовая война авиакомпаний и рекламная гонка (дилемма заключённого, доминирующая стратегия, равновесие Нэша), рынок «лимонов» Акерлофа (1970) и adverse selection, signaling (Спенс, 1973) и screening, смешанные стратегии на примере пенальти (70%). Вторая часть — Excel-расчёты: аннуитетный кредит 1 000 000 под 37% на 12 мес (PMT, PPMT, IPMT, EFFECT), сложный процент и число e, выбор проекта по NPV и IRR. На экзамене ожидай: найти равновесие Нэша в матрице, посчитать ожидаемую цену «лимона» / вероятность гола, отличить signaling от screening, посчитать платёж или сравнить проекты по NPV.",
+ "exam_focus_ru": [
+  "Ценовая война: A/B Normal 40/40, A Discount–B Normal 60/10, оба Discount 20/20. Discount — доминирующая стратегия; равновесие Нэша (Discount, Discount) = 20/20, хотя (Normal, Normal) = 40/40 лучше для обоих. Реклама: равновесие (Ads, Ads) = 25/25.",
+  "Lemons (Akerlof, 1970): покупатель ценит хорошую машину в $12 000, плохую в $6 000; при 50/50 средняя цена $9 000 < минимум продавца хорошей машины $10 000 → хорошие уходят с рынка (adverse selection).",
+  "Signaling — действует лучше информированная сторона (degree, warranty, verified portfolio; Spence 1973); screening — менее информированная (skills test, inspection, reference check).",
+  "Пенальти: 50%/90%/90%/50%; при смешивании 50/50 вероятность гола = 70%. Чередование L-R-L-R предсказуемо.",
+  "Кредит 1 000 000, 37% годовых, 12 мес: PMT ≈ 100 962.49; 1-й месяц: проценты 30 833.33 (IPMT), тело 70 129.15 (PPMT); всего процентов ≈ 211 549.84; EFFECT(37%,12) ≈ 43.97%.",
+  "Project Selection (NPV при 10%): Project 1 ≈ 724 243, Project 2 ≈ 897 144; IRR ≈ 29.96% и ≈ 47.60% → Project 2 (ранние денежные потоки ценнее)."
+ ],
+ "topics": [
+  {
+   "term": "Price war (prisoner's dilemma)",
+   "kid_ru": "Два мороженщика на пляже. Если оба держат цену — оба хорошо зарабатывают. Но каждому выгодно тайком снизить цену, и в итоге оба снижают и оба зарабатывают меньше.",
+   "tech_ru": "Две авиакомпании независимо выбирают Normal или Discount. Матрица (A/B): Normal–Normal 40/40; A Normal–B Discount 10/60; A Discount–B Normal 60/10; Discount–Discount 20/20. Каждой выгоднее скидка при любом выборе соперника (60 > 40 и 20 > 10), поэтому обе дают скидку и получают 20/20, хотя без скидок было бы 40/40. Это структура дилеммы заключённого.",
+   "en": "Two airlines can reduce each other's profits by independently cutting ticket prices; each airline earns more by discounting regardless of the rival's choice.",
+   "asked_as": [
+    "In the price war example, what outcome do the airlines end up with?",
+    "Why do both airlines discount even though both would earn more without discounts?"
+   ],
+   "trap_ru": "Не путай «лучший исход для группы» (40/40) и «равновесный» (20/20). Игроки рациональны, а итог плохой.",
+   "example_ru": "Два такси-агрегатора в Алматы снижают тарифы друг за другом — оба теряют прибыль."
+  },
+  {
+   "term": "Dominant strategy",
+   "kid_ru": "Ход, который лучше для тебя, что бы ни сделал соперник, — как всегда брать зонт, если он ничего не весит.",
+   "tech_ru": "Доминирующая стратегия — лучшая для игрока при ЛЮБОМ выборе соперника. В ценовой войне: если B Normal, A получает 60 (Discount) > 40 (Normal); если B Discount, A получает 20 > 10 → Discount доминирует. В рекламе: 55 > 40 и 25 > 15 → Ads доминирует.",
+   "en": "Each airline earns more by discounting regardless of the rival's choice.",
+   "asked_as": [
+    "Which strategy is dominant for airline A?",
+    "A strategy that is best regardless of the rival's choice is called ___"
+   ],
+   "trap_ru": "Доминирующая стратегия не обязательно даёт лучший итог: доминирующий Discount приводит к 20/20.",
+   "example_ru": "Магазину выгодно рекламироваться и когда конкурент рекламируется, и когда нет."
+  },
+  {
+   "term": "Nash equilibrium",
+   "kid_ru": "Положение, из которого никому не хочется уходить в одиночку: если ты один поменяешь решение — станет хуже тебе.",
+   "tech_ru": "Равновесие Нэша — набор стратегий, при котором ни один игрок не может улучшить свой выигрыш, односторонне изменив стратегию. Ценовая война: (Discount, Discount) = 20/20 — если A перейдёт на Normal, получит 10 < 20. Общий результат лекции: решение может быть рациональным для каждой компании и всё равно давать плохой результат для группы.",
+   "en": "Nash equilibrium: both airlines discount even though both would earn more without discounts.",
+   "asked_as": [
+    "What is the Nash equilibrium of the price war game?",
+    "A decision can be rational for each company and still ___"
+   ],
+   "trap_ru": "Равновесие Нэша ≠ оптимум для всех. (Normal, Normal) лучше, но не устойчиво — каждому выгодно отклониться (40 → 60).",
+   "example_ru": "Банки повышают ставки по депозитам друг за другом — равновесие с низкой маржой у всех."
+  },
+  {
+   "term": "Advertising race",
+   "kid_ru": "Два магазина тратят кучу денег на рекламу только чтобы не потерять своих покупателей — а покупателей больше не стало.",
+   "tech_ru": "Два ритейлера могут тратить много на рекламу лишь для защиты доли рынка. Матрица (A/B): No ads–No ads 40/40; A No ads–B Ads 15/55; A Ads–B No ads 55/15; Ads–Ads 25/25. Реклама индивидуально привлекательна (Ads доминирует), но совокупный рекламный бюджет вредит обоим: равновесие 25/25 вместо 40/40.",
+   "en": "Advertising is individually attractive even when the combined advertising bill hurts both firms.",
+   "asked_as": [
+    "In the advertising race, what is the equilibrium outcome?",
+    "Why do both retailers advertise?"
+   ],
+   "trap_ru": "Ловушка: выбрать 40/40 как ответ «что произойдёт». Произойдёт 25/25.",
+   "example_ru": "Два оператора связи покупают рекламу на всех билбордах Астаны — доли не меняются, затраты растут."
+  },
+  {
+   "term": "Market for lemons",
+   "kid_ru": "Если на рынке не видно, какое яблоко червивое, ты платишь «среднюю» цену — и хозяева хороших яблок уходят, им мало.",
+   "tech_ru": "Akerlof (1970, QJE): скрытое качество может вытеснить хорошие товары с рынка. Подержанные авто: ценность для покупателя Good $12 000 / Poor $6 000; минимум продавца Good $10 000 / Poor $4 000. При равных вероятностях покупатель оценивает неопознанную машину в 0.5·12 000 + 0.5·6 000 = $9 000. Владельцу хорошей машины нужно минимум $10 000 > $9 000 → он уходит с рынка.",
+   "en": "The Market for Lemons (Akerlof, 1970): hidden product quality can make good products disappear from a market; an unidentified car is worth $9,000 to the buyer.",
+   "asked_as": [
+    "What is the buyer's value of an unidentified car with equal probabilities?",
+    "Who showed in 1970 that hidden quality can drive good products out of a market?"
+   ],
+   "trap_ru": "9 000 считается по ценностям ПОКУПАТЕЛЯ (12 000 и 6 000), а не по минимумам продавца (их среднее 7 000).",
+   "example_ru": "На Kolesa.kz без истории авто покупатели предлагают «среднюю» цену, и владельцы ухоженных машин продают через знакомых."
+  },
+  {
+   "term": "Adverse selection",
+   "kid_ru": "На вечеринку «приноси что хочешь, платим поровну» хорошие повара перестают приходить — остаются те, кто приносит чипсы.",
+   "tech_ru": "Adverse selection — владельцы хороших машин могут отвергнуть среднюю цену, и у покупателей остаётся худший выбор. Возникает из информационной асимметрии ДО сделки. Пример с образованием: работодатели не уверены, т.к. диплом не полностью раскрывает способности выпускника.",
+   "en": "Adverse selection: good-car owners may reject the average price, leaving buyers with a worse selection.",
+   "asked_as": [
+    "What is adverse selection in the used-car market?",
+    "Adverse selection results from ___"
+   ],
+   "trap_ru": "Adverse selection — не «плохой выбор покупателя по глупости», а результат скрытой информации у продавца.",
+   "example_ru": "Страховка без медосмотра привлекает в первую очередь больных клиентов."
+  },
+  {
+   "term": "Signaling",
+   "kid_ru": "Хороший продавец сам даёт гарантию на машину — «я уверен в качестве». Студент показывает диплом и портфолио.",
+   "tech_ru": "Signaling — лучше информированная сторона предъявляет доказательства, чтобы сделать своё качество более достоверным: degree, warranty, verified portfolio. Spence (1973, QJE): образование сигнализирует скрытые способности. Academic integrity: нечестная оценка снижает доверие к оценкам, и честные выпускники теряют ценный сигнал. Примеры: Behance — интеграция верификации личности LinkedIn (апрель 2025); LinkedIn — тест подтверждения опыта работы/учёбы коллегами (сентябрь 2026).",
+   "en": "Signaling: the better-informed party offers evidence intended to make its quality more credible (degree, warranty, verified portfolio).",
+   "asked_as": [
+    "Who showed in 1973 that education can signal hidden capabilities?",
+    "Which is an example of signaling?",
+    "In signaling, who acts?"
+   ],
+   "trap_ru": "Signaling делает ИНФОРМИРОВАННАЯ сторона (продавец/кандидат); screening — НЕинформированная (покупатель/работодатель).",
+   "example_ru": "Выпускник КБТУ прикладывает к резюме верифицированное GitHub-портфолио."
+  },
+  {
+   "term": "Screening",
+   "kid_ru": "Покупатель сам проверяет арбуз — стучит, смотрит. Работодатель даёт тестовое задание.",
+   "tech_ru": "Screening — менее информированная сторона проверяет качество перед решением: skills test, inspection, reference check. Примеры: Amazon Transparency (март 2025) — верифицировано более 2.5 млрд единиц товара как подлинные; Ava Labs (апрель 2025) просила некоторых кандидатов не использовать AI во время интервью. Общий итог: сигналы и скрининг восстанавливают доверие, когда качество трудно наблюдать.",
+   "en": "Screening: the less-informed party checks quality before making a decision (skills test, inspection, reference check).",
+   "asked_as": [
+    "Which is an example of screening?",
+    "Amazon's Transparency program verifying product units is an example of ___"
+   ],
+   "trap_ru": "Гарантия (warranty) — signaling, а инспекция — screening. Тестовое задание от работодателя — screening, даже если кандидат его хорошо выполнил.",
+   "example_ru": "Банк проверяет кредитную историю в ПКБ перед выдачей кредита — screening."
+  },
+  {
+   "term": "Mixed strategy (penalty kicks)",
+   "kid_ru": "Если ты всегда бьёшь пенальти влево, вратарь это запомнит. Надо бить случайно — как подбросить монетку.",
+   "tech_ru": "Смешанная стратегия — случайный выбор действий с определёнными вероятностями. Пенальти (иллюстративно): Kick Left/Keeper Left 50%, Kick Left/Keeper Right 90%, Kick Right/Keeper Left 90%, Right/Right 50%. Если оба выбирают стороны с p = 0.5: P(гол) = 0.25·(50 + 90 + 90 + 50)% = 70%. Предсказуемость (всегда влево, или чередование L-R-L-R) даёт сопернику преимущество. Chiappori, Levitt & Groseclose (AER, 2002): поведение профессионалов согласуется со смешанными стратегиями.",
+   "en": "Mixed strategy: choosing each side with probability 50% makes both players harder to exploit; with both mixing equally, the striker scores with probability 70%.",
+   "asked_as": [
+    "With both players mixing 50/50, what is the striker's scoring probability?",
+    "Why is alternating left, right, left, right not a good strategy?"
+   ],
+   "trap_ru": "Чередование ≠ случайность. И 70% — это среднее (50+90+90+50)/4, а не (50+90)/2 только по одной строке (хотя здесь тоже 70) — считай все 4 клетки.",
+   "example_ru": "Продавец на маркетплейсе случайно меняет дни акций, чтобы конкуренты не подстраивались."
+  },
+  {
+   "term": "Compound interest",
+   "kid_ru": "Проценты начисляются и на проценты — как снежный ком: чем чаще катишь, тем быстрее растёт.",
+   "tech_ru": "Сложный процент: FV = PV·(1 + r/m)^(m·t). Лист «Compount Interest Rate»: 100 под 3% за 4 периода = 100·1.03⁴ ≈ 112.55. 1000 под 100% годовых: раз в год 2000; раз в полгода 1000·1.5² = 2250; ежемесячно 1000·(1 + 1/12)¹² ≈ 2613.04; ежедневно ≈ 2714.57; ежесекундно ≈ 2718.28 → предел 1000·e (e ≈ 2.71828, =EXP(1)).",
+   "en": "Compound interest: FV = PV(1 + r/m)^(m·t); as compounding becomes continuous, (1 + 1/n)^n → e.",
+   "asked_as": [
+    "What is 1000 at 100% compounded semi-annually after one year?",
+    "As compounding frequency increases, 1000 at 100% approaches ___"
+   ],
+   "trap_ru": "Частое начисление увеличивает сумму, но не бесконечно — предел 1000·e ≈ 2718.28.",
+   "example_ru": "Депозит с ежемесячной капитализацией выгоднее депозита с выплатой процентов раз в год при одной и той же ставке."
+  },
+  {
+   "term": "Effective annual rate (EFFECT)",
+   "kid_ru": "Банк пишет «37% годовых», но из-за начисления каждый месяц реально выходит больше — около 44%.",
+   "tech_ru": "Номинальная ставка 37% с ежемесячным начислением даёт эффективную годовую ставку EAR = (1 + 0.37/12)^12 − 1 ≈ 43.97%. В Excel: =EFFECT(37%,12) или =(1+B3/12)^12-1 — оба дают одно и то же.",
+   "en": "Effective annual rate = (1 + nominal/m)^m − 1; =EFFECT(0.37,12) ≈ 43.97%.",
+   "asked_as": [
+    "What is the effective annual rate of 37% compounded monthly?",
+    "Which Excel function converts a nominal rate to an effective rate?"
+   ],
+   "trap_ru": "EAR > номинальной при m > 1. Не путать EFFECT с NOMINAL и не делить 37 на 12 «и всё».",
+   "example_ru": "ГЭСВ (годовая эффективная ставка) в казахстанских кредитах — та же идея."
+  },
+  {
+   "term": "Loan payment (PMT)",
+   "kid_ru": "Ты каждый месяц платишь банку одинаковую сумму, и за год и долг, и проценты закрыты.",
+   "tech_ru": "Аннуитетный платёж: PMT = P·i / (1 − (1 + i)^−n), i = r/12. Кредит 1 000 000, 37%, 12 мес: i = 0.030833; PMT ≈ 100 962.49 (=PMT(37%/12,12,-1000000)). Всего выплачено ≈ 1 211 549.84, проценты ≈ 211 549.84. Колонка E (=1 000 000/12 = 83 333.33) — только тело без процентов. Сумма дисконтированных платежей (колонка G, PMT/(1+i)^k) = 1 000 000 — PV аннуитета равен сумме кредита.",
+   "en": "PMT(rate, nper, pv) returns the constant periodic payment of a loan; =PMT(37%/12,12,-1000000) ≈ 100,962.49.",
+   "asked_as": [
+    "What is the monthly payment on a 1,000,000 loan at 37% for 12 months?",
+    "The sum of the present values of all payments equals ___"
+   ],
+   "trap_ru": "В PMT ставка и число периодов должны быть в ОДНИХ единицах (37%/12 и 12 месяцев). Знак минус перед суммой — чтобы платёж был положительным.",
+   "example_ru": "Кредит на ноутбук в рассрочку с одинаковым платежом каждый месяц."
+  },
+  {
+   "term": "PPMT and IPMT (amortization)",
+   "kid_ru": "Каждый платёж — пирог из двух кусков: проценты и возврат долга. Сначала кусок процентов большой, к концу — маленький.",
+   "tech_ru": "IPMT — процентная часть платежа за период k, PPMT — часть, гасящая основной долг; PPMT + IPMT = PMT. Процент = остаток · i. Месяц 1: IPMT = 1 000 000·0.37/12 ≈ 30 833.33; PPMT = 100 962.49 − 30 833.33 ≈ 70 129.15; остаток 929 870.85. Месяц 2: IPMT ≈ 28 671.02, PPMT ≈ 72 291.47. Месяц 12: IPMT ≈ 3 019.90, PPMT ≈ 97 942.59. Проценты падают, тело растёт.",
+   "en": "PPMT returns the principal portion and IPMT the interest portion of a payment; PPMT + IPMT = PMT.",
+   "asked_as": [
+    "What is the interest portion of the first payment?",
+    "How do the interest and principal portions change over time in an annuity loan?"
+   ],
+   "trap_ru": "Интерес считается от ОСТАТКА долга, а не от исходной суммы каждый месяц.",
+   "example_ru": "График платежей в приложении банка: «основной долг» и «вознаграждение» в каждой строке."
+  },
+  {
+   "term": "Net present value (NPV)",
+   "kid_ru": "Деньги будущих лет «уменьшаем» до сегодняшних и складываем. Если больше вложенного — проект выгоден.",
+   "tech_ru": "NPV = −I₀ + Σ CF_t/(1 + r)^t. В Excel: =NPV(10%,C2:G2)+B2 (функция NPV дисконтирует первый поток на 1 период, поэтому вложение B2 прибавляют отдельно). Project 1 (100k, 500k, 500k, 600k, 700k): NPV ≈ 724 243. Project 2 (700k, 500k, 500k, 600k, 100k): NPV ≈ 897 144. Суммы потоков одинаковы (2.4 млн), но у Project 2 крупные деньги приходят раньше → выше NPV. Правило: NPV > 0 — принимаем; из взаимоисключающих — больший NPV.",
+   "en": "NPV = sum of discounted future cash flows minus initial investment; =NPV(rate, values) + initial outflow.",
+   "asked_as": [
+    "Which project has the higher NPV?",
+    "Why does Project 2 have a higher NPV although total cash inflows are equal?"
+   ],
+   "trap_ru": "Ошибка: включить B2 (−1 000 000) внутрь NPV() — тогда вложение будет дисконтировано на год. Курс делает NPV(10%,C:G)+B2.",
+   "example_ru": "Выбор: открыть кофейню, окупающуюся быстро, или ту, что приносит больше в конце, — NPV покажет."
+  },
+  {
+   "term": "Internal rate of return (IRR)",
+   "kid_ru": "IRR — это «скорость роста» вложенных денег: при какой ставке проект выходит в ноль.",
+   "tech_ru": "IRR — ставка, при которой NPV = 0. В Excel: =IRR(B2:G2) (включая отрицательное вложение). Project 1 IRR ≈ 29.96%; Project 2 IRR ≈ 47.60%. Проект принимают, если IRR > стоимости капитала (здесь 10%). В курсе оба критерия выбирают Project 2.",
+   "en": "IRR is the discount rate that makes NPV equal to zero; =IRR(values).",
+   "asked_as": [
+    "IRR is the discount rate at which ___",
+    "Which project has the higher IRR?"
+   ],
+   "trap_ru": "В IRR() вложение включается в диапазон (в отличие от NPV() в курсе). IRR — не прибыль в тенге, а процент.",
+   "example_ru": "Если IRR проекта 30%, а кредит стоит 37%, финансировать проект кредитом невыгодно."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Price war (prisoner's dilemma)",
+   "q": "Payoff matrix (A / B profits): A Normal–B Normal 40/40; A Normal–B Discount 10/60; A Discount–B Normal 60/10; A Discount–B Discount 20/20. What outcome do the airlines end up with if each acts in its own interest?",
+   "options": [
+    "40 / 40",
+    "10 / 60",
+    "20 / 20",
+    "60 / 10"
+   ],
+   "answer": 2,
+   "explain_ru": "Каждой выгоднее Discount при любом выборе соперника → оба Discount → 20/20. 40/40 лучше, но неустойчиво."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Price war (prisoner's dilemma)",
+   "q": "In the price war example, both airlines would earn more if neither offered discounts.",
+   "answer": true,
+   "explain_ru": "Верно: 40/40 > 20/20 — но рациональные решения ведут к 20/20."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Dominant strategy",
+   "q": "Payoff matrix (A / B profits): A Normal–B Normal 40/40; A Normal–B Discount 10/60; A Discount–B Normal 60/10; A Discount–B Discount 20/20. Why is Discount a dominant strategy for airline A?",
+   "options": [
+    "Because B is expected to play Normal, so A earns 60 instead of 40",
+    "Because 60 > 40 when B plays Normal, and 20 > 10 when B plays Discount",
+    "Because both airlines earn 40 > 20 when they both play Normal",
+    "Because 20 + 20 > 40, so joint discounting maximizes total profit"
+   ],
+   "answer": 1,
+   "explain_ru": "Доминирующая стратегия = лучше при ЛЮБОМ ходе соперника: против Normal 60 > 40, против Discount 20 > 10. Ожидание конкретного хода B для доминирования не нужно; 20 + 20 = 40, а не больше 40."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Nash equilibrium",
+   "q": "Payoff matrix (A / B profits): A Normal–B Normal 40/40; A Normal–B Discount 10/60; A Discount–B Normal 60/10; A Discount–B Discount 20/20. Which cell is the Nash equilibrium?",
+   "options": [
+    "Discount / Discount (20/20)",
+    "There is no equilibrium",
+    "Normal / Normal (40/40)",
+    "Discount / Normal (60/10)"
+   ],
+   "answer": 0,
+   "explain_ru": "В (Discount, Discount) никто не улучшит результат в одиночку: перейдя на Normal, получит 10 < 20. Из (Normal, Normal) каждому выгодно отклониться (60 > 40)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Nash equilibrium",
+   "q": "In the price war example, the Nash equilibrium gives the best combined outcome for both airlines.",
+   "answer": false,
+   "explain_ru": "Неверно: равновесие (Discount, Discount) = 20/20 хуже 40/40 без скидок. «A decision can be rational for each company and still produce a poor outcome for the group»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Nash equilibrium",
+   "q": "According to the lecture's 'General Result', a decision can be rational for each company and still:",
+   "options": [
+    "Maximize total industry profit",
+    "Restore trust in the market",
+    "Eliminate competition",
+    "Produce a poor outcome for the group"
+   ],
+   "answer": 3,
+   "explain_ru": "Прямая цитата: «can be rational for each company and still produce a poor outcome for the group»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Advertising race",
+   "q": "Payoff matrix (A / B profits): No ads–No ads 40/40; A No ads–B Ads 15/55; A Ads–B No ads 55/15; Ads–Ads 25/25. What is the equilibrium outcome of the advertising race?",
+   "options": [
+    "55 / 15",
+    "40 / 40",
+    "15 / 55",
+    "25 / 25"
+   ],
+   "answer": 3,
+   "explain_ru": "Ads доминирует (55 > 40, 25 > 15) → оба рекламируются → 25/25."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Advertising race",
+   "q": "Payoff matrix (A / B profits): No ads–No ads 40/40; A No ads–B Ads 15/55; A Ads–B No ads 55/15; Ads–Ads 25/25. By how much does each retailer's profit fall in equilibrium compared with the no-ads outcome?",
+   "options": [
+    "30",
+    "0",
+    "15",
+    "25"
+   ],
+   "answer": 2,
+   "explain_ru": "40 − 25 = 15 у каждого — цена рекламной гонки."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Advertising race",
+   "q": "Choose TWO statements that are true for BOTH the price war and the advertising race examples.",
+   "options": [
+    "The equilibrium payoff is 40/40",
+    "Each firm has a dominant strategy",
+    "The equilibrium is worse for both firms than cooperation",
+    "Cooperation (40/40) is itself a Nash equilibrium"
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explain_ru": "В обоих играх у каждого игрока есть доминирующая стратегия (Discount/Ads), и равновесие (20/20, 25/25) хуже кооперации (40/40). Сама кооперация 40/40 не равновесие: каждому выгодно отклониться (60 > 40, 55 > 40)."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Nash equilibrium",
+   "q": "Match each concept with its meaning.",
+   "pairs": [
+    [
+     "Dominant strategy",
+     "Best choice regardless of the rival's choice"
+    ],
+    [
+     "Nash equilibrium",
+     "No player gains by changing strategy alone"
+    ],
+    [
+     "Mixed strategy",
+     "Choosing actions randomly with set probabilities"
+    ]
+   ],
+   "explain_ru": "Ключевые понятия теории игр из лекции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Market for lemons",
+   "q": "Used cars: buyer's value Good $12,000 / Poor $6,000; seller's minimum Good $10,000 / Poor $4,000; good and poor cars are equally likely. What is the buyer's value of an unidentified car?",
+   "options": [
+    "$9,000",
+    "$12,000",
+    "$7,000",
+    "$10,000"
+   ],
+   "answer": 0,
+   "explain_ru": "0.5·12 000 + 0.5·6 000 = 9 000. 7 000 — среднее минимумов продавца (10 000 и 4 000)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Market for lemons",
+   "q": "Used cars: buyer's value Good $12,000 / Poor $6,000; seller's minimum Good $10,000 / Poor $4,000; good and poor cars are equally likely. If buyers offer the average value, what happens?",
+   "options": [
+    "Buyers pay $7,000 and both types of cars are still sold",
+    "Good-car owners withdraw because $9,000 < their $10,000 minimum",
+    "Poor-car owners withdraw because $9,000 is below their minimum",
+    "Good cars sell at $12,000 because buyers trust the sellers"
+   ],
+   "answer": 1,
+   "explain_ru": "$9 000 ниже минимума продавца хорошей машины ($10 000) → хорошие машины уходят; для плохих 9 000 > 4 000 — они остаются."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Market for lemons",
+   "q": "Who showed in 1970 how hidden product quality can make good products disappear from a market?",
+   "options": [
+    "Michael Spence",
+    "Steven Levitt",
+    "George Akerlof",
+    "Michael Porter"
+   ],
+   "answer": 2,
+   "explain_ru": "Akerlof, QJE, 1970. Spence — signaling (1973); Levitt — соавтор исследования пенальти (2002)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Adverse selection",
+   "q": "Adverse selection means that good-car owners may reject the average price, leaving buyers with a worse selection.",
+   "answer": true,
+   "explain_ru": "Верно — определение со слайда 11."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Adverse selection",
+   "q": "Adverse selection in the used-car market is caused by:",
+   "options": [
+    "Government price controls on used cars",
+    "Hidden quality information held by sellers",
+    "Too many buyers chasing too few cars",
+    "High interest rates on used-car loans"
+   ],
+   "answer": 1,
+   "explain_ru": "Причина — асимметрия информации: продавец знает качество, покупатель нет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Signaling",
+   "q": "Who showed in 1973 how educational qualifications can signal otherwise hidden capabilities?",
+   "options": [
+    "Chiappori",
+    "George Akerlof",
+    "Hammer & Champy",
+    "Michael Spence"
+   ],
+   "answer": 3,
+   "explain_ru": "Spence, QJE, 1973."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Signaling",
+   "q": "Signaling is when:",
+   "options": [
+    "The better-informed party offers evidence to make its quality more credible",
+    "A firm cuts its prices to win price-sensitive customers away from rivals",
+    "The less-informed party checks the other side's quality before deciding",
+    "Both parties randomize their choices so they cannot be predicted"
+   ],
+   "answer": 0,
+   "explain_ru": "Signaling — действует лучше информированная сторона. Проверка качества менее информированной стороной — это screening; снижение цен — ценовая конкуренция; рандомизация — mixed strategy."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Screening",
+   "q": "Which is an example of SCREENING?",
+   "options": [
+    "A verified portfolio",
+    "A university degree",
+    "A skills test given by an employer",
+    "A warranty offered by a seller"
+   ],
+   "answer": 2,
+   "explain_ru": "Skills test, inspection, reference check — screening. Warranty, degree, verified portfolio — signaling."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Signaling",
+   "q": "Choose THREE examples of SIGNALING from the lecture.",
+   "options": [
+    "Verified portfolio",
+    "Reference check",
+    "Degree",
+    "Inspection",
+    "Warranty"
+   ],
+   "answer": [
+    0,
+    2,
+    4
+   ],
+   "explain_ru": "Signaling: degree, warranty, verified portfolio. Inspection и reference check — screening."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Screening",
+   "q": "Match each 2025–2026 example with the concept it illustrates.",
+   "pairs": [
+    [
+     "Behance + LinkedIn identity verification (April 2025)",
+     "Signaling: creators show verified identities"
+    ],
+    [
+     "Amazon Transparency program (March 2025)",
+     "Screening: over 2.5 billion product units verified as genuine"
+    ],
+    [
+     "Ava Labs interviews (April 2025)",
+     "Screening: some applicants asked not to use AI assistance"
+    ],
+    [
+     "LinkedIn peer confirmation test (September 2026)",
+     "Signaling: work and study histories confirmed by peers"
+    ]
+   ],
+   "explain_ru": "Behance и LinkedIn — информированная сторона показывает проверенные данные о себе (signaling); Amazon и Ava Labs — проверяющая сторона контролирует качество (screening)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Signaling",
+   "q": "According to the lecture, if dishonest assessment weakens the credibility of grades, honest graduates may also lose a valuable signal.",
+   "answer": true,
+   "explain_ru": "Верно — слайд Academic Integrity."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Screening",
+   "q": "A bank checks an applicant's credit history before issuing a loan. This is:",
+   "options": [
+    "Signaling",
+    "Screening",
+    "A mixed strategy",
+    "Adverse selection"
+   ],
+   "answer": 1,
+   "explain_ru": "Менее информированная сторона (банк) проверяет качество заёмщика — screening."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Mixed strategy (penalty kicks)",
+   "q": "Scoring rates: Kick Left/Keeper Left 50%, Kick Left/Keeper Right 90%, Kick Right/Keeper Left 90%, Kick Right/Keeper Right 50%. If both players choose each side with probability 0.5, what is the scoring probability?",
+   "options": [
+    "65%",
+    "50%",
+    "90%",
+    "70%"
+   ],
+   "answer": 3,
+   "explain_ru": "P = 0.25·50 + 0.25·90 + 0.25·90 + 0.25·50 = 12.5 + 22.5 + 22.5 + 12.5 = 70%."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Mixed strategy (penalty kicks)",
+   "q": "Same penalty table. A striker ALWAYS kicks left and the goalkeeper learns this and always dives left. What is the scoring probability?",
+   "options": [
+    "50%",
+    "100%",
+    "90%",
+    "70%"
+   ],
+   "answer": 0,
+   "explain_ru": "Kick Left vs Keeper Left = 50%. Предсказуемость позволяет вратарю снизить шанс с 70% до 50%."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Mixed strategy (penalty kicks)",
+   "q": "Alternating left, right, left, right is a genuinely random mixed strategy.",
+   "answer": false,
+   "explain_ru": "Неверно: «Alternating… is predictable and therefore not genuinely random»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Mixed strategy (penalty kicks)",
+   "q": "The 2002 study of professional penalties (Chiappori, Levitt & Groseclose, AER) found:",
+   "options": [
+    "Behavior broadly consistent with mixed-strategy game theory",
+    "Strikers kick to their natural side far more than theory predicts",
+    "Goalkeepers rarely anticipate and mostly stay in the center",
+    "Alternating patterns of kicks maximize the chance of scoring"
+   ],
+   "answer": 0,
+   "explain_ru": "Исследование: поведение в целом согласуется со смешанными стратегиями."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Compound interest",
+   "q": "1000 invested at 100% annual interest compounded semi-annually for one year grows to:",
+   "options": [
+    "2613.04",
+    "2000",
+    "2718.28",
+    "2250"
+   ],
+   "answer": 3,
+   "explain_ru": "1000·(1 + 1/2)² = 1000·2.25 = 2250. 2000 — раз в год; 2613.04 — ежемесячно; 2718.28 — непрерывно."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Compound interest",
+   "q": "1000 at 100% compounded monthly for one year (=1000*(1+100%/12)^12) equals approximately:",
+   "options": [
+    "2250.00",
+    "2000.00",
+    "2613.04",
+    "2714.57"
+   ],
+   "answer": 2,
+   "explain_ru": "(1 + 1/12)¹² ≈ 2.61304 → 2613.04. 2714.57 — ежедневное начисление."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Compound interest",
+   "q": "As compounding of 1000 at 100% becomes more and more frequent (e.g., every second), the amount approaches:",
+   "options": [
+    "Infinity (no limit)",
+    "1000·e ≈ 2718.28",
+    "3000 (tripling)",
+    "2000 (doubling)"
+   ],
+   "answer": 1,
+   "explain_ru": "(1 + 1/n)^n → e ≈ 2.71828 (=EXP(1)). Рост ограничен."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Compound interest",
+   "q": "100 grows by 3% per period for 4 periods (=100*(1+3%)^4). The result is approximately:",
+   "options": [
+    "109.27",
+    "103.00",
+    "112.00",
+    "112.55"
+   ],
+   "answer": 3,
+   "explain_ru": "100·1.03⁴ = 112.5509. 112 — простой процент (4·3%); 109.27 ≈ 1.03³."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Effective annual rate (EFFECT)",
+   "q": "What is the effective annual rate of a 37% nominal rate compounded monthly (=EFFECT(37%,12))?",
+   "options": [
+    "≈ 44.40%",
+    "37.00%",
+    "≈ 43.97%",
+    "≈ 3.08%"
+   ],
+   "answer": 2,
+   "explain_ru": "(1 + 0.37/12)^12 − 1 = 1.030833^12 − 1 ≈ 0.4397. 3.08% — месячная ставка."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Effective annual rate (EFFECT)",
+   "q": "In the course spreadsheet, =EFFECT(B3,12) and =(1+B3/12)^12-1 give the same result.",
+   "answer": true,
+   "explain_ru": "Верно: EFFECT вычисляет именно (1 + r/m)^m − 1."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Loan payment (PMT)",
+   "q": "Loan: 1,000,000, 37% annual rate, monthly payments, 12 months (=PMT(37%/12,12,-1000000)). What is the monthly payment?",
+   "options": [
+    "≈ 114,166.67",
+    "≈ 100,962.49",
+    "≈ 113,666.67",
+    "≈ 83,333.33"
+   ],
+   "answer": 1,
+   "explain_ru": "i = 0.37/12 = 0.030833; PMT = 1 000 000·i/(1 − 1.030833⁻¹²) ≈ 100 962.49. 83 333.33 — только тело (1 000 000/12) без процентов; 114 166.67 = 83 333.33 + 30 833.33 — неверно (проценты не на весь долг каждый месяц)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Loan payment (PMT)",
+   "q": "Loan: 1,000,000, 37% annual rate, monthly payments, 12 months (=PMT(37%/12,12,-1000000)). Approximately how much total interest is paid over the 12 months?",
+   "options": [
+    "≈ 211,550",
+    "≈ 439,665",
+    "≈ 370,000",
+    "≈ 30,833"
+   ],
+   "answer": 0,
+   "explain_ru": "12·100 962.49 − 1 000 000 ≈ 211 549.84. 370 000 = 37% от всей суммы (как если бы долг не гасился); 30 833 — проценты только 1-го месяца."
+  },
+  {
+   "type": "tf",
+   "level": 3,
+   "topic": "Loan payment (PMT)",
+   "q": "In the BankLoan sheet, the sum of all payments discounted at 37%/12 (column G) equals the loan amount of 1,000,000.",
+   "answer": true,
+   "explain_ru": "Верно: PV аннуитета при ставке кредита равен сумме кредита — это и есть определение PMT."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "PPMT and IPMT (amortization)",
+   "q": "Loan: 1,000,000, 37% annual rate, monthly payments, 12 months (=PMT(37%/12,12,-1000000)). What is the interest portion (IPMT) of the FIRST payment?",
+   "options": [
+    "≈ 100,962.49",
+    "≈ 70,129.15",
+    "≈ 30,833.33",
+    "≈ 3,019.90"
+   ],
+   "answer": 2,
+   "explain_ru": "IPMT₁ = 1 000 000·0.37/12 ≈ 30 833.33. 70 129.15 — PPMT₁; 3 019.90 — проценты 12-го месяца."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "PPMT and IPMT (amortization)",
+   "q": "Loan: 1,000,000, 37% annual rate, monthly payments, 12 months (=PMT(37%/12,12,-1000000)). What is the principal portion (PPMT) of the FIRST payment?",
+   "options": [
+    "≈ 97,942.59",
+    "≈ 70,129.15",
+    "≈ 30,833.33",
+    "≈ 83,333.33"
+   ],
+   "answer": 1,
+   "explain_ru": "PPMT₁ = PMT − IPMT₁ = 100 962.49 − 30 833.33 ≈ 70 129.15. 97 942.59 — PPMT 12-го месяца."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "PPMT and IPMT (amortization)",
+   "q": "Loan: 1,000,000, 37% annual rate, monthly payments, 12 months (=PMT(37%/12,12,-1000000)). After the first payment the balance is ≈ 929,870.85. What is the interest portion of the SECOND payment?",
+   "options": [
+    "≈ 28,671.02",
+    "≈ 30,833.33",
+    "≈ 25,800.00",
+    "≈ 72,291.47"
+   ],
+   "answer": 0,
+   "explain_ru": "IPMT₂ = 929 870.85·0.37/12 ≈ 28 671.02 (в xlsx: N3 = M3·37%/12). PPMT₂ = 100 962.49 − 28 671.02 ≈ 72 291.47."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "PPMT and IPMT (amortization)",
+   "q": "Choose TWO correct statements about an annuity loan schedule (PPMT/IPMT).",
+   "options": [
+    "The principal portion decreases over time",
+    "Interest each month is calculated on the original loan amount",
+    "PPMT + IPMT = PMT in every period",
+    "The interest portion decreases over time"
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explain_ru": "Проценты считаются с остатка, который уменьшается → IPMT падает, PPMT растёт; их сумма постоянна = PMT."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "PPMT and IPMT (amortization)",
+   "q": "Match each Excel function with what it returns.",
+   "pairs": [
+    [
+     "PMT",
+     "Constant periodic payment"
+    ],
+    [
+     "IPMT",
+     "Interest portion of a payment"
+    ],
+    [
+     "PPMT",
+     "Principal portion of a payment"
+    ],
+    [
+     "EFFECT",
+     "Effective annual interest rate"
+    ],
+    [
+     "IRR",
+     "Rate at which NPV equals zero"
+    ]
+   ],
+   "explain_ru": "Функции листов BankLoan и Project Selection."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Net present value (NPV)",
+   "q": "Both projects cost 1,000,000 today. Project 1 cash flows (years 1–5): 100k, 500k, 500k, 600k, 700k. Project 2: 700k, 500k, 500k, 600k, 100k. Discount rate 10%. Which project has the higher NPV (=NPV(10%,C:G)+B)?",
+   "options": [
+    "Project 1 (≈ 724,243)",
+    "Project 1 (≈ 1,400,000)",
+    "They are equal because total inflows are equal",
+    "Project 2 (≈ 897,144)"
+   ],
+   "answer": 3,
+   "explain_ru": "Project 1: 100k/1.1 + 500k/1.21 + 500k/1.331 + 600k/1.4641 + 700k/1.61051 − 1 000 000 ≈ 724 243. Project 2 ≈ 897 144. Ранние большие потоки дисконтируются меньше."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Net present value (NPV)",
+   "q": "Two projects with the same initial cost and the same total undiscounted cash inflows have the same NPV.",
+   "answer": false,
+   "explain_ru": "Неверно: важен график денег. В курсе оба проекта приносят 2.4 млн, но NPV 724 243 vs 897 144."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Net present value (NPV)",
+   "q": "In the course spreadsheet NPV is calculated as =NPV(10%,C2:G2)+B2. Why is B2 added outside the NPV function?",
+   "options": [
+    "Because B2 is discounted twice to reflect the 10% cost of capital",
+    "Because Excel's NPV function cannot handle negative cash flows in a range",
+    "Because B2 is a positive inflow that is received at the end of the project",
+    "Because NPV discounts the first value one period, but the investment happens today"
+   ],
+   "answer": 3,
+   "explain_ru": "Функция NPV считает, что первый поток через 1 период; вложение в момент 0 не дисконтируется, поэтому прибавляется отдельно."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Internal rate of return (IRR)",
+   "q": "IRR is the discount rate at which:",
+   "options": [
+    "NPV equals zero",
+    "The effective rate equals the nominal rate",
+    "NPV is maximized",
+    "The loan payment is constant"
+   ],
+   "answer": 0,
+   "explain_ru": "Определение IRR: NPV(IRR) = 0."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Internal rate of return (IRR)",
+   "q": "Both projects cost 1,000,000 today. Project 1 cash flows (years 1–5): 100k, 500k, 500k, 600k, 700k. Project 2: 700k, 500k, 500k, 600k, 100k. Discount rate 10%. Approximately what are the IRRs of Project 1 and Project 2?",
+   "options": [
+    "10% and 10%",
+    "≈ 72.4% and ≈ 89.7%",
+    "≈ 29.96% and ≈ 47.60%",
+    "≈ 47.60% and ≈ 29.96%"
+   ],
+   "answer": 2,
+   "explain_ru": "=IRR(B2:G2) ≈ 29.96%; =IRR(B3:G3) ≈ 47.60%. 72.4%/89.7% — это NPV/вложение, не IRR. Оба IRR > 10% — оба выгодны, но Project 2 лучше."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Internal rate of return (IRR)",
+   "q": "A project should be accepted when its IRR is higher than the required rate of return (cost of capital).",
+   "answer": true,
+   "explain_ru": "Верно: при IRR > r NPV при ставке r положителен (в курсе r = 10%, оба IRR выше)."
+  }
+ ]
+}

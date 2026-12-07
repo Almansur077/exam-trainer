@@ -1,0 +1,1118 @@
+{
+ "id": "SE03",
+ "subject": "SE",
+ "n": 3,
+ "title_ru": "Моделирование систем, архитектурное проектирование, проектирование и реализация",
+ "title_en": "System Modeling, Architectural Design, Design and Implementation",
+ "source": "Lesson #03 Lecture + Practice (Sommerville ch. 5–7; Fowler 'UML Distilled')",
+ "summary_ru": "Урок объединяет три главы. Глава 5 — моделирование: зачем нужны модели, UML (5 самых используемых диаграмм), context, interaction (use case, sequence), structural (class) и behavioral (data-driven / event-driven) модели, model-driven engineering и MDA (CIM, PIM, PSM). Глава 6 — архитектура: architecture in the small / in the large, 3 преимущества явной архитектуры, связь архитектуры с NFR, 4+1 views, архитектурные паттерны (MVC, Layered, Repository, Client-server, Pipe and filter) и application architectures. Глава 7 — объектно-ориентированное проектирование, design patterns, вопросы реализации (reuse, configuration management, host-target) и open source с лицензиями. Практика: user stories, acceptance criteria в форме Given/When/Then и use-case диаграмма с помощью AI.",
+ "exam_focus_ru": [
+  "5 самых используемых UML-диаграмм и что показывает каждая; какая модель (interaction / structural / behavioral) к какой диаграмме относится",
+  "Context model и system boundary; use case vs sequence diagram; data-driven (activity) vs event-driven (state) модели",
+  "MDE/MDA: CIM, PIM, PSM — что из них зависит от платформы",
+  "Архитектурные паттерны MVC, Layered, Repository, Client-server, Pipe and filter: описание, когда использовать, плюсы/минусы; сценарии «какой паттерн выбрать»",
+  "4+1 view model; влияние NFR (performance, security, safety, availability, maintainability) на архитектуру",
+  "Design patterns (Alexander, Gang of Four, 4 элемента паттерна), implementation issues (reuse, configuration management, host-target), open-source лицензии (GPL, LGPL, BSD)"
+ ],
+ "topics": [
+  {
+   "term": "System modeling",
+   "kid_ru": "Модель — как карта города: на ней нет каждого дерева и кирпича, но видно улицы и куда идти. Можно нарисовать разные карты одного города: карту метро, карту пробок, туристическую.",
+   "tech_ru": "System modeling — процесс разработки абстрактных моделей системы, где каждая модель показывает свой вид (перспективу) системы; сейчас обычно с помощью графической нотации UML. Модели используются: в requirements engineering (вывести детальные требования), в проектировании (описать систему для реализующих инженеров), после реализации (документировать структуру и работу). Моделируют и существующую систему (обсудить её сильные и слабые стороны), и новую (объяснить предлагаемые требования, обсудить дизайн, документировать для реализации). Модель — НЕ полное представление системы (это абстракция). Три способа использования графических моделей: стимулировать и фокусировать обсуждение; документировать существующую систему; детальное описание системы для генерации реализации. Перспективы: external (context), interaction, structural, behavioral.",
+   "en": "System modeling is the process of developing abstract models of a system, with each model presenting a different view or perspective of that system. It now usually means representing a system using a graphical notation based on UML diagram types.",
+   "asked_as": [
+    "System modeling is the process of ___",
+    "Which of the following is NOT one of the three ways in which graphical models are commonly used?",
+    "Models of the existing system are mainly used during ___",
+    "Which statement about system models is TRUE?"
+   ],
+   "trap_ru": "Модель — НЕ полное представление системы; она намеренно опускает детали. Детальность и строгость модели зависят от цели использования.",
+   "example_ru": "Для Smart Campus рисуют контекстную модель (какие внешние системы), use case (что делают студенты) и class diagram (Room, Booking, Student)."
+  },
+  {
+   "term": "UML (Unified Modeling Language)",
+   "kid_ru": "UML — это общий язык рисунков для программистов, как ноты для музыкантов: музыкант из Японии и из Казахстана сыграют одну и ту же мелодию по нотам; так и разработчики поймут одну и ту же схему.",
+   "tech_ru": "UML — семейство графических нотаций, опирающееся на единую мета-модель, для описания и проектирования ПО, особенно объектно-ориентированного. Это относительно открытый стандарт, контролируемый OMG (Object Management Group, консорциум компаний, известный стандартами CORBA). UML возник из объединения множества ОО-языков моделирования конца 1980-х — начала 1990-х. UML определяет нотацию (графический синтаксис) и мета-модель. В UML 14 типов диаграмм; 5 самых используемых: activity, use case, sequence, class, state diagrams. Способы использования (Fowler): UML as sketch (неформально на доске для обсуждения), UML as blueprint (детальный проект), а также как язык программирования. В проекте: анализ требований — use cases, class diagram, activity, state; дизайн — class, sequence, package, state, deployment; документация — после построения ПО.",
+   "en": "The UML is a family of graphical notations, backed by a single meta-model, that help in describing and designing software systems, particularly those built using the object-oriented style. It is controlled by the Object Management Group (OMG).",
+   "asked_as": [
+    "Which organization controls the UML standard?",
+    "Which of the following is NOT one of the five most widely used UML diagram types?",
+    "Drawing UML diagrams informally on a whiteboard during a meeting is called UML as ___",
+    "The graphical syntax of the modeling language is called the ___"
+   ],
+   "trap_ru": "UML контролирует OMG, а не ISO/IEEE/Microsoft. В UML 14 типов диаграмм, но широко используются 5 (activity, use case, sequence, class, state). Notation = графический синтаксис; meta-model = определяет понятия языка.",
+   "example_ru": "Команда рисует sequence diagram «бронирование аудитории» на доске (sketch), а потом детальную class diagram для генерации кода (blueprint)."
+  },
+  {
+   "term": "Context models",
+   "kid_ru": "Это рисунок «твой дом и соседи вокруг»: дом в центре, а вокруг — магазин, школа, почта, с которыми ты общаешься. Что внутри дома — не важно, важны границы и соседи.",
+   "tech_ru": "На раннем этапе нужно определить system boundaries — что является частью разрабатываемой системы, а что нет; это решается вместе со стейкхолдерами. Context models показывают операционный контекст системы — что лежит ЗА границами системы (другие системы, от которых она зависит или которые от неё зависят). Определение границы — не «value-free judgment»: социальные и организационные соображения (нетехнические факторы) могут определять её положение. Обычно первый шаг — простая архитектурная модель (блок-схема системы и её окружения).",
+   "en": "Context models are used to illustrate the operational context of a system — they show what lies outside the system boundaries.",
+   "asked_as": [
+    "Which model shows what lies outside the system boundaries?",
+    "The definition of a system boundary is ___",
+    "What should be decided at an early stage in the specification of a system?"
+   ],
+   "trap_ru": "Context model показывает окружение, а НЕ внутреннюю структуру системы. Граница системы определяется не только технически — влияют социальные и организационные факторы.",
+   "example_ru": "Контекст Smart Campus: система бронирования ↔ университетская авторизация, система расписания, почтовый сервер."
+  },
+  {
+   "term": "Use case modeling",
+   "kid_ru": "Рисуешь человечка (это ты) и овалы — что ты можешь делать с автоматом с газировкой: «купить напиток», «получить сдачу». Человечек всегда снаружи прямоугольника-автомата.",
+   "tech_ru": "Interaction models показывают взаимодействия: пользователя с системой, системы с другими системами, компонентов между собой. Моделирование взаимодействий с пользователем помогает выявить требования. Use case modeling — в основном для моделирования взаимодействий между системой и внешними агентами (люди или другие системы). Use case — простое описание того, что пользователь ожидает от системы в этом взаимодействии; каждый use case — отдельная (discrete) задача, включающая внешнее взаимодействие с системой. Актёры (stick figures) — вне границы системы; use cases — овалы внутри; связи include/extend. Use cases также используются в спецификации требований (графическая модель + структурированный текст).",
+   "en": "Use case modeling is mostly used to model interactions between a system and external agents (human users or other systems). Each use case represents a discrete task that involves external interaction with a system.",
+   "asked_as": [
+    "Which modeling technique is mostly used to model interactions between a system and external agents?",
+    "Each use case represents ___",
+    "In a use-case diagram, where are actors placed?"
+   ],
+   "trap_ru": "Actor может быть не только человеком, но и другой системой. Use case — это задача пользователя (verb + goal), а не экран или таблица БД.",
+   "example_ru": "Актёры Student и Administrator; use cases: View availability, Book room, Cancel booking, Block or unblock room."
+  },
+  {
+   "term": "Sequence diagrams",
+   "kid_ru": "Это комикс-переписка по времени: сверху стоят участники, а сверху вниз идут стрелки-сообщения: «Ученик → Учитель: можно выйти?», «Учитель → Ученик: да».",
+   "tech_ru": "Sequence diagrams в UML используются в первую очередь для моделирования взаимодействий между актёрами и объектами системы и между самими объектами. Объекты/актёры — сверху, линии жизни (lifelines) идут вниз, время течёт сверху вниз, стрелки — сообщения (вызовы). UML имеет богатый синтаксис для разных видов взаимодействий (условия, циклы). Используются на этапе дизайна.",
+   "en": "Sequence diagrams are used to model the interactions between the actors and the objects in a system and the interactions between the objects themselves.",
+   "asked_as": [
+    "Which UML diagram shows the sequence of interactions between actors and objects over time?",
+    "Sequence diagrams are primarily used to model ___",
+    "In a sequence diagram, time flows ___"
+   ],
+   "trap_ru": "Use case — ЧТО делает пользователь с системой (внешний взгляд); sequence — КАК объекты обмениваются сообщениями во времени. Sequence — interaction model, а не structural.",
+   "example_ru": "Student → BookingUI: book(room, time) → BookingService: checkOverlap() → Database: save() → Student: confirmation."
+  },
+  {
+   "term": "Structural models and class diagrams",
+   "kid_ru": "Class diagram — это как семейное дерево, только для понятий: «Студент», «Аудитория», «Бронь» и линии, кто с кем связан.",
+   "tech_ru": "Structural models показывают организацию системы в терминах компонентов и их связей. Бывают static (организация дизайна системы) и dynamic (организация при выполнении). Class diagrams используются при ОО-моделировании, чтобы показать классы системы и ассоциации между ними. Object class — общее определение одного вида объектов системы (имя, атрибуты, операции). Association — связь между классами, указывающая на существование отношения; каждому классу может потребоваться знание о связанном классе. Также: обобщение (generalization/наследование), агрегация, кратность (1..*).",
+   "en": "Structural models display the organization of a system in terms of the components that make up that system and their relationships. Class diagrams show the classes in a system and the associations between these classes.",
+   "asked_as": [
+    "Which UML diagram shows the classes in a system and the associations between them?",
+    "A link between classes indicating that some relationship exists is called ___",
+    "Structural models may be static or ___"
+   ],
+   "trap_ru": "Class diagram — structural (статическая) модель, а не behavioral. Association ≠ наследование: association — просто «есть отношение».",
+   "example_ru": "Student 1 —— * Booking * —— 1 Room."
+  },
+  {
+   "term": "Behavioral models: data-driven and event-driven",
+   "kid_ru": "Data-driven — как конвейер на фабрике: пришло тесто → замесили → испекли → упаковали. Event-driven — как светофор: нажали кнопку (событие) — он переключается из «зелёного» в «жёлтый», потом в «красный».",
+   "tech_ru": "Behavioral models — модели динамического поведения системы во время выполнения: что происходит, когда система отвечает на стимул из окружения. Стимулы бывают двух типов: data (появляются данные, которые надо обработать) и events (происходит событие, запускающее обработку; событие может нести данные). Data-driven models показывают последовательность действий по обработке входных данных и созданию выхода; полезны при анализе требований, показывают end-to-end обработку (UML activity diagrams, также sequence). Event-driven modeling показывает, как система реагирует на внешние и внутренние события; основано на предположении, что у системы конечное число состояний и события вызывают переходы между состояниями (UML state diagrams / state machines). Пример: микроволновка, системы реального времени.",
+   "en": "Behavioral models are models of the dynamic behavior of a system as it is executing. Data-driven models show the sequence of actions involved in processing input data and generating output. Event-driven models show how a system responds to external and internal events, assuming a finite number of states.",
+   "asked_as": [
+    "Which modeling approach assumes that a system has a finite number of states and that events cause transitions between states?",
+    "Data-driven models are best represented by which UML diagram?",
+    "Behavioral models show ___",
+    "The two kinds of stimuli in behavioral modeling are ___"
+   ],
+   "trap_ru": "Data-driven → activity diagram (поток обработки данных). Event-driven → state diagram (состояния и переходы). Behavioral = динамика при выполнении, structural = организация.",
+   "example_ru": "Бронь в Smart Campus: состояния Requested → Confirmed → Cancelled/Completed (event-driven). Ночной отчёт об использовании аудиторий: данные → агрегация → отчёт (data-driven)."
+  },
+  {
+   "term": "Model-driven engineering and MDA (CIM, PIM, PSM)",
+   "kid_ru": "Вместо того чтобы вручную шить платье, ты рисуешь выкройку, а машина сама шьёт платье по ней — сначала общую идею, потом выкройку без привязки к ткани, потом конкретную выкройку для шёлка или хлопка.",
+   "tech_ru": "Model-driven engineering (MDE) — подход, где главным результатом разработки являются МОДЕЛИ, а не программы; программы генерируются из моделей автоматически. Model-driven architecture (MDA) — модельно-ориентированный подход к проектированию и реализации, использующий подмножество UML. MDA рекомендует три типа моделей: CIM (computation independent model) — важные абстракции предметной области, их называют domain models; может быть несколько CIM для разных видов; PIM (platform-independent model) — работа системы без привязки к реализации, обычно UML-модели статической структуры и реакции на события; PSM (platform-specific model) — преобразования PIM, отдельная PSM для каждой платформы, может быть несколько слоёв PSM. Плюсы: более высокий уровень абстракции, дешевле адаптировать к новым платформам.",
+   "en": "Model-driven engineering (MDE) is an approach where models rather than programs are the principal outputs of the development process; programs are generated automatically from the models. MDA uses three models: CIM, PIM and PSM.",
+   "asked_as": [
+    "In model-driven engineering, the principal outputs of development are ___",
+    "Which MDA model is sometimes called a domain model?",
+    "Which MDA model describes the system operation without reference to its implementation?",
+    "Which MDA model adds platform-specific details and may exist separately for each platform?"
+   ],
+   "trap_ru": "CIM = домен (domain model), PIM = без платформы, PSM = под конкретную платформу (их может быть несколько). В MDE главный артефакт — модель, а код генерируется.",
+   "example_ru": "PIM бронирования в UML → PSM для Java/Spring и отдельная PSM для мобильной платформы."
+  },
+  {
+   "term": "Architectural design and design decisions",
+   "kid_ru": "Прежде чем строить дом, архитектор решает: сколько этажей, где лестница, где кухня. Это главные решения, которые потом очень сложно поменять. А что важнее — чтобы дом был тёплым, прочным или дешёвым — определяет, какой план выбрать.",
+   "tech_ru": "Architectural design — понимание, как должна быть организована система, и проектирование её общей структуры. Это первая стадия проектирования и критическая связь между дизайном и requirements engineering: выделяет главные структурные компоненты и связи между ними. Уровни: architecture in the small (архитектура отдельных программ, декомпозиция программы на компоненты) и architecture in the large (сложные корпоративные системы из других систем, программ, компонентов; могут быть распределены по компьютерам разных компаний). Три преимущества явной архитектуры (Bass et al.): stakeholder communication, system analysis, large-scale reuse. Архитектурные модели используют для обсуждения дизайна и для документирования; block diagrams интуитивны и хороши для коммуникации. Архитектурное проектирование — творческий процесс, нет формульного процесса. Выбор стиля зависит от NFR: performance (локализовать критичные операции в малом числе крупных компонентов на одном компьютере), security (слоёная структура, критичные ресурсы во внутренних слоях), safety (операции безопасности в одном или немногих компонентах), availability (избыточные компоненты, замена без остановки), maintainability (мелкие самостоятельные компоненты, избегать общих структур данных). Оценить архитектуру трудно: настоящая проверка — насколько система выполняет FR и NFR в эксплуатации.",
+   "en": "Architectural design is concerned with understanding how a software system should be organized and designing the overall structure of that system. It is the critical link between design and requirements engineering, identifying the main structural components and their relationships.",
+   "asked_as": [
+    "Architectural design is the critical link between ___ and ___",
+    "Which is NOT one of the three advantages of explicitly designing and documenting software architecture?",
+    "'Architecture in the large' is concerned with ___",
+    "If performance is a critical requirement, the architecture should ___"
+   ],
+   "trap_ru": "Три преимущества: stakeholder communication, system analysis, large-scale reuse (НЕ «faster coding»). Конфликт NFR: крупные компоненты → лучше performance, но хуже maintainability. Security → layered, критичное внутри. Availability → redundancy.",
+   "example_ru": "Smart Campus должен работать в сессию без перерывов (availability) → два сервера с балансировщиком; данные студентов (security) → во внутреннем слое за слоем авторизации."
+  },
+  {
+   "term": "Architectural views (4+1 view model)",
+   "kid_ru": "Дом можно показать по-разному: план комнат, схема электропроводки, схема водопровода, вид снаружи. Одна картинка не покажет всё. И ещё — «история», как семья живёт в доме, которая связывает все схемы.",
+   "tech_ru": "Невозможно показать всю информацию об архитектуре на одной диаграмме — графическая модель показывает только один вид. Известная модель 4+1 (Krutchen): Logical view — ключевые абстракции системы как объекты/классы (связь с требованиями); Process view — как система в runtime состоит из взаимодействующих процессов (для оценки NFR: производительность, доступность); Development view — декомпозиция ПО на компоненты, которые разрабатывают отдельные разработчики/команды (для менеджеров и программистов); Physical view — железо и распределение компонентов ПО по процессорам (для системных инженеров при развёртывании); +1 — use cases/scenarios, связывающие все виды. На практике концептуальные виды почти всегда разрабатываются при проектировании, чтобы объяснить архитектуру стейкхолдерам и информировать решения.",
+   "en": "It is impossible to represent all relevant information about a system's architecture in a single diagram. The 4+1 view model: logical, process, development and physical views, related through use cases or scenarios (+1).",
+   "asked_as": [
+    "Which view in the 4+1 model shows how software components are distributed across hardware processors?",
+    "What is the '+1' in the 4+1 view model?",
+    "Which view shows the decomposition of the software into components developed by different teams?",
+    "Why are multiple architectural views needed?"
+   ],
+   "trap_ru": "Physical = железо и развёртывание; Development = как код разбит для команд; Process = процессы во время выполнения; Logical = ключевые абстракции/классы. «+1» — сценарии/use cases, а не «security view».",
+   "example_ru": "Physical view Smart Campus: веб-сервер в облаке, БД на отдельном сервере, мобильный клиент на телефоне студента."
+  },
+  {
+   "term": "Architectural patterns: MVC and Layered architecture",
+   "kid_ru": "MVC — как кафе: кухня хранит еду (Model), официант и меню показывают её гостю (View), а кассир принимает заказ и передаёт на кухню (Controller). Layered — как торт из слоёв: каждый слой лежит на нижнем и держит верхний.",
+   "tech_ru": "Architectural pattern — стилизованное абстрактное описание хорошей практики, проверенной в разных системах и средах; описывается текстом и диаграммами. Идея паттернов пришла после книги Gamma et al. MVC (Model-View-Controller): отделяет представление и взаимодействие от данных. Model — управляет данными и операциями над ними; View — как данные показываются пользователю; Controller — обрабатывает взаимодействие пользователя (клики, нажатия) и передаёт их View и Model. Когда: несколько способов показать и взаимодействовать с данными; неизвестны будущие требования к интерфейсу. Плюс: данные меняются независимо от представления. Минус: лишняя сложность кода при простой модели данных. Layered architecture: система организована в слои, каждый слой даёт сервисы верхнему; нижние слои — ядро сервисов. Когда: строим поверх существующих систем; разработка разбита по командам (каждая — слой); многоуровневая безопасность. Плюсы: можно заменить целый слой, если интерфейс сохранён; в каждом слое могут быть средства надёжности (например, аутентификация). Минусы: трудно чисто разделить слои; производительность страдает из-за многих уровней обработки запроса.",
+   "en": "MVC separates presentation and interaction from the system data: Model, View, Controller. Layered architecture organizes the system into layers with related functionality, each layer providing services to the layer above.",
+   "asked_as": [
+    "Which pattern separates presentation and interaction from the system data?",
+    "In MVC, which component manages user interaction such as key presses and mouse clicks?",
+    "Which pattern allows replacing an entire layer as long as its interface is maintained?",
+    "A main disadvantage of layered architecture is ___"
+   ],
+   "trap_ru": "Controller обрабатывает ввод пользователя; View — отображение; Model — данные. Не путать: в layered каждый слой обращается к слою ПОД ним (сервисы вверх). Минус layered — производительность, минус MVC — лишняя сложность при простых данных.",
+   "example_ru": "Веб-приложение Django/Spring (MVC); сетевой стек TCP/IP и типичное «UI → бизнес-логика → доступ к данным → БД» (layered)."
+  },
+  {
+   "term": "Architectural patterns: Repository, Client-server, Pipe and filter",
+   "kid_ru": "Repository — общий школьный шкаф: все кладут и берут вещи только оттуда и не передают друг другу напрямую. Client-server — ресторан: клиенты заказывают, повара на кухне (серверы) обслуживают многих. Pipe and filter — конвейер стирки: грязное бельё → стирка → полоскание → сушка, каждый этап делает одно преобразование.",
+   "tech_ru": "Repository: все данные системы хранятся в центральном репозитории, доступном всем компонентам; компоненты НЕ взаимодействуют напрямую, только через репозиторий. Когда: большие объёмы информации хранятся долго; data-driven системы (например, IDE). Плюсы: компоненты независимы; изменения распространяются на всех; согласованное управление данными (резервные копии). Минусы: единая точка отказа; неэффективность из-за общения через репозиторий; распределить репозиторий по компьютерам сложно. Client-server: функциональность организована в сервисы, каждый на отдельном сервере; клиенты — пользователи сервисов. Когда: данные в общей БД нужны из разных мест; нагрузка переменная (серверы можно реплицировать). Плюсы: серверы распределены по сети; общая функциональность доступна всем клиентам. Минусы: каждый сервис — точка отказа (уязвим к DoS); производительность непредсказуема (зависит от сети); проблемы управления, если серверы у разных организаций. Pipe and filter: обработка организована так, что каждый компонент (filter) дискретен и выполняет одно преобразование данных; данные текут (как по трубе) от компонента к компоненту. Когда: приложения обработки данных (batch и transaction), где вход обрабатывается отдельными стадиями. Плюсы: понятно, поддерживает переиспользование преобразований, похоже на бизнес-процессы, легко добавлять преобразования, последовательно или параллельно. Минусы: нужно согласовать формат передачи данных, каждое преобразование парсит вход и формирует выход — накладные расходы; плохо для интерактивных систем.",
+   "en": "Repository: all data is managed in a central repository accessible to all components, which do not interact directly. Client-server: functionality is organized into services delivered by separate servers, used by clients. Pipe and filter: each processing component (filter) carries out one type of data transformation, and data flows (as in a pipe) between components.",
+   "asked_as": [
+    "In which pattern do components interact only through a central data store?",
+    "Which pattern is most suitable for a batch data-processing system where inputs are processed in separate stages?",
+    "Which pattern's main disadvantage is that each service is a single point of failure, susceptible to denial-of-service attacks?",
+    "Which pattern is generally NOT suitable for interactive systems?"
+   ],
+   "trap_ru": "Repository: единая точка отказа — РЕПОЗИТОРИЙ; client-server: точка отказа — КАЖДЫЙ сервис. Pipe and filter — не для интерактивных систем. IDE и CASE-инструменты — классический пример repository; компиляторы и обработка счетов — pipe and filter.",
+   "example_ru": "Repository: IDE, где редактор, компилятор и отладчик работают с общей базой проекта. Client-server: Kaspi-приложение ↔ серверы банка. Pipe and filter: обработка платёжных файлов: чтение → проверка → расчёт → формирование квитанций."
+  },
+  {
+   "term": "Application architectures",
+   "kid_ru": "Все пиццерии устроены похоже: приём заказов, кухня, доставка. Если ты открываешь новую, не надо придумывать всё заново — берёшь типовую схему пиццерии.",
+   "tech_ru": "Application architectures инкапсулируют главные характеристики класса систем; общая архитектурная структура переиспользуется при разработке новых систем того же типа. Использование: отправная точка проектирования, design checklist, организация работы команды, оценка компонентов для reuse, словарь для обсуждения. Типы из лекции: Transaction processing systems — обрабатывают запросы пользователей на получение информации из БД или её обновление (ATM, e-commerce, бронирование); компоненты: I/O processing, application logic, transaction manager, database. Information systems — системы с доступом к большой БД, обычно слоёные (user interface; user communications/authentication/authorization; information retrieval and modification; transaction management/database). Language processing systems — переводят естественный или искусственный язык в другое представление (компиляторы, интерпретаторы); компоненты: lexical analyzer, symbol table, syntax analyzer, syntax tree, semantic analyzer, code generator; могут строиться как pipe-and-filter или repository.",
+   "en": "Application architectures encapsulate the principal characteristics of a class of systems; the common architectural structure can be reused when developing new systems of the same type. Types: transaction processing systems, information systems, language processing systems.",
+   "asked_as": [
+    "Application architectures encapsulate ___",
+    "An ATM system that processes user requests to update a database is an example of ___",
+    "A compiler is an example of which application architecture?"
+   ],
+   "trap_ru": "Application architecture (типовая структура для КЛАССА систем) ≠ architectural pattern (общий приём, применимый к любым системам). Compiler → language processing; ATM/e-commerce → transaction processing.",
+   "example_ru": "Smart Campus booking — transaction processing / information system: запрос брони → проверка → запись транзакции в БД."
+  },
+  {
+   "term": "Object-oriented design using UML",
+   "kid_ru": "Объект — как игрушечный робот: внутри у него свои батарейки и шестерёнки (состояние), которые нельзя трогать снаружи, а снаружи только кнопки (операции), которыми им управляешь.",
+   "tech_ru": "ОО-система состоит из взаимодействующих объектов, которые хранят собственное локальное состояние и предоставляют операции над ним; представление состояния приватно и недоступно напрямую снаружи (инкапсуляция). Объекты включают данные и операции, поэтому их можно понимать и изменять как самостоятельные сущности. Этапы ОО-проектирования (по лекции): 1) System context and interactions — понять связь ПО с внешней средой (первый этап любого дизайна); 2) Architectural design — на основе взаимодействий спроектировать архитектуру; 3) Object class identification — выявить основные объекты; 4) Design models — модели классов и их связей (мост между требованиями и реализацией): structural (static) и dynamic; 5) Interface specification — специфицировать интерфейсы между компонентами, чтобы объекты и подсистемы можно было разрабатывать параллельно.",
+   "en": "An object-oriented system is made up of interacting objects that maintain their own local state and provide operations on that state. The representation of the state is private and cannot be accessed directly from outside the object.",
+   "asked_as": [
+    "What is the first stage in any software design process?",
+    "Why do you need to specify interfaces between components?",
+    "Design models are the bridge between ___ and ___",
+    "In an object-oriented system, the representation of an object's state is ___"
+   ],
+   "trap_ru": "Первый этап — понять контекст и взаимодействия системы со средой, а не сразу рисовать классы. Interface specification нужна, чтобы разные команды могли разрабатывать компоненты ПАРАЛЛЕЛЬНО.",
+   "example_ru": "Класс Booking скрывает поля start/end и даёт операции confirm(), cancel(); команда фронта работает по описанию API параллельно с бэкендом."
+  },
+  {
+   "term": "Design patterns",
+   "kid_ru": "Это проверенные «рецепты» для частых задач. Как у бабушки рецепт теста, который всегда получается: не надо каждый раз изобретать — берёшь рецепт и адаптируешь.",
+   "tech_ru": "Design patterns выросли из идей архитектора Christopher Alexander (1979): в проектировании зданий есть общие паттерны, которые изначально приятны и эффективны; Alexander — отец движения pattern language. Паттерны и языки паттернов — способ описать лучшие практики и хорошие решения, зафиксировать опыт так, чтобы другие могли его переиспользовать. Паттерн — описание задачи и сути её решения, достаточно абстрактное для повторного применения. Книга Gang of Four (Gamma, Helm, Johnson, Vlissides). Четыре существенных элемента паттерна: name, problem description, solution description (шаблон, а не конкретный дизайн), consequences (результаты и компромиссы). Примеры: Observer, Façade, Iterator, Decorator.",
+   "en": "Design patterns were derived from ideas put forward by Christopher Alexander. Patterns and pattern languages are ways to describe best practices and good designs, and capture experience in a way that it is possible for others to reuse this experience.",
+   "asked_as": [
+    "Design patterns were derived from the ideas of ___",
+    "Which of the following best describes a design pattern?",
+    "Which is NOT one of the four essential elements of a design pattern?",
+    "The 'Gang of Four' book is about ___"
+   ],
+   "trap_ru": "Christopher Alexander — АРХИТЕКТОР зданий, а не программист. Паттерн — абстрактное описание решения, а не готовый код или библиотека. Design pattern (уровень объектов/классов) ≠ architectural pattern (уровень всей системы).",
+   "example_ru": "Observer в Smart Campus: когда бронь отменена, все подписчики (email-сервис, push-уведомления) автоматически получают сообщение."
+  },
+  {
+   "term": "Implementation issues: reuse, configuration management, host-target development",
+   "kid_ru": "Reuse — берёшь готовые детали Lego, а не лепишь свои. Configuration management — правило, чтобы несколько детей, строящих один замок, не ломали работу друг друга. Host-target — игру для приставки делают на мощном компьютере, а играют на приставке.",
+   "tech_ru": "Implementation — создание исполняемой версии ПО: программирование на языках высокого/низкого уровня или настройка готовых (off-the-shelf) систем под требования организации. Reuse: с 1960-х по 1990-е ПО писали в основном с нуля на языке высокого уровня; единственным значимым reuse были функции и объекты библиотек языков. Сейчас reuse на уровнях: abstraction, object, component, system. Configuration management: изменения происходят постоянно, поэтому управление изменениями необходимо; когда над системой работают несколько человек, нужно, чтобы они не мешали друг другу. Активности: version management, system integration, problem tracking, release management. Host-target development: большая часть профессиональной разработки — ПО разрабатывается на одном компьютере (host, development platform), а работает на другом (target, execution platform). Средства платформы разработки: компилятор, редактор, отладчик, инструменты тестирования, IDE; если целевое железо недоступно — симулятор.",
+   "en": "Implementation issues: reuse, configuration management, and host-target development (software is developed on one computer — the host — but runs on a separate machine — the target).",
+   "asked_as": [
+    "Software developed on one computer but executed on a separate machine follows the ___ model",
+    "Why is configuration management essential in team development?",
+    "From the 1960s to the 1990s, the only significant reuse was ___",
+    "Which is NOT a configuration management activity?"
+   ],
+   "trap_ru": "Host = где РАЗРАБАТЫВАЮТ, target = где ВЫПОЛНЯЕТСЯ (не наоборот). Configuration management — не про настройку сервера, а про управление версиями и изменениями в команде (Git — пример инструмента version management).",
+   "example_ru": "Мобильное приложение Smart Campus пишут на MacBook (host), запускают на эмуляторе и на телефоне студента (target); код хранится в Git (configuration management)."
+  },
+  {
+   "term": "Open-source development and licensing",
+   "kid_ru": "Это как общий сборник рецептов в интернете: любой может читать и предлагать улучшения. Но у сборника есть автор и правила: например, если используешь рецепт, тоже обязан выложить свой вариант бесплатно.",
+   "tech_ru": "Open-source development — подход, при котором исходный код публикуется, а добровольцы приглашаются участвовать в разработке; Интернет позволил привлечь огромное число добровольцев. Open source — основа Интернета и SE: Linux (самая распространённая серверная ОС), Apache web server, Java, Eclipse IDE, MySQL, Android. Бизнес-модель: компании зарабатывают на поддержке, а не на продаже ПО; open source повышает узнаваемость бренда в техническом сообществе. Licensing: хотя исходный код свободно доступен, это не значит, что с ним можно делать что угодно; юридически владельцем кода остаётся разработчик (компания или человек). Модели лицензий: GPL (GNU General Public License) — reciprocal: если используешь GPL-код, твой код тоже должен быть открытым; LGPL (Lesser GPL) — можно писать компоненты, которые линкуются с открытым кодом, не публикуя их исходники; BSD — non-reciprocal: не обязан публиковать изменения, можно включать в проприетарные продаваемые системы.",
+   "en": "Open-source development is an approach to software development in which the source code of a software system is published and volunteers are invited to participate in the development process. Legally, the developer of the code (company or individual) owns the code.",
+   "asked_as": [
+    "Open-source development is an approach in which ___",
+    "Which open-source license requires that if you use open-source code, your own code must also be open source?",
+    "Which license allows including open-source code in proprietary systems that are sold, without republishing changes?",
+    "Who legally owns open-source code?"
+   ],
+   "trap_ru": "Open source ≠ «без правил» и ≠ «нет владельца»: владелец — разработчик кода, лицензия задаёт условия. GPL — reciprocal (строгая); LGPL — можно линковать без раскрытия своего кода; BSD — самая свободная (non-reciprocal).",
+   "example_ru": "Компания может взять BSD-библиотеку в платное приложение без публикации кода; с GPL-библиотекой ей пришлось бы открыть свой код."
+  },
+  {
+   "term": "User stories, acceptance criteria and use-case diagrams with AI",
+   "kid_ru": "Сначала записываешь желание: «я, ученик, хочу забронировать комнату, чтобы готовиться к экзамену». Потом правила проверки: «если комната свободна и я нажал «забронировать», то вижу подтверждение». Потом рисуешь картинку: кто что делает с системой. AI может помочь, но проверяешь ты.",
+   "tech_ru": "AI быстро пишет черновики требований, но команда сама определяет scope, проверяет нужды стейкхолдеров, убирает двусмысленность и подтверждает, что каждое требование тестируемо. «Weak requirements create the wrong software faster». Три связанных артефакта: user stories описывают ценность для стейкхолдера (As a [role], I want [goal], so that [reason]); acceptance criteria определяют наблюдаемые условия успеха и неудачи (Given [context], When [action], Then [result]); use-case diagram показывает внешних актёров и функции системы, которыми они пользуются. Каждый use case должен быть связан хотя бы с одной утверждённой user story (traceability). Проверка истории: реальный стейкхолдер, одна ценная цель, причина объясняет важность, тестируема, помещается в одну итерацию, AI не придумал лишних функций. Проверка критериев: ясное начальное условие, одно действие → один наблюдаемый результат, превращается в тест, покрывает граничные и неверные случаи, без UI и дизайна БД. Проверка диаграммы: актёры вне границы системы, имена use case — глагол + бизнес-цель, include/extend только при ясной связи, никаких экранов, БД и внутренних классов.",
+   "en": "User stories describe stakeholder value; acceptance criteria define observable conditions for success and failure (Given–When–Then); a use-case diagram shows external actors and the system functions they use. Every use case must connect to at least one approved user story.",
+   "asked_as": [
+    "Acceptance criteria are typically written in which form?",
+    "In a use-case diagram, actors must be placed ___",
+    "According to Practice #03, every use case must connect to ___",
+    "Which of the following should NOT appear in a use-case diagram?"
+   ],
+   "trap_ru": "Given/When/Then — acceptance criteria, а не user story. На use-case диаграмме НЕ должно быть экранов, БД, внутренних классов. Acceptance criteria не должны описывать интерфейс и устройство БД. AI-черновик всегда проверяет человек.",
+   "example_ru": "Given a room is free tomorrow 10:00–11:00, When the student books it, Then the booking is confirmed and a confirmation is sent. Given the requested duration is 3 hours, When the student books, Then the system rejects the request (максимум 2 часа)."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "System modeling",
+   "q": "System modeling is the process of ___.",
+   "options": [
+    "translating the requirements specification directly into executable code for the target platform",
+    "developing abstract models of a system, with each model presenting a different view or perspective of that system",
+    "testing a system with real users in order to discover hidden requirements and usability problems",
+    "estimating project costs and schedules from the size and complexity of the proposed system"
+   ],
+   "answer": 1,
+   "explain_ru": "Определение со слайда. Модели — абстракции, каждая показывает свою перспективу."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "System modeling",
+   "q": "Choose THREE ways in which graphical models are commonly used, according to the lecture.",
+   "options": [
+    "As a detailed system description that can be used to generate a system implementation",
+    "As a way of documenting an existing system",
+    "As a way to stimulate and focus discussion about an existing or proposed system",
+    "As a replacement for all testing",
+    "As a legal contract with the customer"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Три способа: обсуждение, документирование, детальное описание для генерации реализации. Модели не заменяют тестирование и не являются контрактом."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "System modeling",
+   "q": "A system model is a complete representation of the system.",
+   "answer": false,
+   "explain_ru": "Ложь. Слайд: «a system model is not a complete representation of system» — модель намеренно опускает детали."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "UML (Unified Modeling Language)",
+   "q": "Which organization controls the UML standard?",
+   "options": [
+    "World Wide Web Consortium (W3C)",
+    "Object Management Group (OMG)",
+    "Association for Computing Machinery (ACM)",
+    "Internet Engineering Task Force (IETF)"
+   ],
+   "answer": 1,
+   "explain_ru": "UML — относительно открытый стандарт, контролируемый OMG (консорциум компаний, известный стандартами CORBA)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "UML (Unified Modeling Language)",
+   "q": "Which of the following is NOT one of the five most widely used UML diagram types listed in the lecture?",
+   "options": [
+    "Activity diagram",
+    "Timing diagram",
+    "Sequence diagram",
+    "State diagram"
+   ],
+   "answer": 1,
+   "explain_ru": "5 широко используемых: activity, use case, sequence, class, state. Timing diagram есть в UML (14 типов), но в эту пятёрку не входит."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "UML (Unified Modeling Language)",
+   "q": "Match each UML diagram type with what it shows.",
+   "pairs": [
+    [
+     "Activity diagram",
+     "The activities involved in a process or in data processing"
+    ],
+    [
+     "Use case diagram",
+     "Interactions between a system and its environment (actors)"
+    ],
+    [
+     "Sequence diagram",
+     "Interactions between actors and objects over time"
+    ],
+    [
+     "Class diagram",
+     "Object classes and the associations between them"
+    ],
+    [
+     "State diagram",
+     "How the system reacts to internal and external events"
+    ]
+   ],
+   "explain_ru": "Пять самых используемых диаграмм UML и их назначение."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "UML (Unified Modeling Language)",
+   "q": "Many people draw UML diagrams on whiteboards only during a meeting to help communicate ideas. This use is called UML as ___.",
+   "options": [
+    "blueprint",
+    "meta-model",
+    "programming language",
+    "sketch"
+   ],
+   "answer": 3,
+   "explain_ru": "UML as sketch — неформальные наброски для общения. Blueprint — детальный и полный проект."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "UML (Unified Modeling Language)",
+   "q": "The UML defines a notation and a meta-model; the notation is the graphical syntax of the modeling language.",
+   "answer": true,
+   "explain_ru": "Верно (слайд): notation — графический синтаксис, meta-model — определения понятий языка."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Context models",
+   "q": "Which type of model shows what lies outside the system boundaries?",
+   "options": [
+    "State diagram",
+    "Class diagram",
+    "Sequence diagram",
+    "Context model"
+   ],
+   "answer": 3,
+   "explain_ru": "Context models иллюстрируют операционный контекст — что за границами системы."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Context models",
+   "q": "The definition of a system boundary is a purely technical, value-free judgment.",
+   "answer": false,
+   "explain_ru": "Ложь. Слайд: «The definition of a system boundary is not a value-free judgment» — влияют социальные и организационные факторы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Use case modeling",
+   "q": "Which modeling technique is mostly used to model interactions between a system and external agents such as human users or other systems?",
+   "options": [
+    "Use case modeling",
+    "State diagrams",
+    "Deployment diagrams",
+    "Class diagrams"
+   ],
+   "answer": 0,
+   "explain_ru": "Use case modeling — взаимодействия системы с внешними агентами. Sequence — между компонентами (могут быть и актёры)."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Use case modeling",
+   "q": "In use case modeling, an actor can be another software system, not only a human user.",
+   "answer": true,
+   "explain_ru": "Верно: external agents — это люди ИЛИ другие системы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Sequence diagrams",
+   "q": "Which UML diagram is primarily used to model the interactions between actors and objects in a system, and between the objects themselves, over time?",
+   "options": [
+    "Sequence diagram",
+    "Package diagram",
+    "Class diagram",
+    "Activity diagram"
+   ],
+   "answer": 0,
+   "explain_ru": "Sequence diagram — взаимодействия (сообщения) во времени. Class — структура, activity — поток действий."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Sequence diagrams",
+   "q": "A designer wants to show, step by step, how the BookingController calls BookingService, which checks the Database and then returns a confirmation to the Student. Which diagram is most appropriate?",
+   "options": [
+    "Use case diagram",
+    "Class diagram",
+    "Sequence diagram",
+    "Deployment diagram"
+   ],
+   "answer": 2,
+   "explain_ru": "Порядок сообщений между объектами во времени — это sequence diagram. Use case показал бы только «Book room», class — только классы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Structural models and class diagrams",
+   "q": "Which UML diagram shows the classes in a system and the associations between these classes?",
+   "options": [
+    "Activity diagram",
+    "Class diagram",
+    "Sequence diagram",
+    "State diagram"
+   ],
+   "answer": 1,
+   "explain_ru": "Class diagram — структурная модель: классы и ассоциации."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Behavioral models: data-driven and event-driven",
+   "q": "Which modeling approach is based on the assumption that a system has a finite number of states and that events may cause a transition from one state to another?",
+   "options": [
+    "Event-driven modeling",
+    "Data-driven modeling",
+    "Context modeling",
+    "Structural modeling"
+   ],
+   "answer": 0,
+   "explain_ru": "Event-driven modeling: конечное число состояний, события вызывают переходы (state diagrams)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Behavioral models: data-driven and event-driven",
+   "q": "Data-driven models, which show the sequence of actions in processing input data and generating output, are typically represented with ___.",
+   "options": [
+    "UML activity diagrams",
+    "Context diagrams",
+    "UML deployment diagrams",
+    "UML state diagrams"
+   ],
+   "answer": 0,
+   "explain_ru": "Data-driven → activity diagrams (поток обработки). Event-driven → state diagrams."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Behavioral models: data-driven and event-driven",
+   "q": "You need to model a microwave oven that can be Waiting, Half power, Full power, Set time, Operating or Disabled, and switches between them when buttons are pressed or the door is opened. Which model fits best?",
+   "options": [
+    "Context model",
+    "Data-driven activity diagram",
+    "Class diagram",
+    "Event-driven state diagram"
+   ],
+   "answer": 3,
+   "explain_ru": "Конечные состояния и переходы по событиям (кнопки, дверь) — event-driven, state diagram. Классический пример Sommerville."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Behavioral models: data-driven and event-driven",
+   "q": "In behavioral modeling, stimuli may be either data or events, and events may or may not have associated data.",
+   "answer": true,
+   "explain_ru": "Верно (слайд): стимулы — data или events; события могут нести данные, но не всегда."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Model-driven engineering and MDA (CIM, PIM, PSM)",
+   "q": "In model-driven engineering (MDE), what are the principal outputs of the development process?",
+   "options": [
+    "Requirements documents, from which test cases are derived manually",
+    "Test reports, which prove that the generated code meets its models",
+    "Models, from which programs are generated automatically",
+    "Programs written by hand, from which models are reverse-engineered"
+   ],
+   "answer": 2,
+   "explain_ru": "MDE: главный результат — модели, а программы генерируются из них автоматически. Ручной код с последующим восстановлением моделей — обратный подход; документы и отчёты не являются основными артефактами MDE."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Model-driven engineering and MDA (CIM, PIM, PSM)",
+   "q": "Match each MDA model with its description.",
+   "pairs": [
+    [
+     "CIM",
+     "Models important domain abstractions; sometimes called a domain model"
+    ],
+    [
+     "PIM",
+     "Models the operation of the system without reference to its implementation"
+    ],
+    [
+     "PSM",
+     "Transformation of the PIM with a separate model for each application platform"
+    ]
+   ],
+   "explain_ru": "CIM — домен, PIM — независимо от платформы, PSM — под конкретную платформу."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Model-driven engineering and MDA (CIM, PIM, PSM)",
+   "q": "A platform-independent model (PIM) is usually described using UML models that show the static system structure and how it responds to external and internal events.",
+   "answer": true,
+   "explain_ru": "Верно — прямо со слайда про PIM."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Architectural design and design decisions",
+   "q": "Which is NOT one of the three advantages of explicitly designing and documenting software architecture (Bass et al.)?",
+   "options": [
+    "Elimination of all testing",
+    "Large-scale reuse",
+    "System analysis",
+    "Stakeholder communication"
+   ],
+   "answer": 0,
+   "explain_ru": "Три преимущества: stakeholder communication, system analysis, large-scale reuse. Тестирование архитектура не отменяет."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Architectural design and design decisions",
+   "q": "'Architecture in the large' is concerned with ___.",
+   "options": [
+    "the architecture of complex enterprise systems made of other systems, programs and components, possibly owned by different companies",
+    "the internal structure of individual classes, including their attributes, operations and the associations between them",
+    "the physical layout of servers, network hardware and data centres used to host a single company's applications",
+    "how an individual program is decomposed into components, and how those components are organized and interact"
+   ],
+   "answer": 0,
+   "explain_ru": "In the large — корпоративные системы из систем, возможно распределённые между разными компаниями; in the small — декомпозиция отдельной программы на компоненты. Структура классов и размещение серверов — не уровни архитектуры по Sommerville."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Architectural design and design decisions",
+   "q": "Performance is the most critical requirement of a system. Which architectural decision is most appropriate?",
+   "options": [
+    "Add several layers of abstraction and interpretation so that critical operations can be replaced easily",
+    "Localize critical operations within a small number of large components deployed on the same computer",
+    "Store all data in replicated repositories on many networked servers so that each one can be updated separately",
+    "Use many small, fine-grain components on different computers so that each one can be changed independently"
+   ],
+   "answer": 1,
+   "explain_ru": "Для performance — критичные операции в небольшом числе крупных компонентов на одном компьютере (меньше коммуникаций). Мелкие компоненты — для maintainability."
+  },
+  {
+   "type": "match",
+   "level": 3,
+   "topic": "Architectural design and design decisions",
+   "q": "Match each critical non-functional requirement with the architectural approach it suggests.",
+   "pairs": [
+    [
+     "Security",
+     "Layered structure with the most critical assets in the innermost layers"
+    ],
+    [
+     "Availability",
+     "Redundant components that can be replaced without stopping the system"
+    ],
+    [
+     "Maintainability",
+     "Fine-grain, self-contained components; avoid shared data structures"
+    ],
+    [
+     "Safety",
+     "Safety-related operations co-located in a single or small number of components"
+    ]
+   ],
+   "explain_ru": "Выбор архитектуры зависит от NFR (Sommerville 6.1). Performance — крупные компоненты на одной машине."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Architectural design and design decisions",
+   "q": "There is a formulaic, step-by-step architectural design process that always produces the right architecture.",
+   "answer": false,
+   "explain_ru": "Ложь. Слайд: архитектурное проектирование — творческий процесс; «There is no formulaic architectural design process»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Architectural views (4+1 view model)",
+   "q": "Which view of the 4+1 model shows the system hardware and how software components are distributed across the processors?",
+   "options": [
+    "Process view",
+    "Development view",
+    "Physical view",
+    "Logical view"
+   ],
+   "answer": 2,
+   "explain_ru": "Physical view — железо и распределение компонентов. Development — декомпозиция для команд; process — процессы в runtime; logical — ключевые абстракции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Architectural views (4+1 view model)",
+   "q": "In the 4+1 view model, what is the '+1'?",
+   "options": [
+    "A data view that shows the database schema of the system",
+    "Use cases or scenarios that link the other views",
+    "A deployment view that maps software onto hardware nodes",
+    "A security view that describes threats and their controls"
+   ],
+   "answer": 1,
+   "explain_ru": "«+1» — сценарии/use cases, связывающие логический, процессный, разработческий и физический виды. Отображение ПО на железо — это physical view (одна из четырёх), а не «+1»; отдельных data/security видов в модели нет."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Architectural views (4+1 view model)",
+   "q": "Which 4+1 view shows the system as a set of interacting processes at run-time and is useful for judging non-functional characteristics such as performance?",
+   "options": [
+    "Logical view",
+    "Physical view",
+    "Process view",
+    "Development view"
+   ],
+   "answer": 2,
+   "explain_ru": "Process view — процессы во время выполнения, полезен для NFR (производительность, доступность)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Architectural patterns: MVC and Layered architecture",
+   "q": "Which architectural pattern separates presentation and interaction from the system data?",
+   "options": [
+    "Client-server architecture",
+    "Model-View-Controller (MVC)",
+    "Pipe and filter architecture",
+    "Repository architecture"
+   ],
+   "answer": 1,
+   "explain_ru": "MVC разделяет данные (Model), представление (View) и обработку взаимодействия (Controller)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Architectural patterns: MVC and Layered architecture",
+   "q": "In MVC, which component manages user interaction such as key presses and mouse clicks and passes these to the View and the Model?",
+   "options": [
+    "Model",
+    "View",
+    "Controller",
+    "Repository"
+   ],
+   "answer": 2,
+   "explain_ru": "Controller обрабатывает ввод пользователя. View — отображение, Model — данные."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Architectural patterns: MVC and Layered architecture",
+   "q": "Choose TWO statements that are true about layered architecture.",
+   "options": [
+    "It has no disadvantages",
+    "It is unsuitable when development is spread across several teams",
+    "Performance can be a problem because of multiple levels of interpretation of a service request",
+    "An entire layer can be replaced as long as its interface is maintained",
+    "All components communicate only through a central data store"
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explain_ru": "Плюс: замена слоя при сохранении интерфейса. Минус: производительность. Центральное хранилище — repository. Layered как раз подходит, когда работа разделена между командами."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Architectural patterns: MVC and Layered architecture",
+   "q": "A web application must show the same booking data as a calendar, as a table and in a mobile app, and future interaction requirements are unknown. Which pattern is most suitable?",
+   "options": [
+    "Repository",
+    "Batch processing",
+    "Pipe and filter",
+    "MVC"
+   ],
+   "answer": 3,
+   "explain_ru": "MVC используется, когда есть несколько способов показать данные и взаимодействовать с ними, и будущие требования к интерфейсу неизвестны."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Architectural patterns: Repository, Client-server, Pipe and filter",
+   "q": "In which architectural pattern is all data managed in a central store accessible to all components, and components do not interact directly?",
+   "options": [
+    "Repository",
+    "MVC",
+    "Client-server",
+    "Layered"
+   ],
+   "answer": 0,
+   "explain_ru": "Repository — центральное хранилище, компоненты общаются только через него."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Architectural patterns: Repository, Client-server, Pipe and filter",
+   "q": "A billing system reads payment files, validates them, calculates totals and produces receipts in separate stages, mostly in batch mode. Which pattern fits best?",
+   "options": [
+    "Client-server",
+    "Repository",
+    "MVC",
+    "Pipe and filter"
+   ],
+   "answer": 3,
+   "explain_ru": "Последовательные независимые преобразования данных — pipe and filter, классическое применение — batch обработка."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Architectural patterns: Repository, Client-server, Pipe and filter",
+   "q": "Which pattern's disadvantage is that each service is a single point of failure, making it susceptible to denial-of-service attacks, and its performance may be unpredictable because it depends on the network?",
+   "options": [
+    "Pipe and filter",
+    "Layered",
+    "MVC",
+    "Client-server"
+   ],
+   "answer": 3,
+   "explain_ru": "Client-server: каждый сервис — точка отказа, производительность зависит от сети. У repository точка отказа — сам репозиторий."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Architectural patterns: Repository, Client-server, Pipe and filter",
+   "q": "Which architectural pattern is generally NOT suitable for interactive systems?",
+   "options": [
+    "Pipe and filter",
+    "Layered",
+    "Client-server",
+    "MVC"
+   ],
+   "answer": 0,
+   "explain_ru": "Pipe and filter ориентирован на поток преобразований данных и плохо подходит для интерактивных систем."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Architectural patterns: Repository, Client-server, Pipe and filter",
+   "q": "Choose TWO disadvantages of the repository pattern.",
+   "options": [
+    "The repository is a single point of failure, so problems in it affect the whole system",
+    "Distributing the repository across several computers may be difficult",
+    "Components must interact directly with each other",
+    "Data cannot be managed consistently",
+    "Data transfer formats must be agreed between every pair of filters"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Минусы repository: единая точка отказа, неэффективность коммуникации, трудно распределить. Согласованное управление данными — наоборот, ПЛЮС. Согласование форматов — минус pipe and filter."
+  },
+  {
+   "type": "match",
+   "level": 3,
+   "topic": "Architectural patterns: Repository, Client-server, Pipe and filter",
+   "q": "Match each system with the most suitable architectural pattern.",
+   "pairs": [
+    [
+     "An IDE where editor, compiler and debugger share one project database",
+     "Repository"
+    ],
+    [
+     "A film library accessed by many users from different locations over the internet",
+     "Client-server"
+    ],
+    [
+     "A compiler-like chain of data transformations",
+     "Pipe and filter"
+    ],
+    [
+     "A web application with several views of the same data",
+     "MVC"
+    ]
+   ],
+   "explain_ru": "Общая база для инструментов → repository; удалённый доступ к общим сервисам → client-server; цепочка преобразований → pipe and filter; несколько представлений данных → MVC."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Application architectures",
+   "q": "An ATM system that processes user requests to retrieve or update information in a database is an example of ___.",
+   "options": [
+    "Embedded control system",
+    "Pipe and filter system",
+    "Language processing system",
+    "Transaction processing system"
+   ],
+   "answer": 3,
+   "explain_ru": "Transaction processing systems обрабатывают запросы на получение/изменение данных в БД (ATM, e-commerce, бронирование)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Application architectures",
+   "q": "A compiler that translates source code into machine instructions is an example of which application architecture?",
+   "options": [
+    "Information system",
+    "Transaction processing system",
+    "Language processing system",
+    "Repository system"
+   ],
+   "answer": 2,
+   "explain_ru": "Language processing systems переводят естественный или искусственный язык в другое представление (компиляторы, интерпретаторы)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Object-oriented design using UML",
+   "q": "What is the first stage in any software design process, according to the lecture?",
+   "options": [
+    "Choosing suitable design patterns for the main objects and the interactions between them",
+    "Identifying the principal object classes in the system and the associations between them",
+    "Understanding the relationships between the software being designed and its external environment",
+    "Specifying the interfaces between components so that they can be developed in parallel"
+   ],
+   "answer": 2,
+   "explain_ru": "Первый этап — System context and interactions: понять связь ПО с внешней средой. Выявление классов, выбор паттернов и спецификация интерфейсов — более поздние этапы."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Object-oriented design using UML",
+   "q": "Why do you need to specify interfaces between components in a design?",
+   "options": [
+    "To let stakeholders approve the user interface before coding starts",
+    "So that component testing is no longer needed after integration",
+    "So that objects and subsystems can be designed in parallel",
+    "So that the database schema can be fixed before any coding"
+   ],
+   "answer": 2,
+   "explain_ru": "Слайд: интерфейсы специфицируют, чтобы объекты и подсистемы разрабатывались параллельно; другие разработчики могут считать, что интерфейс будет реализован."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Object-oriented design using UML",
+   "q": "Design models are the bridge between the system requirements and the implementation of a system.",
+   "answer": true,
+   "explain_ru": "Верно — прямая цитата слайда «Design models»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Design patterns",
+   "q": "Design patterns were derived from ideas put forward by ___, who suggested that there were common patterns of building design that were inherently pleasing and effective.",
+   "options": [
+    "Frank Lloyd Wright",
+    "Christopher Alexander",
+    "Martin Fowler",
+    "Frederick P. Brooks"
+   ],
+   "answer": 1,
+   "explain_ru": "Christopher Alexander (1979) — архитектор зданий, отец движения pattern language."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Design patterns",
+   "q": "Choose THREE of the essential elements of a design pattern (Gang of Four / Sommerville).",
+   "options": [
+    "Database schema",
+    "Compiler version",
+    "Problem description",
+    "Name",
+    "Consequences"
+   ],
+   "answer": [
+    2,
+    3,
+    4
+   ],
+   "explain_ru": "Четыре элемента: name, problem description, solution description, consequences."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Implementation issues: reuse, configuration management, host-target development",
+   "q": "Most professional software development is based on a model in which software is developed on one computer but runs on a separate machine. This is called ___.",
+   "options": [
+    "pair programming",
+    "client-server development",
+    "model-driven development",
+    "host-target development"
+   ],
+   "answer": 3,
+   "explain_ru": "Host-target: host — платформа разработки, target — платформа выполнения."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Implementation issues: reuse, configuration management, host-target development",
+   "q": "Why is configuration management essential when several people develop a software system?",
+   "options": [
+    "To make sure team members don't interfere with each other's work while change happens all the time",
+    "To produce the user manual and help files automatically for each released system version",
+    "To choose the programming language and frameworks that every team member must use",
+    "To configure the operating systems and network settings of the servers that run the system"
+   ],
+   "answer": 0,
+   "explain_ru": "Слайд: изменения происходят постоянно; нужно, чтобы члены команды не мешали друг другу. Это управление версиями, интеграцией, проблемами и релизами."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Implementation issues: reuse, configuration management, host-target development",
+   "q": "Choose THREE configuration management activities.",
+   "options": [
+    "System integration",
+    "Requirements elicitation",
+    "Ethnography",
+    "Version management",
+    "Release management"
+   ],
+   "answer": [
+    0,
+    3,
+    4
+   ],
+   "explain_ru": "Активности CM: version management, system integration, problem tracking, release management. Этнография и elicitation — RE."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Implementation issues: reuse, configuration management, host-target development",
+   "q": "From the 1960s to the 1990s, most new software was developed from scratch, and the only significant reuse was of functions and objects in programming language libraries.",
+   "answer": true,
+   "explain_ru": "Верно — слайд «Reuse»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Open-source development and licensing",
+   "q": "Which license requires that if you use open-source code under it, your own software must also be made open source (a reciprocal license)?",
+   "options": [
+    "Berkeley Software Distribution (BSD)",
+    "GNU General Public License (GPL)",
+    "Proprietary commercial license",
+    "GNU Lesser General Public License"
+   ],
+   "answer": 1,
+   "explain_ru": "GPL — reciprocal. LGPL позволяет линковать без раскрытия своего кода, BSD — non-reciprocal."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Open-source development and licensing",
+   "q": "A company wants to include an open-source library in a proprietary product it sells, without publishing its own changes. Which license of the library would allow this most freely?",
+   "options": [
+    "There is no license on open-source code",
+    "Any open-source license forbids this",
+    "GPL",
+    "BSD"
+   ],
+   "answer": 3,
+   "explain_ru": "BSD — non-reciprocal: можно включать в проприетарные продаваемые системы без публикации изменений. GPL этого не позволяет."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Open-source development and licensing",
+   "q": "Because open-source code is freely available, anyone can legally do whatever they wish with it.",
+   "answer": false,
+   "explain_ru": "Ложь. Слайд: свободная доступность не означает, что можно делать что угодно; юридически владеет кодом разработчик, условия задаёт лицензия."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Open-source development and licensing",
+   "q": "Choose THREE open-source products named in the lecture.",
+   "options": [
+    "Linux",
+    "Apache web server",
+    "Adobe Photoshop",
+    "Microsoft Windows",
+    "MySQL"
+   ],
+   "answer": [
+    0,
+    1,
+    4
+   ],
+   "explain_ru": "В лекции: Linux, Apache, Java, Eclipse IDE, MySQL, Android. Windows и Photoshop — проприетарные."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "User stories, acceptance criteria and use-case diagrams with AI",
+   "q": "In Practice #03, acceptance criteria are written in which form?",
+   "options": [
+    "Model – View – Controller",
+    "Given [context], When [action], Then [result]",
+    "Actor – Use case – Boundary",
+    "As a [role], I want [goal], so that [reason]"
+   ],
+   "answer": 1,
+   "explain_ru": "Acceptance criteria — Given/When/Then. «As a… I want… so that…» — шаблон user story."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "User stories, acceptance criteria and use-case diagrams with AI",
+   "q": "According to Practice #03, every use case in the diagram must connect to ___.",
+   "options": [
+    "at least one approved user story",
+    "at least one table in the database",
+    "exactly one class in the domain model",
+    "at least one screen in the UI design"
+   ],
+   "answer": 0,
+   "explain_ru": "Traceability: каждый use case связан хотя бы с одной утверждённой user story."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "User stories, acceptance criteria and use-case diagrams with AI",
+   "q": "Which TWO should NOT appear in a use-case diagram according to the Practice #03 review rules?",
+   "options": [
+    "Interface screens",
+    "Associations matching stakeholder responsibilities",
+    "Database components",
+    "Use-case names with a verb and a business goal",
+    "Actors outside the system boundary"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Нельзя моделировать экраны, БД и внутренние классы. Актёры вне границы, глагольные имена и обоснованные связи — это как раз правильно."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "User stories, acceptance criteria and use-case diagrams with AI",
+   "q": "Because AI can draft requirements quickly, the team no longer needs to check scope, stakeholder needs and testability.",
+   "answer": false,
+   "explain_ru": "Ложь. Практика: AI быстро пишет черновики, но команда определяет scope, проверяет нужды стейкхолдеров, убирает двусмысленность и подтверждает тестируемость. «Weak requirements create the wrong software faster»."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "User stories, acceptance criteria and use-case diagrams with AI",
+   "q": "Which acceptance criterion is best according to the Practice #03 quality rules?",
+   "options": [
+    "As a student, I want to book a study room for a given time slot so that I can prepare for exams with my group.",
+    "When a student books a room, the booking page should load quickly, look nice and be easy for everyone to use.",
+    "Given room A is booked 10:00–11:00, When a student requests 10:30–11:30 for room A, Then the system rejects it with an overlap message.",
+    "When the student clicks the blue Book button, a new row is stored in table BOOKINGS with the room and the time."
+   ],
+   "answer": 2,
+   "explain_ru": "Хороший критерий: ясное начальное условие (Given), одно действие (When) → один наблюдаемый результат (Then), его можно превратить в тест, и он покрывает ошибочный случай (пересечение бронирований). «As a student, I want…» — это user story, а не критерий; «load quickly, look nice» — непроверяемо; «clicks the blue Book button… row in table BOOKINGS» описывает UI и таблицу БД, а не поведение."
+  }
+ ]
+}

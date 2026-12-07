@@ -1,0 +1,997 @@
+{
+ "id": "SE11",
+ "subject": "SE",
+ "n": 11,
+ "title_ru": "Агентное код-ревью (Agentic Code Review)",
+ "title_en": "Agentic Code Review",
+ "source": "Lesson #11 Lecture + Practice (Engineering LLM-Enabled Applications)",
+ "summary_ru": "Урок о code review в эпоху AI: зачем нужно ревью (баги + общая ментальная модель), что такое agentic code review и чем агентный ревьюер отличается от линтера (contextual reasoning, active tool use). Важны статистика (55–60% vs 25–45%, AT&T +14%/−90%, 4.5→0.82), лестница зрелости Stage 0/1/2, мультиагентное ревью с aggregate judge, акронимы PR/LGTM/PTAL/WIP, принципы дизайна ревьюера (model inverter, cost efficiency, evaluations) и ограничения. Практика: LLM-фича «Explain availability», где детерминированный checker — источник истины, а LLM только объясняет.",
+ "exam_focus_ru": [
+  "Определение agentic code review и отличия от линтеров (beyond static rules / contextual reasoning / active tool use).",
+  "Статистика: 55–60% vs 25–45%, AT&T +14% продуктивности и −90% дефектов, 4.5 → 0.82 ошибок/100 строк.",
+  "Maturity ladder: Stage 0 / 1 / 2 и skill knowledge base; multi-agent review + aggregate judge.",
+  "Акронимы PR, LGTM, PTAL, WIP.",
+  "Design: model inverter, cost efficiency (cheap → frontier), evaluations; ограничения и «you own the code».",
+  "Практика: LLM не решает доступность, ключи на сервере, safe fallback, findings = гипотезы; определение линтера."
+ ],
+ "topics": [
+  {
+   "term": "Code review",
+   "kid_ru": "Перед тем как сдать сочинение, ты даёшь его другу прочитать. Друг находит ошибки и заодно узнаёт, о чём ты пишешь. Так команда и ловит баги, и все одинаково понимают проект.",
+   "tech_ru": "Software code review — одна из самых «высокорычажных» активностей, чтобы стать лучшим инженером и поднять качество кода команды. Две причины: detect and fix bugs и develop shared mental model in team. Советы (Blake Smith): review помогает членам команды обновлять ментальную модель меняющейся системы; убеждается, что изменение правильно решает проблему; открывает обсуждение сильных/слабых сторон дизайна; ловит баги до production; держит стиль и организацию кода консистентными.",
+   "en": "Code review is one of the highest-leverage activities to become a better engineer and improve team code quality: it detects and fixes bugs and develops a shared mental model in the team.",
+   "asked_as": [
+    "Why is code review considered a high-leverage activity?",
+    "Which of the following is a benefit of code review?",
+    "Code review helps the team develop a shared ___."
+   ],
+   "trap_ru": "Ловушка: code review — не только поиск багов. Вторая важная цель — общая ментальная модель (shared mental model) системы у команды.",
+   "example_ru": "Студент А меняет проверку длительности брони, студент Б ревьюит PR — находит ошибку на 121 минуте и заодно узнаёт, как устроена валидация."
+  },
+  {
+   "term": "Agentic code review",
+   "kid_ru": "Обычный проверяющий читает только твою изменённую страницу. Агент-проверяющий сам открывает и соседние главы, проверяет правила школы, сам запускает опыты и пишет аккуратный отчёт.",
+   "tech_ru": "Agentic code review — автономный AI-управляемый процесс code review, в котором один или несколько AI-агентов планируют ревью, изучают файлы за пределами прямого diff (зависимости, call paths, правила проекта), запускают проверки и публикуют структурированный фидбек или decision logs в pull request (PR).",
+   "en": "Agentic code review is an autonomous AI-driven code review process where one or more AI agents plan the review, inspect files beyond the direct diff (dependencies, call paths, project rules), run validation checks, and post structured feedback or decision logs on a pull request.",
+   "asked_as": [
+    "Which of the following best describes agentic code review?",
+    "What does an agentic reviewer inspect beyond the direct diff?",
+    "Agentic code review posts its results on a ___."
+   ],
+   "trap_ru": "Ловушка: агентный ревьюер смотрит НЕ только diff, а dependencies, call paths и project rules, и сам запускает проверки. Это не просто «LLM прочитала патч».",
+   "example_ru": "CodeRabbit на PR в Smart Campus открывает не только изменённый validate.js, но и availability.js, который его вызывает, запускает тесты и оставляет комментарий с уровнем серьёзности."
+  },
+  {
+   "term": "Code review statistics",
+   "kid_ru": "Если проверять домашку глазами друга, находишь больше ошибок (55–60%), чем если просто прогонять задачки через тесты (25–45%).",
+   "tech_ru": "Статистика из лекции: code review имеет 55–60% error detection rate против 25–45% у разных видов тестирования; исследование программ без/с code review: 4.5 → 0.82 ошибок на 100 строк; исследование в AT&T: code review дал +14% продуктивности и −90% дефектов.",
+   "en": "Code review has a 55–60% error detection rate compared to 25–45% for different testing modes; errors dropped from 4.5 to 0.82 per 100 lines; at AT&T code review gave a 14% increase in productivity and a 90% decrease in defects.",
+   "asked_as": [
+    "What is the error detection rate of code review compared to testing?",
+    "What did the AT&T study show?",
+    "How many errors per 100 lines were reported with code review?"
+   ],
+   "trap_ru": "Не перепутай: 14% — рост продуктивности, 90% — снижение дефектов (AT&T). 55–60% — review, 25–45% — тестирование. 4.5 → 0.82 — ошибки на 100 строк.",
+   "example_ru": "Если команда Smart Campus пишет 1000 строк, по исследованию без ревью было бы ~45 ошибок, с ревью ~8."
+  },
+  {
+   "term": "Agentic review vs linters",
+   "kid_ru": "Линтер — как проверка орфографии в Word: подчёркивает ошибки по правилам, но не понимает смысла. Агент — как учитель: читает связанные страницы, понимает, о чём текст, и даже проводит опыт, чтобы проверить.",
+   "tech_ru": "Отличия от традиционного AI/линтеров: 1) Beyond Static Rules — традиционные линтеры и статический анализ rule-bound и проверяют поверхностный синтаксис или известные анти-паттерны. 2) Contextual Reasoning — агентные ревьюеры используют reason-and-act циклы: открывают связанные файлы, трассируют потоки данных, сверяются с политиками команды или CODEOWNERS, оценивают компромиссы. 3) Active Tool Use — вместо чтения статичного патча агент может выполнять команды, смотреть unit-тесты и проверять взаимодействие изменения с репозиторием.",
+   "en": "Unlike rule-bound linters that check surface-level syntax or known anti-patterns, agentic reviewers use contextual reasoning (reason-and-act loops, related files, data flows, CODEOWNERS) and active tool use (executing commands, reviewing unit tests).",
+   "asked_as": [
+    "How does an agentic reviewer differ from a linter?",
+    "Which capability is called contextual reasoning?",
+    "'The agent can execute commands and review unit tests' describes ___."
+   ],
+   "trap_ru": "Ловушка: «contextual reasoning» (открыть файлы, проследить данные, CODEOWNERS) vs «active tool use» (выполнять команды, запускать тесты). Линтер — rule-bound.",
+   "example_ru": "ESLint скажет «неиспользуемая переменная», а агент скажет «эта функция теперь возвращает null, и в booking.js это приведёт к падению при пустом списке»."
+  },
+  {
+   "term": "Why agentic review matters now",
+   "kid_ru": "Раньше дети рисовали по одному рисунку в день, и учитель успевал всё проверить. Теперь у каждого робот-рисовальщик, рисунков в 10 раз больше — учитель устаёт. Нужен помощник, который сделает первую проверку.",
+   "tech_ru": "AI-инструменты резко увеличивают объём кода и PR → у людей-ревьюеров узкое место (bottleneck), review fatigue и рост code churn. Агентное ревью выступает как first-pass reviewer: ловит базовые ошибки корректности, security-дыры и логические пробелы рано, позволяя инженерам сосредоточиться на архитектуре, бизнес-логике и сложных компромиссах. Code review — «новое узкое место»: он не успевает за скоростью генерации кода.",
+   "en": "As AI-assisted coding increases the volume of code and PRs, human reviewers face bottlenecks, review fatigue and rising code churn; agentic review acts as a first-pass reviewer so humans can focus on architecture, business logic and complex trade-offs.",
+   "asked_as": [
+    "Why does agentic code review matter now?",
+    "What role does agentic code review play relative to human reviewers?",
+    "Code review is called the new bottleneck because ___."
+   ],
+   "trap_ru": "Ловушка: агент — первый проход (first-pass), а НЕ финальный утверждающий. Архитектура и бизнес-логика остаются за человеком.",
+   "example_ru": "Команда генерирует 50 PR в день с помощью Cursor; CodeRabbit первым отсеивает очевидные баги, а тимлид смотрит только архитектурные решения."
+  },
+  {
+   "term": "What review catches",
+   "kid_ru": "Проверяющий находит: неправильные ответы (логика), неразборчивый почерк (читаемость), слишком долгое решение (производительность), опасные идеи (безопасность) и нарушение «как у нас принято» (лучшие практики).",
+   "tech_ru": "Что ловит code review: logic and correctness errors; readability and maintainability; performance; security; best practices (tribal knowledge).",
+   "en": "Code review catches logic and correctness errors, readability and maintainability issues, performance problems, security issues and best practices (tribal knowledge).",
+   "asked_as": [
+    "Which of the following is NOT something code review catches?",
+    "Best practices caught in review are linked to ___.",
+    "What categories of issues does code review catch?"
+   ],
+   "trap_ru": "Ловушка: «best practices» в лекции связаны с tribal knowledge. Аппаратные сбои серверов review не ловит.",
+   "example_ru": "Ревью замечает, что в цикле проверки броней для каждой брони заново читается весь список — это performance."
+  },
+  {
+   "term": "AI-native code review",
+   "kid_ru": "Робот-проверяющий — хороший помощник, но подпись под контрольной ставит учитель. Если робот ошибся, отвечает всё равно тот, кто подписал.",
+   "tech_ru": "Agentic code review должно поддерживать, а не заменять человеческое суждение. AI-находки бывают неверными, упускают бизнес-требования или предлагают изменения, которые технически работают, но не подходят проекту. Человек должен утверждать важные фиксы, особенно связанные с security, architecture, personal data или production systems. Findings AI — гипотезы, пока не подтверждены кодом, тестами или воспроизводимыми доказательствами; их классифицируют как confirmed, plausible/unverified или unsupported. «You own the code that is merged and shipped, no blaming of the AI».",
+   "en": "Agentic code review should support, not replace, human judgment; a human reviewer should approve important fixes involving security, architecture, personal data or production systems. You own the code that is merged and shipped.",
+   "asked_as": [
+    "Should agentic code review replace human reviewers?",
+    "Which fixes should always be approved by a human?",
+    "Who is responsible for AI-generated code that is merged?"
+   ],
+   "trap_ru": "Ловушка: «AI review нашёл — значит баг есть» или «если AI одобрил — ответственность на AI». Нет: findings — гипотезы, ответственность на том, кто мерджит.",
+   "example_ru": "Агент предлагает изменить проверку прав доступа к бронированиям — это security, поэтому изменение утверждает человек после проверки тестом."
+  },
+  {
+   "term": "Review maturity ladder",
+   "kid_ru": "Лестница: 0 — учитель сам проверяет все тетради (не успевает); 1 — один помощник проверяет и сам исправляет мелочи; 2 — команда помощников, каждый по своей теме, с общей тетрадью правил, и они учатся на ошибках.",
+   "tech_ru": "Maturity ladder AI-native code review: Stage 0 — human reviews everything (невозможно масштабировать); Stage 1 — single agent review (лучше, особенно с auto-fix loop, но оставляет выгоды «на столе»); Stage 2 — multi-agent risk-tiered review with self-improvement built in: стандарты инженерного кода хранятся в skill knowledge base; это best practice, к которой сходятся многие компании.",
+   "en": "Stage 0: human reviews everything (impossible to scale). Stage 1: single agent review (better with an auto-fix loop). Stage 2: multi-agent risk-tiered review with self-improvement; engineering code standards stored in a skill knowledge base — the best practice many companies are converging on.",
+   "asked_as": [
+    "Which stage of the maturity ladder is impossible to scale?",
+    "Which stage is the best practice many companies are converging on?",
+    "In Stage 2, where are engineering code standards stored?"
+   ],
+   "trap_ru": "Не перепутай номера: Stage 0 = только человек; Stage 1 = один агент (+auto-fix); Stage 2 = много агентов, risk-tiered, self-improvement, skill knowledge base.",
+   "example_ru": "Компания стартует с одного Claude-ревьюера (Stage 1), затем добавляет отдельных агентов для security и performance и базу навыков с правилами кода (Stage 2)."
+  },
+  {
+   "term": "Multi-agent code review",
+   "kid_ru": "Вместо одного проверяющего — жюри: один смотрит безопасность, второй — архитектуру, третий — качество, четвёртый — скорость. Главный судья собирает их мнения в одно решение.",
+   "tech_ru": "Мультиагентное ревью: Pull request → отдельные агенты для разных аспектов: Security Review, Architecture Review, Code Quality Review, Performance Review → Aggregate Judge, который объединяет находки в итоговое решение. Каждый агент специализирован на своём аспекте.",
+   "en": "A multi-agent reviewer uses a separate agent dedicated to each aspect of review (security, architecture, code quality, performance) and an aggregate judge that combines their findings.",
+   "asked_as": [
+    "Which component combines findings from specialized reviewer agents?",
+    "Which reviewer agents appear in the multi-agent review architecture?",
+    "What is the role of the aggregate judge?"
+   ],
+   "trap_ru": "Ловушка: Aggregate Judge — не ещё один «линтер» и не человек; это агент, агрегирующий результаты специализированных ревьюеров.",
+   "example_ru": "PR в Smart Campus проверяют 4 агента; security находит API-ключ в браузере, performance — лишний цикл; aggregate judge ставит общий вердикт «request changes»."
+  },
+  {
+   "term": "Code review acronyms",
+   "kid_ru": "Школьный «сленг» в тетради: PR — «прошу проверить и вклеить мою страницу в общую тетрадь»; LGTM — «по-моему, всё хорошо»; PTAL — «посмотри, пожалуйста»; WIP — «ещё рисую, не трогай».",
+   "tech_ru": "PR (Pull Request) — формальный запрос разработчика на слияние набора изменений из отдельной ветки в основную кодбазу; центральное место, где команда инспектирует, тестирует и обсуждает код. LGTM — «Looks Good To Me»: одобрение PR, код готов к merge. PTAL — «Please Take A Look»: автор PR просит коллег посмотреть код. WIP — «Work In Progress»: метка/префикс ([WIP], WIP:) — PR не завершён и не должен мерджиться.",
+   "en": "PR (Pull Request): a formal request to merge changes from a separate branch into the main codebase. LGTM: 'Looks Good To Me' (approval). PTAL: 'Please Take A Look' (request for review). WIP: 'Work In Progress' (incomplete, do not merge).",
+   "asked_as": [
+    "What does LGTM stand for?",
+    "A PR titled '[WIP] ...' means ___.",
+    "An author writes PTAL in order to ___."
+   ],
+   "trap_ru": "Ловушка: PTAL пишет АВТОР (просит посмотреть), LGTM пишет РЕВЬЮЕР (одобряет). WIP — нельзя мерджить.",
+   "example_ru": "Автор: «PTAL @Aidar». Айдар: «LGTM, можно мерджить». А PR «[WIP] export bookings» пока не трогают."
+  },
+  {
+   "term": "Agentic reviewer design",
+   "kid_ru": "Хороший контролёр качества: проверяет не тот же человек, что делал (другой взгляд); ему дают нужные документы; он сам пробует изделие; для простых дел зовёт стажёра, для сложных — эксперта; и его самого проверяют на старых известных ошибках.",
+   "tech_ru": "Дизайн агентного ревьюера: 1) Diversify model used for review compared to generation — «model inverter» (ревьюит другая модель, не та, что генерировала, чтобы не повторять её слепые зоны). 2) Thoughtful context. 3) Verify — spin up dev container, чтобы проверить разные code flows. 4) Cost efficiency — выбирать модель по сложности задачи: code context → cheap/fast model; browser use → small/medium model с higher reasoning; deep bug analysis → frontier model. 5) Evaluations — на исторических PR с известными багами и обнаруженных инцидентах с revert.",
+   "en": "Design of an agentic code reviewer: diversify the review model vs the generation model (model inverter), thoughtful context, verify by spinning up a dev container, cost efficiency (pick the model by task complexity) and evaluations on historical PRs with known bugs and incidents with reverts.",
+   "asked_as": [
+    "What is the purpose of a model inverter?",
+    "Which model should be used for deep bug analysis?",
+    "How can an agentic code reviewer be evaluated?"
+   ],
+   "trap_ru": "Ловушка: для глубокого анализа багов — frontier model, для сбора контекста — cheap/fast, для browser use — small/medium с высоким reasoning. Ревьюить той же моделью, что писала код, — плохая идея.",
+   "example_ru": "Код сгенерирован Claude, а ревью делает модель другого семейства; ревьюер поднимает dev-контейнер и прогоняет сценарий брони на 121 минуту."
+  },
+  {
+   "term": "Good code review comment",
+   "kid_ru": "Плохо: «Это не сработает». Хорошо: «Я вижу, у тебя функция принимает 8 параметров, как и соседние; это мешает читать и похоже, что функция делает слишком много. Может, в следующем PR упростим их?»",
+   "tech_ru": "Хороший комментарий в code review: конкретный, объясняет наблюдение («метод соответствует стилю файла, принимает X параметров»), почему это проблема (вредит читаемости, функция делает слишком много), предлагает решение в форме вопроса и допускает перенос в отдельный PR. Плохой — безоценочно-категоричный без объяснения: «This won't work».",
+   "en": "A good code review comment is specific, explains why something is a problem and suggests an improvement collaboratively (e.g., refactoring a method with too many parameters in a later PR), instead of a vague 'This won't work'.",
+   "asked_as": [
+    "Which of the following is an example of a good code review comment?",
+    "Why is 'This won't work' a poor review comment?"
+   ],
+   "trap_ru": "Ловушка: короткий категоричный комментарий кажется «эффективным», но он не объясняет проблему и не предлагает решения.",
+   "example_ru": "«Функция checkAvailability принимает 7 параметров — предлагаю передавать объект request; можно сделать отдельным PR?»"
+  },
+  {
+   "term": "Agentic review tools",
+   "kid_ru": "Как разные врачи: терапевты общего профиля (Claude Code, Greptile, CodeRabbit, Devin) и узкие специалисты по безопасности (deepsec, Wiz, Semgrep).",
+   "tech_ru": "Варианты инструментов: General purpose — Claude Code, Greptile, CodeRabbit, Devin (также упоминается Graphite). Security — Vercel deepsec, Wiz security, Semgrep. Ограничения: больше конфигурации/setup; false positives (нужно обучать систему → continuous learning); пока не ловит идиомы и best practices репозитория; не справляется со сложной бизнес-логикой и архитектурными решениями (там нужны люди); нужна особая осторожность с security-изменениями; часто упускает edge cases. Code review сейчас важнее, чем когда-либо.",
+   "en": "General-purpose agentic review tools: Claude Code, Greptile, CodeRabbit, Devin (and Graphite). Security tools: Vercel deepsec, Wiz, Semgrep. Limitations: more setup, false positives, can't catch repo idioms, can't handle complex business logic and architecture, must be cautious with security changes, often misses edge cases.",
+   "asked_as": [
+    "Which tool is security-focused?",
+    "Which is a limitation of agentic code review?",
+    "Which of the following is a general-purpose agentic review tool?"
+   ],
+   "trap_ru": "Ловушка: Semgrep, Wiz, deepsec — security; CodeRabbit, Greptile — общего назначения. И «agentic review никогда не пропускает edge cases» — ложь: часто пропускает.",
+   "example_ru": "Команда подключает CodeRabbit для всех PR и Semgrep для поиска SQL-инъекций."
+  },
+  {
+   "term": "Linter",
+   "kid_ru": "Линтер — строгий проверяющий орфографии: ещё до того, как ты прочитаешь текст вслух, он подчёркивает ошибки и «некрасивые» места по готовым правилам.",
+   "tech_ru": "Linter — автоматический инструмент статического анализа, который сканирует исходный код ДО выполнения, находя ошибки программирования, баги, стилистические недочёты и подозрительные паттерны. Примеры: JavaScript/TypeScript — ESLint, StandardJS; Python — Pylint, Flake8, Bandit (security); Ruby — RuboCop; Go — Gosec, golangci-lint. Что делает: ловит синтаксические и логические ошибки, обеспечивает стиль и консистентность, предотвращает плохие практики, автоматизирует code review.",
+   "en": "A linter is an automated static code analysis tool that scans source code before execution to find programming errors, bugs, stylistic flaws and suspicious patterns (e.g., ESLint, Pylint, Flake8, Bandit, RuboCop, golangci-lint).",
+   "asked_as": [
+    "What is a linter?",
+    "Which linter is used for JavaScript/TypeScript?",
+    "Which of the following does a linter NOT do?"
+   ],
+   "trap_ru": "Ловушка: линтер работает ДО выполнения (статически), а не во время работы программы. Bandit — Python security; Gosec — Go security.",
+   "example_ru": "ESLint в Smart Campus ругается на неиспользуемую переменную и на == вместо ===."
+  },
+  {
+   "term": "LLM-enabled feature design",
+   "kid_ru": "Табло на вокзале (правила) решает, ушёл поезд или нет. Робот-диктор (LLM) только вежливо объясняет это словами. Диктор не может сам «вернуть» поезд — а если он заболел, табло всё равно показывает правду.",
+   "tech_ru": "Практика #11 — фича «Explain availability» в Smart Campus. Поток: student input → validation → существующий детерминированный availability checker → structured result → минимальный контекст → server-side LLM adapter → validated explanation → UI. Существующие правила бронирования — source of truth; LLM никогда не решает доступность и не меняет брони. Контракт: Input — room label, start/end, isAvailable, reasonCode; Instruction — объяснить максимум в двух предложениях, не выдумывать фактов, не перекрывать статус; Output — { explanation: string } с валидацией длины/формата. User text и model output — untrusted data. Безопасность: секреты (API-ключи) только на сервере, не в браузере; без API — явно помеченный mock adapter; лимиты длины ввода, timeouts, graceful errors; не исполнять инструкции из пользовательского текста; при сбое модели — детерминированный fallback. AC: AC1 правила не меняются; AC2 объяснение согласуется с результатом; AC3 пустой/кривой/слишком длинный ввод отклоняется; AC4 timeout/ошибка/нет ключа → safe fallback; AC5 пользователь отличает сгенерированное объяснение от подтверждённого статуса. Ревьюеру агенту не дают production access и права auto-merge; финальное решение — за человеком.",
+   "en": "In an LLM-enabled feature, the deterministic rule engine remains the source of truth; the LLM only explains the structured result, secrets stay server-side, user text and model output are treated as untrusted, and failures produce a safe deterministic fallback.",
+   "asked_as": [
+    "In the 'Explain availability' feature, what decides room availability?",
+    "What should the app do when the LLM API times out?",
+    "Where must API keys be kept?",
+    "How should model output be treated?"
+   ],
+   "trap_ru": "Главная ловушка: LLM НЕ решает доступность — только объясняет. И API-ключ никогда не кладут в браузерный код.",
+   "example_ru": "Студент выбирает 14:00–15:00; checker возвращает isAvailable=false, reasonCode=OVERLAP; LLM пишет: «Комната занята в это время — есть пересекающаяся бронь». Если API упал — показывается стандартный текст «Unavailable: overlaps an existing booking»."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agentic code review",
+   "q": "Which of the following best describes agentic code review?",
+   "options": [
+    "A rule-based linter that checks every changed line against a fixed set of syntax rules and known anti-patterns",
+    "A synchronous meeting where human engineers read the diff line by line and agree on comments before approval",
+    "An autonomous AI-driven process where agents plan the review, inspect files beyond the diff, run checks and post structured PR feedback",
+    "An AI assistant that autocompletes code as you type, suggesting the next lines based on the open file and cursor"
+   ],
+   "answer": 2,
+   "explain_ru": "Верный ответ — определение из лекции: агенты планируют ревью, смотрят файлы за пределами diff, запускают проверки и пишут структурированный фидбек в PR. Проверка по фиксированным правилам — традиционный линтер; совместное чтение diff людьми — обычный человеческий review; автодополнение при наборе — tab completion, а не ревью."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Code review statistics",
+   "q": "According to the lecture, what is the error detection rate of code review compared to different testing modes?",
+   "options": [
+    "25–45% for code review vs 55–60% for testing",
+    "55–60% for code review vs 25–45% for testing",
+    "90% for code review vs 14% for testing",
+    "4.5% for code review vs 0.82% for testing"
+   ],
+   "answer": 1,
+   "explain_ru": "Code review: 55–60%, testing: 25–45%. 90% и 14% — цифры AT&T; 4.5 и 0.82 — ошибки на 100 строк."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Code review statistics",
+   "q": "A study at AT&T showed that code review resulted in:",
+   "options": [
+    "A 14% increase in productivity and a 90% decrease in defects",
+    "A 90% increase in productivity and a 14% decrease in defects",
+    "A 50% decrease in both productivity and defects",
+    "No measurable change"
+   ],
+   "answer": 0,
+   "explain_ru": "AT&T: +14% продуктивность, −90% дефектов. Частая ловушка — поменять цифры местами."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Code review statistics",
+   "q": "A study of programs without and with code review reported errors per 100 lines going from:",
+   "options": [
+    "0.82 to 4.5",
+    "55 to 25",
+    "14 to 90",
+    "4.5 to 0.82"
+   ],
+   "answer": 3,
+   "explain_ru": "Без review — 4.5 ошибки/100 строк, с review — 0.82."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agentic review vs linters",
+   "q": "Which capability distinguishes an agentic reviewer from a traditional linter?",
+   "options": [
+    "Checking surface-level syntax and formatting rules in every changed line of the diff",
+    "Contextual reasoning: opening related files, tracing data flows and cross-referencing CODEOWNERS",
+    "Matching code against a fixed list of known anti-patterns and predefined style rules",
+    "Analyzing each changed file in isolation, without opening any related files"
+   ],
+   "answer": 1,
+   "explain_ru": "Contextual reasoning (открыть связанные файлы, проследить потоки данных, сверить CODEOWNERS) — черта агентного ревью. Проверка поверхностного синтаксиса, сопоставление с фиксированным списком анти-паттернов и анализ каждого файла изолированно — описания rule-bound линтера."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agentic review vs linters",
+   "q": "Traditional linters and static analysis tools are described in the lecture as:",
+   "options": [
+    "Reason-and-act loops that open related files and trace data flows",
+    "Autonomous agents that plan a review and post structured decision logs",
+    "Rule-bound tools that check surface-level syntax or known anti-patterns",
+    "Multi-agent systems whose findings are filtered by an aggregate judge"
+   ],
+   "answer": 2,
+   "explain_ru": "«Beyond static rules: traditional linters ... are rule-bound and check surface-level syntax or known anti-patterns»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agentic review vs linters",
+   "q": "'Instead of reading a static patch in isolation, the agent can execute commands, review unit tests or check how changes interact with the broader repository.' This describes:",
+   "options": [
+    "Beyond static rules",
+    "Contextual reasoning",
+    "Model inverter",
+    "Active tool use"
+   ],
+   "answer": 3,
+   "explain_ru": "Это Active Tool Use — агент сам запускает команды и тесты. Contextual reasoning — про чтение связанных файлов и политик."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Why agentic review matters now",
+   "q": "Why does agentic code review matter now, according to the lecture?",
+   "options": [
+    "AI-assisted coding sharply increases code and PR volume, causing human review bottlenecks and fatigue",
+    "Traditional linters have been deprecated, so teams need a different tool to check syntax and style",
+    "Human reviewers no longer need to understand the code, because agents now take ownership of merges",
+    "Pull requests are being phased out, so review has to happen directly on commits pushed to main"
+   ],
+   "answer": 0,
+   "explain_ru": "Объём кода/PR растёт из-за AI → bottleneck, review fatigue, code churn. Остальное — выдумки."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Why agentic review matters now",
+   "q": "In the lecture, agentic code review acts as a ___, allowing human engineers to focus on architecture, business logic and complex trade-offs.",
+   "options": [
+    "final approver",
+    "first-pass reviewer",
+    "deployment pipeline",
+    "replacement for testing"
+   ],
+   "answer": 1,
+   "explain_ru": "Агент — first-pass reviewer. Финальное решение — за человеком; тесты он не заменяет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "What review catches",
+   "q": "Which of the following is NOT listed as something code review catches?",
+   "options": [
+    "Logic and correctness errors",
+    "Performance problems",
+    "Server hardware failures",
+    "Best practices (tribal knowledge)"
+   ],
+   "answer": 2,
+   "explain_ru": "Список: logic/correctness, readability/maintainability, performance, security, best practices. Аппаратные сбои ревью не ловит."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Code review",
+   "q": "Which TWO reasons does the lecture give for why code review is high-leverage?",
+   "options": [
+    "Detect and fix bugs; develop a shared mental model in the team",
+    "Increase lines of code shipped; reduce the number of team meetings",
+    "Replace automated testing; replace written design documentation",
+    "Speed up deployment; avoid the need for version control branches"
+   ],
+   "answer": 0,
+   "explain_ru": "Why: detect and fix bugs + develop shared mental model in team."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Review maturity ladder",
+   "q": "Stage 0 of the AI-native code review maturity ladder is:",
+   "options": [
+    "A single agent reviews every PR with an auto-fix loop",
+    "Human reviews everything, which is impossible to scale",
+    "Multi-agent risk-tiered review with self-improvement",
+    "No review at all; code is merged directly to main"
+   ],
+   "answer": 1,
+   "explain_ru": "Stage 0 — человек ревьюит всё; не масштабируется. Stage 1 — один агент; Stage 2 — мультиагентное risk-tiered."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Review maturity ladder",
+   "q": "Which stage is described as the best practice many companies are converging on?",
+   "options": [
+    "Stage 0: a human reviews everything, line by line",
+    "Stage 1: single agent review with an auto-fix loop",
+    "Stage 2: multi-agent risk-tiered review with self-improvement",
+    "Stage 3: fully automatic merge without human review"
+   ],
+   "answer": 2,
+   "explain_ru": "Stage 2 — best practice. Stage 3 в лекции нет."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Review maturity ladder",
+   "q": "In Stage 2 of the maturity ladder, engineering code standards are stored in:",
+   "options": [
+    "The CODEOWNERS file only",
+    "A printed style guide",
+    "Each developer's personal memory",
+    "A skill knowledge base"
+   ],
+   "answer": 3,
+   "explain_ru": "«Engineering code standards stored in skill knowledge base»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Review maturity ladder",
+   "q": "Stage 1 (single agent review) is better especially if combined with:",
+   "options": [
+    "An auto-fix loop",
+    "Manual printing of diffs",
+    "Disabling tests",
+    "A WIP label"
+   ],
+   "answer": 0,
+   "explain_ru": "«Better especially if combined with auto-fix loop but still leaves gains on the table»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Multi-agent code review",
+   "q": "In the multi-agent review architecture, which component combines findings from the security, architecture, code quality and performance reviewers?",
+   "options": [
+    "Linter",
+    "Aggregate judge",
+    "Model inverter",
+    "CODEOWNERS file"
+   ],
+   "answer": 1,
+   "explain_ru": "Aggregate Judge объединяет результаты специализированных агентов."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Code review acronyms",
+   "q": "What does LGTM stand for?",
+   "options": [
+    "Let's Get The Merge",
+    "Last Good Tested Module",
+    "Looks Good To Me",
+    "Locked, Go To Main"
+   ],
+   "answer": 2,
+   "explain_ru": "LGTM = Looks Good To Me — одобрение PR."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Code review acronyms",
+   "q": "A pull request author comments 'PTAL'. What do they want?",
+   "options": [
+    "To mark the PR as incomplete, not ready to merge",
+    "To approve their own PR before merging it",
+    "To revert the last commit on the branch",
+    "To ask reviewers to examine their code"
+   ],
+   "answer": 3,
+   "explain_ru": "PTAL = Please Take A Look. Незавершённость — WIP; одобрение — LGTM."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Code review acronyms",
+   "q": "A pull request titled '[WIP] Add booking export' means:",
+   "options": [
+    "It is incomplete and should not be merged yet",
+    "It has been approved and is ready to merge",
+    "It is a security patch that must be merged immediately",
+    "It was written by an AI agent"
+   ],
+   "answer": 0,
+   "explain_ru": "WIP = Work In Progress — не мерджить."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Code review acronyms",
+   "q": "A formal request by a developer to merge a set of code changes from a separate branch into the main codebase is called a:",
+   "options": [
+    "Merge commit",
+    "Pull request",
+    "Repository fork",
+    "Issue ticket"
+   ],
+   "answer": 1,
+   "explain_ru": "Pull Request — центральное место для инспекции, тестов и обсуждения. Commit — снимок изменений; fork — копия репо; issue — описание задачи."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agentic reviewer design",
+   "q": "What is the purpose of the 'model inverter' idea — diversifying the model used for review compared to generation?",
+   "options": [
+    "To reduce the cost of generation by using a cheaper model for writing code",
+    "To make the reviewer model rewrite the code instead of only commenting on it",
+    "To avoid the reviewer sharing the same blind spots as the model that generated the code",
+    "To guarantee zero false positives by letting two models vote on each finding"
+   ],
+   "answer": 2,
+   "explain_ru": "Другая модель смотрит «свежим взглядом» и не повторяет ошибки генератора. Ноль ложных срабатываний не гарантирует никто."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agentic reviewer design",
+   "q": "According to the cost-efficiency principle, which model should be used for deep bug analysis?",
+   "options": [
+    "A cheap/fast model",
+    "A small model without reasoning",
+    "No model; only linters",
+    "A frontier model"
+   ],
+   "answer": 3,
+   "explain_ru": "Code context → cheap/fast; browser use → small/medium с высоким reasoning; deep bug analysis → frontier model."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agentic reviewer design",
+   "q": "How does the lecture suggest evaluating an agentic code reviewer?",
+   "options": [
+    "By counting how many comments it posts on each pull request",
+    "Using historical PRs with known bugs and detected incidents with reverts",
+    "By asking the reviewer agent to grade the quality of its own comments",
+    "By measuring how quickly it approves pull requests after they open"
+   ],
+   "answer": 1,
+   "explain_ru": "Evaluations: historical PRs with known bugs + detected incidents with reverts — есть «правильный ответ» для сравнения."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agentic reviewer design",
+   "q": "In the design of an agentic code reviewer, 'Verify' means:",
+   "options": [
+    "Asking the PR author to confirm that the code works",
+    "Reading the PR description and linked ticket only",
+    "Spinning up a dev container to test different code flows",
+    "Running the formatter and linter on the changed files"
+   ],
+   "answer": 2,
+   "explain_ru": "Verify — поднять dev container и проверить разные пути выполнения кода."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Good code review comment",
+   "q": "Which review comment is the best example of a good code review?",
+   "options": [
+    "'This won't work. I'm not sure exactly why, but something about this method looks wrong to me, so please fix it.'",
+    "'This whole file is badly written and hard to follow. Please rewrite everything from scratch before I look again.'",
+    "'LGTM! Approving now. I didn't have time to read the diff in detail, but the tests probably pass anyway.'",
+    "'This method takes many parameters, which hurts readability and implies it does too much. What about refactoring it in a later PR?'"
+   ],
+   "answer": 3,
+   "explain_ru": "Комментарий про метод с большим числом параметров конкретен, объясняет «почему» (читаемость, функция делает слишком много), предлагает решение и не блокирует PR (рефакторинг в отдельном PR). «This won't work» без объяснения, «перепиши всё» и LGTM без чтения diff — примеры плохого ревью."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agentic review tools",
+   "q": "Which of these is a security-focused tool mentioned in the lecture?",
+   "options": [
+    "Semgrep",
+    "Greptile",
+    "CodeRabbit",
+    "Devin"
+   ],
+   "answer": 0,
+   "explain_ru": "Security: Vercel deepsec, Wiz, Semgrep. Greptile, CodeRabbit, Devin — general purpose."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agentic review tools",
+   "q": "Which of the following is a limitation of agentic code review mentioned in the lecture?",
+   "options": [
+    "It needs no configuration, so teams cannot tune it to their own repository",
+    "It produces false positives, so the system must be trained through continuous learning",
+    "It learns repository idioms too well, so it flags legitimate style deviations",
+    "It handles complex business logic better than humans, so reviewers over-trust it"
+   ],
+   "answer": 1,
+   "explain_ru": "Limitations: больше setup, false positives (continuous learning), не ловит идиомы репо, не справляется со сложной бизнес-логикой, часто пропускает edge cases."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "AI-native code review",
+   "q": "AI-generated code passed an agentic review, was merged and later caused a production bug. According to the lecture, who owns this code?",
+   "options": [
+    "The AI vendor that provided the model",
+    "The language model that generated it",
+    "The engineer/team who merged and shipped it",
+    "Nobody, because the agentic review passed"
+   ],
+   "answer": 2,
+   "explain_ru": "«You own the code that is merged and shipped, no blaming of the AI»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Linter",
+   "q": "An automated static code analysis tool that scans source code before execution to find errors, bugs, stylistic flaws and suspicious patterns is a:",
+   "options": [
+    "Debugger",
+    "Compiler",
+    "DAST scanner",
+    "Linter"
+   ],
+   "answer": 3,
+   "explain_ru": "Это linter. Debugger работает во время выполнения; DAST тестирует работающее приложение."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Linter",
+   "q": "Which linter is described as a security-focused tool for Python?",
+   "options": [
+    "Bandit",
+    "ESLint",
+    "RuboCop",
+    "golangci-lint"
+   ],
+   "answer": 0,
+   "explain_ru": "Python: Pylint, Flake8, Bandit (security). ESLint — JS/TS, RuboCop — Ruby, golangci-lint — Go."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "LLM-enabled feature design",
+   "q": "In the Smart Campus 'Explain availability' feature, what decides whether a room is available?",
+   "options": [
+    "The LLM, based on the student's question and the booking text",
+    "The existing deterministic availability checker (rule engine)",
+    "The UI component, based on the selected time and room",
+    "The agentic code reviewer that checked the feature's PR"
+   ],
+   "answer": 1,
+   "explain_ru": "Правила бронирования — source of truth. LLM только объясняет структурированный результат."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "LLM-enabled feature design",
+   "q": "The LLM API times out while generating an explanation. According to the acceptance criteria, the application should:",
+   "options": [
+    "Retry forever until the API responds",
+    "Mark the room as unavailable",
+    "Produce a safe deterministic fallback",
+    "Show the raw error stack trace to the student"
+   ],
+   "answer": 2,
+   "explain_ru": "AC4: timeout, error или отсутствие ключа → safe fallback. Статус доступности при этом не меняется."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "LLM-enabled feature design",
+   "q": "Where must the LLM API key be kept in the 'Explain availability' feature?",
+   "options": [
+    "In the browser JavaScript, inside a config object",
+    "Inside the prompt text sent to the model",
+    "In the README so teammates can reuse it",
+    "On the server, behind a server-side LLM adapter"
+   ],
+   "answer": 3,
+   "explain_ru": "«Do not expose API keys in the browser»; ключи — только на сервере."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "AI-native code review",
+   "q": "After inspecting the code and running a test, you find that a bug reported by the agentic reviewer does not exist — the code already handles that case. How should the finding be classified?",
+   "options": [
+    "Unsupported",
+    "Confirmed",
+    "Plausible / unverified",
+    "Residual"
+   ],
+   "answer": 0,
+   "explain_ru": "Проверка опровергла утверждение → unsupported. Plausible/unverified — когда ещё не проверено."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Agentic review vs linters",
+   "q": "Choose THREE capabilities of agentic reviewers that traditional linters lack.",
+   "options": [
+    "Opening related files and tracing data flows",
+    "Cross-referencing team policies or CODEOWNERS files",
+    "Executing commands and reviewing unit tests",
+    "Guaranteeing zero false positives",
+    "Checking only known anti-patterns"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Открытие связанных файлов и трассировка данных, сверка с политиками/CODEOWNERS — contextual reasoning; выполнение команд и просмотр unit-тестов — active tool use. «Zero false positives» — ложь (false positives есть в ограничениях); проверка только известных анти-паттернов — свойство линтера."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Agentic review tools",
+   "q": "Choose THREE limitations of agentic code review mentioned in the lecture.",
+   "options": [
+    "Never misses edge cases",
+    "More configuration/setup",
+    "False positives",
+    "Requires no human involvement",
+    "Can't handle complex business logic and architecture decisions"
+   ],
+   "answer": [
+    1,
+    2,
+    4
+   ],
+   "explain_ru": "Limitations: setup, false positives, не ловит идиомы, не тянет бизнес-логику/архитектуру, осторожно с security, часто пропускает edge cases."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Agentic review tools",
+   "q": "Choose TWO general-purpose agentic code review tools.",
+   "options": [
+    "Wiz",
+    "CodeRabbit",
+    "Semgrep",
+    "Greptile",
+    "Vercel deepsec"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explain_ru": "General purpose: Claude Code, Greptile, CodeRabbit, Devin. Wiz, Semgrep, deepsec — security."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "AI-native code review",
+   "q": "Choose TWO kinds of fixes that the lecture says a human reviewer should approve.",
+   "options": [
+    "Fixes involving security",
+    "Whitespace-only formatting changes",
+    "Fixes affecting production systems",
+    "Renaming a local variable in a test"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Человек утверждает важные фиксы: security, architecture, personal data, production systems."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "LLM-enabled feature design",
+   "q": "In the practice, the agentic reviewer must provide which THREE items for each finding?",
+   "options": [
+    "Automatic merge permission",
+    "File/line evidence",
+    "Severity",
+    "Reproduction steps",
+    "Production database access"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explain_ru": "Requested: file/line evidence, severity, reproduction steps, suggested minimal fix. Production access и auto-merge ревьюеру НЕ дают."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Agentic reviewer design",
+   "q": "Choose TWO principles from the 'Design of an agentic code reviewer'.",
+   "options": [
+    "Thoughtful context",
+    "Always review with the same model that generated the code",
+    "Evaluations on historical PRs with known bugs",
+    "Grant the reviewer automatic merge rights"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Принципы: diversify model, thoughtful context, verify, cost efficiency, evaluations. Та же модель — противоположность model inverter."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Linter",
+   "q": "Choose THREE things a linter does.",
+   "options": [
+    "Decides business requirements",
+    "Catches syntax and logic errors",
+    "Enforces style and consistency",
+    "Prevents bad practices",
+    "Deploys the application"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explain_ru": "Linter: catches errors, enforces style, prevents bad practices, automates code reviews."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "AI-native code review",
+   "q": "Agentic code review should replace human judgment entirely.",
+   "answer": false,
+   "explain_ru": "Неверно: «should support — not replace — human judgment»."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Why agentic review matters now",
+   "q": "Code review is called the new bottleneck because it has not kept pace with the speed of code generation.",
+   "answer": true,
+   "explain_ru": "Верно — так сказано в слайде AI-Native Code Review."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Agentic review tools",
+   "q": "Today's agentic reviewers can reliably catch repository idioms and best practices.",
+   "answer": false,
+   "explain_ru": "Неверно: одно из ограничений — «can't yet catch the idioms and repo best practices»."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "LLM-enabled feature design",
+   "q": "In the 'Explain availability' feature, the LLM may override the deterministic availability status if its explanation is convincing.",
+   "answer": false,
+   "explain_ru": "Неверно: LLM никогда не решает доступность и не перекрывает статус."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "AI-native code review",
+   "q": "AI review findings are hypotheses until supported by code, tests or reproducible evidence.",
+   "answer": true,
+   "explain_ru": "Верно — из связи практики #11 с лекцией."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "LLM-enabled feature design",
+   "q": "The agentic reviewer should not be granted production access or automatic merge permissions.",
+   "answer": true,
+   "explain_ru": "Верно — прямо указано в «Agentic review: first pass»."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Review maturity ladder",
+   "q": "Stage 1 (single agent review) captures all possible gains of AI review.",
+   "answer": false,
+   "explain_ru": "Неверно: Stage 1 «still leaves gains on the table»; лучше Stage 2."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "LLM-enabled feature design",
+   "q": "User text and model output should both be treated as untrusted data.",
+   "answer": true,
+   "explain_ru": "Верно: «Treat user text and model output as untrusted data»."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Code review acronyms",
+   "q": "Match each acronym with its meaning.",
+   "pairs": [
+    [
+     "PR",
+     "Request to merge changes from a branch into the main codebase"
+    ],
+    [
+     "LGTM",
+     "Looks Good To Me — approval"
+    ],
+    [
+     "PTAL",
+     "Please Take A Look — request for review"
+    ],
+    [
+     "WIP",
+     "Work In Progress — do not merge yet"
+    ]
+   ],
+   "explain_ru": "PR — запрос на слияние; LGTM — одобрение; PTAL — просьба посмотреть; WIP — не готово."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Review maturity ladder",
+   "q": "Match each maturity stage with its description.",
+   "pairs": [
+    [
+     "Stage 0",
+     "Human reviews everything; impossible to scale"
+    ],
+    [
+     "Stage 1",
+     "Single agent review, ideally with an auto-fix loop"
+    ],
+    [
+     "Stage 2",
+     "Multi-agent risk-tiered review with self-improvement and a skill knowledge base"
+    ]
+   ],
+   "explain_ru": "Лестница зрелости из слайдов (источник: Addy Osmani)."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Agentic reviewer design",
+   "q": "Match each review task with the recommended model choice.",
+   "pairs": [
+    [
+     "Gathering code context",
+     "Cheap/fast model"
+    ],
+    [
+     "Browser use",
+     "Smaller/medium model with higher reasoning"
+    ],
+    [
+     "Deep bug analysis",
+     "Frontier model"
+    ]
+   ],
+   "explain_ru": "Принцип cost efficiency: модель подбирается по сложности задачи."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Linter",
+   "q": "Match each linter with its language.",
+   "pairs": [
+    [
+     "ESLint",
+     "JavaScript / TypeScript"
+    ],
+    [
+     "Pylint",
+     "Python"
+    ],
+    [
+     "RuboCop",
+     "Ruby"
+    ],
+    [
+     "golangci-lint",
+     "Go"
+    ]
+   ],
+   "explain_ru": "Примеры линтеров из практики #11."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Agentic review vs linters",
+   "q": "Match each concept with its description.",
+   "pairs": [
+    [
+     "Beyond static rules",
+     "Linters are rule-bound and check surface-level syntax or known anti-patterns"
+    ],
+    [
+     "Contextual reasoning",
+     "Reason-and-act loops open related files, trace data flows, check CODEOWNERS"
+    ],
+    [
+     "Active tool use",
+     "The agent executes commands and reviews unit tests"
+    ]
+   ],
+   "explain_ru": "Три отличия агентного ревью от традиционных линтеров."
+  }
+ ]
+}

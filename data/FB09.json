@@ -1,0 +1,895 @@
+{
+ "id": "FB09",
+ "subject": "FB",
+ "n": 9,
+ "title_ru": "Информационные системы, организации и стратегия",
+ "title_en": "Information Systems, Organizations, and Strategy",
+ "source": "Lecture 9: Laudon & Laudon, Management Information Systems, 12th ed., Chapter 3",
+ "summary_ru": "Лекция по главе 3 Laudon & Laudon: что такое организация (техническое и поведенческое определение), как IT и организации влияют друг на друга, рутины и бизнес-процессы, disruptive technologies, сопротивление изменениям. Вторая половина — как IS дают конкурентное преимущество: модель пяти сил Портера, пять конкурентных стратегий (cost leadership, differentiation, innovation, growth, alliance), lock-in, switching costs, barriers to entry, влияние Интернета, value chain и сетевые стратегии (virtual company). На экзамене чаще всего: соотнести пример компании со стратегией и назвать пять сил Портера.",
+ "exam_focus_ru": [
+  "Технич. vs поведенческое определение организации: «stable, formal social structure… resources → outputs» vs «collection of rights, privileges, obligations, and responsibilities… balanced through conflict and conflict resolution».",
+  "Пять сил Портера: traditional competitors, new market entrants, substitute products and services, customers, suppliers.",
+  "Пять стратегий и примеры: cost leadership (Priceline), differentiation (+ focus на нише), innovation (Amazon), growth, alliance (Wal-Mart — automatic inventory replenishment by supplier).",
+  "Самая частая причина провала крупных IT-проектов — организационное и политическое сопротивление изменениям.",
+  "Value chain: primary vs support activities; IS повышают операционную эффективность и близость к клиентам/поставщикам; benchmarking и best practices.",
+  "Disruptive technologies: first movers (изобретатели) vs fast followers (фирмы с размером и ресурсами, чтобы капитализировать технологию)."
+ ],
+ "topics": [
+  {
+   "term": "Technical definition of organization",
+   "kid_ru": "Организация как фабрика-машина: на входе сырьё, внутри по правилам его перерабатывают, на выходе — товар.",
+   "tech_ru": "Технически организация — stable, formal social structure, которая берёт ресурсы из окружающей среды и перерабатывает их в выходы (outputs). Также это формальное юридическое лицо с внутренними правилами и процедурами и социальная структура.",
+   "en": "Stable, formal social structure that takes resources from environment and processes them to produce outputs; a formal legal entity with internal rules and procedures, as well as a social structure.",
+   "asked_as": [
+    "The technical definition of an organization emphasizes ___",
+    "Which definition views the organization as taking resources from the environment and producing outputs?"
+   ],
+   "trap_ru": "Технический = ресурсы → обработка → выходы, правила и юрлицо. Слова «rights, privileges, obligations, conflict» — это поведенческое определение.",
+   "example_ru": "Kaspi технически: получает капитал, людей, данные (inputs) и выдаёт кредиты, платежи, сервисы (outputs) по внутренним регламентам."
+  },
+  {
+   "term": "Behavioral definition of organization",
+   "kid_ru": "Организация как класс: у каждого свои права и обязанности, все иногда спорят, но со временем договариваются и находят баланс.",
+   "tech_ru": "Поведенчески организация — collection of rights, privileges, obligations, and responsibilities, которая тонко сбалансирована во времени через конфликт и разрешение конфликтов. Поэтому внедрение IS затрагивает власть и баланс интересов.",
+   "en": "A collection of rights, privileges, obligations, and responsibilities that is delicately balanced over a period of time through conflict and conflict resolution.",
+   "asked_as": [
+    "Which is the behavioral definition of an organization?",
+    "An organization as a collection of rights and obligations balanced through conflict is the ___ definition."
+   ],
+   "trap_ru": "Не путай с техническим: поведенческое — про людей, права и конфликты, а не про вход/выход ресурсов.",
+   "example_ru": "Новая система расписаний в университете меняет, кто решает, какие аудитории получает кафедра, — нарушается сложившийся баланс прав."
+  },
+  {
+   "term": "Two-way relationship between organizations and IT",
+   "kid_ru": "Новый телефон меняет твои привычки, а твои привычки решают, какие приложения ты поставишь, — влияние идёт в обе стороны.",
+   "tech_ru": "IT и организации влияют друг на друга (Figure 3-1). Сложная двусторонняя связь опосредуется структурой, бизнес-процессами, политикой, культурой, окружением и, не в последнюю очередь, решениями менеджеров (принятыми или не принятыми).",
+   "en": "Information technology and organizations influence one another; the relationship is mediated by structure, business processes, politics, culture, environment, and management decisions.",
+   "asked_as": [
+    "Which factors mediate the relationship between IT and organizations?",
+    "The relationship between organizations and IT is best described as ___"
+   ],
+   "trap_ru": "Связь двусторонняя, а не «IT определяет организацию». Ключевой медиатор — management decisions.",
+   "example_ru": "Банк внедряет мобильное приложение (IT меняет организацию), а культура банка решает, насколько быстро его развивают (организация меняет IT)."
+  },
+  {
+   "term": "Routines and business processes",
+   "kid_ru": "Рутина — это как правило «перед едой мыть руки». Много таких правил вместе — процесс «обед», а школа — это набор процессов.",
+   "tech_ru": "Routines (standard operating procedures) — точные правила, процедуры и практики для почти всех ожидаемых ситуаций. Business processes — collections of routines. Business firm — collection of business processes.",
+   "en": "Routines (SOPs): precise rules, procedures, and practices developed to cope with virtually all expected situations. Business processes are collections of routines; a business firm is a collection of business processes.",
+   "asked_as": [
+    "A business firm can be viewed as a collection of ___",
+    "Standard operating procedures are also called ___",
+    "Business processes are collections of ___"
+   ],
+   "trap_ru": "Иерархия: routines → business processes → firm. Не наоборот.",
+   "example_ru": "Рутина «проверить документ клиента» входит в процесс «открытие счёта» банка."
+  },
+  {
+   "term": "Disruptive technologies",
+   "kid_ru": "Когда появились смартфоны, многие фотоаппараты, плееры и карты стали не нужны — так новая технология «переворачивает» рынок.",
+   "tech_ru": "Disruptive technologies — технологии, вызывающие масштабные изменения в бизнесе, отраслях, рынках. First movers — изобретатели disruptive technologies; fast followers — фирмы с размером и ресурсами, чтобы капитализировать технологию (часто выигрывают они).",
+   "en": "Technology that brings about sweeping change to businesses, industries, markets. First movers – inventors; fast followers – firms with the size and resources to capitalize on that technology.",
+   "asked_as": [
+    "Firms with the size and resources to capitalize on a disruptive technology are called ___",
+    "First movers are ___"
+   ],
+   "trap_ru": "First mover ≠ гарантированный победитель; fast followers — те, у кого ресурсы, а не изобретатели.",
+   "example_ru": "Изобретатель новой платёжной технологии — first mover; крупный банк, массово внедривший её, — fast follower."
+  },
+  {
+   "term": "Flattening organizations",
+   "kid_ru": "Раньше учитель передавал записку через старосту, завуча и директора. Теперь есть общий чат — посредники не нужны, уровней меньше.",
+   "tech_ru": "IS могут уменьшить число уровней иерархии (Figure 3-8): менеджеры получают информацию, чтобы руководить бóльшим числом работников, а сотрудники нижнего уровня получают больше полномочий для принятия решений.",
+   "en": "Information systems can reduce the number of levels in an organization by providing managers with information to supervise larger numbers of workers and by giving lower-level employees more decision-making authority.",
+   "asked_as": [
+    "How can information systems flatten organizations?",
+    "Flattening an organization means ___"
+   ],
+   "trap_ru": "Flattening — это меньше УРОВНЕЙ, а не меньше сотрудников вообще; и нижние уровни получают БОЛЬШЕ полномочий, а не меньше.",
+   "example_ru": "Сеть магазинов с BI-дашбордом убирает региональный уровень: директор видит все 50 магазинов, а управляющие магазинов сами решают о скидках."
+  },
+  {
+   "term": "Organizational resistance to change",
+   "kid_ru": "Если новая игра в классе меняет, кто капитан, прежние капитаны будут против — даже если игра лучше.",
+   "tech_ru": "IS вовлечены в организационную политику, т.к. влияют на доступ к ключевому ресурсу — информации. IS могут менять структуру, культуру, политику и работу. Самая распространённая причина провала крупных проектов — организационное и политическое сопротивление изменениям.",
+   "en": "Most common reason for failure of large projects is due to organizational and political resistance to change; IS influence access to a key resource – information.",
+   "asked_as": [
+    "What is the most common reason for the failure of large IS projects?",
+    "Why do information systems become bound up in organizational politics?"
+   ],
+   "trap_ru": "Главная причина провала — не технология и не бюджет, а организационное и политическое сопротивление.",
+   "example_ru": "Внедрение единой CRM в банке тормозят руководители отделений, которые теряют «свою» клиентскую базу."
+  },
+  {
+   "term": "Porter's competitive forces model",
+   "kid_ru": "Представь, что ты продаёшь лимонад. На тебя давят: соседние ларьки, новые ларьки, люди, которые купят колу вместо лимонада, покупатели, требующие скидку, и продавец лимонов, поднимающий цену.",
+   "tech_ru": "Модель Портера даёт общий взгляд на фирму, её конкурентов и окружение. Пять сил: 1 traditional competitors (rivalry), 2 new market entrants, 3 substitute products and services, 4 customers (bargaining power), 5 suppliers (bargaining power). Интернет усилил конкуренцию: универсальные стандарты облегчают вход новых игроков, некоторые отрасли трансформированы/разрушены (турагентства, печатные энциклопедии, газеты), но появились новые возможности для брендов и лояльных клиентов.",
+   "en": "Michael Porter's competitive forces model: five competitive forces shape the fate of a firm – traditional competitors, new market entrants, substitute products and services, customers, suppliers.",
+   "asked_as": [
+    "Which of the following is NOT one of Porter's five competitive forces?",
+    "Why do some firms become leaders in their industry? (Porter)",
+    "iTunes replacing CDs illustrates which competitive force?"
+   ],
+   "trap_ru": "Government/regulation и complementors НЕ входят в пять сил по слайдам. Substitutes (iTunes вместо CD) ≠ new entrants.",
+   "example_ru": "Для Kaspi: другие банки (rivalry), новые финтехи (new entrants), наличные/крипта (substitutes), клиенты, легко меняющие банк (customers), Visa/Mastercard (suppliers)."
+  },
+  {
+   "term": "Cost leadership",
+   "kid_ru": "Быть самым дешёвым ларьком на улице, потому что ты умнее всех закупаешь и тратишь меньше.",
+   "tech_ru": "Cost leadership: стать производителем с самыми низкими затратами, помогать поставщикам или клиентам снижать затраты, повышать затраты конкурентам. Пример в слайдах: Priceline — онлайн-торги, где покупатель назначает цену.",
+   "en": "Cost leadership: become low-cost producers; help suppliers or customers reduce costs; increase cost to competitors. Example: Priceline uses online seller bidding so the buyer sets the price.",
+   "asked_as": [
+    "Priceline letting the buyer set the price is an example of ___",
+    "Which strategy aims to become the low-cost producer?"
+   ],
+   "trap_ru": "В этих слайдах Wal-Mart приведён как пример ALLIANCE (automatic inventory replenishment by supplier), а Priceline — как cost leadership.",
+   "example_ru": "Лоукостер авиакомпании продаёт билеты только онлайн, экономя на кассах."
+  },
+  {
+   "term": "Differentiation strategy",
+   "kid_ru": "Твой лимонад единственный с мятой и красивыми стаканчиками — за это его выбирают, даже если он не самый дешёвый.",
+   "tech_ru": "Differentiation: отличать продукты фирмы от конкурентов; в слайдах сюда же — focus на конкретном сегменте или нише рынка. Не всё инновационное дифференцирует, и не всё дифференцирующее инновационно.",
+   "en": "Differentiation strategy: differentiate a firm's products from its competitors'; focus on a particular segment or niche of market.",
+   "asked_as": [
+    "Focusing on a particular market niche is part of which strategy?",
+    "Which strategy makes a firm's products distinct from competitors'?"
+   ],
+   "trap_ru": "Differentiation ≠ innovation: стратегии не взаимоисключающие, но и не тождественны.",
+   "example_ru": "Банк для фрилансеров с особым приложением под нерегулярный доход — differentiation/focus."
+  },
+  {
+   "term": "Innovation strategy",
+   "kid_ru": "Придумать совсем новую игру, которой ни у кого нет, и поменять правила целиком.",
+   "tech_ru": "Innovation strategy: уникальные продукты, услуги или рынки; радикальные изменения бизнес-процессов. Пример: онлайн-системы полного обслуживания клиентов Amazon.",
+   "en": "Innovation strategy: unique products, services, or markets; radical changes to business processes. Example: Amazon's online, full-service customer systems.",
+   "asked_as": [
+    "Amazon's online, full-service customer systems exemplify which strategy?",
+    "Radical changes to business processes are associated with ___"
+   ],
+   "trap_ru": "Amazon в этих слайдах — пример innovation, а не cost leadership. (В учебнике Laudon Amazon приводится как пример customer and supplier intimacy — на экзамене отвечай по слайдам: innovation.)",
+   "example_ru": "Kaspi.kz, объединивший маркетплейс, платежи и кредиты в одном приложении, — радикальное изменение процессов."
+  },
+  {
+   "term": "Growth strategy",
+   "kid_ru": "Твой ларёк становится больше, открывается в других городах и начинает продавать ещё и мороженое.",
+   "tech_ru": "Growth strategy: расширять производственные мощности, выходить на глобальные рынки, диверсифицироваться в новые продукты или услуги.",
+   "en": "Growth strategy: expand company's capacity to produce; expand into global markets; diversify into new products or services.",
+   "asked_as": [
+    "Expanding into global markets is an example of ___",
+    "Which strategy includes diversification into new products?"
+   ],
+   "trap_ru": "Слияния и поглощения (mergers, acquisitions) в этих слайдах отнесены к ALLIANCE, а не к growth.",
+   "example_ru": "Казахстанская сеть кофеен открывает филиалы в Узбекистане и запускает доставку выпечки."
+  },
+  {
+   "term": "Alliance strategy",
+   "kid_ru": "Объединиться с соседним ларьком: ты делаешь лимонад, он печёт печенье — продаёте вместе.",
+   "tech_ru": "Alliance strategy: устанавливать связи и альянсы с клиентами, поставщиками, конкурентами, консультантами и другими компаниями; включает mergers, acquisitions, joint ventures, virtual companies. Пример: Wal-Mart — automatic inventory replenishment by supplier.",
+   "en": "Establish linkages and alliances with customers, suppliers, competitors, consultants, and other companies; includes mergers, acquisitions, joint ventures, virtual companies. Example: Wal-Mart uses automatic inventory replenishment by supplier.",
+   "asked_as": [
+    "Wal-Mart's automatic inventory replenishment by supplier is an example of ___",
+    "Joint ventures and virtual companies are part of which strategy?"
+   ],
+   "trap_ru": "Ловушка: в учебнике Wal-Mart часто — cost leadership, но в ЭТИХ слайдах он пример alliance. Отвечай по слайдам.",
+   "example_ru": "Магазин даёт поставщику доступ к данным о продажах, и тот сам пополняет полки."
+  },
+  {
+   "term": "Lock-in, switching costs and barriers to entry",
+   "kid_ru": "Если все твои фото в одном облаке, переехать в другое долго и неудобно — ты «заперт», и это выгодно облаку.",
+   "tech_ru": "Способы реализации стратегий: Lock in customers and suppliers (не дать переключиться к конкурентам); build in switching costs (сделать клиентов/поставщиков зависимыми от инновационных IS); erect barriers to entry (отпугнуть/задержать новых игроков, повысив нужные технологии или инвестиции). Другие стратегии: build strategic IT capabilities; leverage investment in IT (продукты, невозможные без сильного IT).",
+   "en": "Lock in customers and suppliers; build in switching costs – make customers and suppliers dependent on the use of innovative IS; erect barriers to entry – increase the technology or investment needed to enter.",
+   "asked_as": [
+    "Making customers dependent on the use of innovative IS creates ___",
+    "Increasing the technology or investment needed to enter a market is ___"
+   ],
+   "trap_ru": "Switching costs — про существующих клиентов/поставщиков; barriers to entry — про новых конкурентов.",
+   "example_ru": "Бонусы и история покупок в Kaspi делают переход в другой банк дорогим (switching costs)."
+  },
+  {
+   "term": "Value chain model",
+   "kid_ru": "Производство пиццы — цепочка: купить продукты, приготовить, доставить, обслужить. На каждом шаге можно добавить ценность. А бухгалтерия и HR помогают всем шагам.",
+   "tech_ru": "Business value chain model рассматривает фирму как серию активностей, добавляющих ценность продуктам/услугам, и подсвечивает, где лучше применять конкурентные стратегии. Primary activities vs support activities. На каждом этапе определить, как IS повышают операционную эффективность и близость к клиентам и поставщикам; использовать benchmarking и industry best practices.",
+   "en": "Views firm as series of activities that add value to products or services; highlights activities where competitive strategies can best be applied; primary vs. support activities; utilize benchmarking, industry best practices.",
+   "asked_as": [
+    "The value chain model views the firm as ___",
+    "Benchmarking and best practices are used in which model?"
+   ],
+   "trap_ru": "Value chain — про активности ВНУТРИ фирмы (и её value partners), а пять сил — про внешнее окружение.",
+   "example_ru": "Сеть аптек использует систему управления складом (primary: inbound logistics) и HR-систему (support)."
+  },
+  {
+   "term": "Network-based strategies and virtual company",
+   "kid_ru": "Несколько друзей без общего офиса делают вместе сайт: один дизайнер в Алматы, другой программист в Астане — компания «виртуальная».",
+   "tech_ru": "Network-based strategies используют способность фирм объединяться в сети: network economics, virtual company model, business ecosystems. Virtual company — использует сети, чтобы объединяться с другими компаниями для создания и распространения продуктов без ограничений традиционных организационных границ или физических мест.",
+   "en": "Network-based strategies include network economics, virtual company model, business ecosystems. A virtual company uses networks to ally with other companies to create and distribute products without being limited by traditional organizational boundaries or physical locations.",
+   "asked_as": [
+    "Which is NOT a network-based strategy?",
+    "A company that uses networks to ally with others regardless of physical location is a ___"
+   ],
+   "trap_ru": "Virtual company — не «компания без продукта», а компания без привязки к традиционным границам и месту.",
+   "example_ru": "Бренд одежды проектирует в Алматы, шьёт у партнёра в Турции и продаёт через маркетплейс — модель virtual company."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Technical definition of organization",
+   "q": "Which statement is the TECHNICAL definition of an organization?",
+   "options": [
+    "A group of people sharing the same culture",
+    "A collection of rights, privileges, obligations, and responsibilities balanced through conflict resolution",
+    "A collection of information systems",
+    "A stable, formal social structure that takes resources from the environment and processes them to produce outputs"
+   ],
+   "answer": 3,
+   "explain_ru": "Техническое определение — ресурсы из среды → обработка → outputs. Формулировка про rights, privileges, obligations и conflict resolution — это поведенческое определение."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Behavioral definition of organization",
+   "q": "'A collection of rights, privileges, obligations, and responsibilities that is delicately balanced over a period of time through conflict and conflict resolution' is the:",
+   "options": [
+    "Definition of a value chain",
+    "Behavioral definition of an organization",
+    "Definition of a business process",
+    "Technical definition of an organization"
+   ],
+   "answer": 1,
+   "explain_ru": "Это поведенческое определение. Техническое — про ресурсы и outputs; business process — набор рутин."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Technical definition of organization",
+   "q": "According to the technical definition, an organization is also a formal legal entity with internal rules and procedures.",
+   "answer": true,
+   "explain_ru": "Верно — техническое определение включает и юрлицо с внутренними правилами, и социальную структуру."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Behavioral definition of organization",
+   "q": "The behavioral definition stresses that organizations convert inputs into outputs.",
+   "answer": false,
+   "explain_ru": "Неверно: inputs → outputs — техническое определение. Поведенческое — права, привилегии, обязанности, конфликт."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Behavioral definition of organization",
+   "q": "Match each concept with its definition.",
+   "pairs": [
+    [
+     "Technical definition",
+     "Resources from environment processed into outputs"
+    ],
+    [
+     "Behavioral definition",
+     "Rights and obligations balanced through conflict"
+    ],
+    [
+     "Business process",
+     "Collection of routines"
+    ],
+    [
+     "Business firm",
+     "Collection of business processes"
+    ]
+   ],
+   "explain_ru": "Определения со слайдов 2 и 5."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Two-way relationship between organizations and IT",
+   "q": "Choose THREE factors that mediate the relationship between organizations and IT.",
+   "options": [
+    "Culture",
+    "Number of computers",
+    "Exchange rate",
+    "Management decisions",
+    "Politics"
+   ],
+   "answer": [
+    0,
+    3,
+    4
+   ],
+   "explain_ru": "Медиаторы: structure, business processes, politics, culture, environment, management decisions."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Two-way relationship between organizations and IT",
+   "q": "Information technology and organizations influence one another.",
+   "answer": true,
+   "explain_ru": "Верно — двусторонняя связь (Figure 3-1)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Two-way relationship between organizations and IT",
+   "q": "According to Figure 3-1, which mediating factor is described as 'not the least' important?",
+   "options": [
+    "Decisions made—or not made—by managers",
+    "Government regulation of the industry",
+    "The choice of hardware and software vendor",
+    "The cost of hardware and networks"
+   ],
+   "answer": 0,
+   "explain_ru": "В подписи к рисунку: «mediated by many factors, not the least of which are the decisions made—or not made—by managers»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Routines and business processes",
+   "q": "Standard operating procedures are also called:",
+   "options": [
+    "Value chains",
+    "Disruptive technologies",
+    "Routines",
+    "Business processes"
+   ],
+   "answer": 2,
+   "explain_ru": "Routines = standard operating procedures; business processes — это наборы рутин."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Routines and business processes",
+   "q": "Which ordering from smallest to largest is correct?",
+   "options": [
+    "Routine → business firm → business process",
+    "Business process → routine → business firm",
+    "Business firm → business process → routine",
+    "Routine → business process → business firm"
+   ],
+   "answer": 3,
+   "explain_ru": "Рутины объединяются в бизнес-процессы, а фирма — совокупность бизнес-процессов."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Disruptive technologies",
+   "q": "Firms that have the size and resources to capitalize on a disruptive technology are called:",
+   "options": [
+    "First movers",
+    "Fast followers",
+    "Substitutes",
+    "Market entrants"
+   ],
+   "answer": 1,
+   "explain_ru": "First movers — изобретатели; fast followers — те, у кого размер и ресурсы."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Disruptive technologies",
+   "q": "First movers are the inventors of disruptive technologies.",
+   "answer": true,
+   "explain_ru": "Верно по слайду 6."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Disruptive technologies",
+   "q": "A disruptive technology is best defined as technology that:",
+   "options": [
+    "Slightly improves an existing product for current customers",
+    "Prevents new entrants from entering an established market",
+    "Brings about sweeping change to businesses, industries, markets",
+    "Is adopted by first movers before the rest of the market"
+   ],
+   "answer": 2,
+   "explain_ru": "Определение: sweeping change to businesses, industries, markets."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Flattening organizations",
+   "q": "How do information systems flatten organizations?",
+   "options": [
+    "By letting managers supervise more workers and giving lower-level employees more authority",
+    "By reducing the decision authority of lower-level employees to centralize control",
+    "By adding more management levels so that information is checked more often",
+    "By replacing middle managers with automated reports and software robots"
+   ],
+   "answer": 0,
+   "explain_ru": "Figure 3-8: меньше уровней — менеджеры получают информацию и могут контролировать больше людей, а нижние уровни получают больше полномочий. Остальные варианты описывают обратное (централизация, больше уровней) или подмену людей роботами."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Flattening organizations",
+   "q": "Flattening an organization with IS gives lower-level employees less decision-making authority.",
+   "answer": false,
+   "explain_ru": "Неверно — наоборот, больше полномочий нижним уровням."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Organizational resistance to change",
+   "q": "What is the most common reason for failure of large projects according to the lecture?",
+   "options": [
+    "Insufficient network bandwidth and server capacity",
+    "Choice of the wrong programming language",
+    "Organizational and political resistance to change",
+    "Hardware failure during the go-live period"
+   ],
+   "answer": 2,
+   "explain_ru": "Слайд 8: «Most common reason for failure of large projects is due to organizational and political resistance to change»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Organizational resistance to change",
+   "q": "Why do information systems become bound up in organizational politics?",
+   "options": [
+    "Because they are developed by outside consultants",
+    "Because they are mainly chosen by the IT department",
+    "Because they reduce the number of customers served",
+    "Because they influence access to a key resource – information"
+   ],
+   "answer": 3,
+   "explain_ru": "IS влияют на доступ к информации — ключевому ресурсу власти."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Organizational resistance to change",
+   "q": "Information systems can potentially change which elements of an organization? Choose THREE.",
+   "options": [
+    "Politics",
+    "Culture",
+    "Laws of physics",
+    "Structure",
+    "Geography of the country"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain_ru": "Слайд: IS potentially change structure, culture, politics, and work."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Porter's competitive forces model",
+   "q": "Which of the following is NOT one of Porter's five competitive forces?",
+   "options": [
+    "Substitute products and services",
+    "Government regulation",
+    "New market entrants",
+    "Suppliers"
+   ],
+   "answer": 1,
+   "explain_ru": "Пять сил: traditional competitors, new market entrants, substitutes, customers, suppliers. Регулирование государства среди них нет."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Porter's competitive forces model",
+   "q": "iTunes substituting for CDs illustrates which competitive force?",
+   "options": [
+    "Threat of substitute products and services",
+    "Threat of new entrants into the market",
+    "Bargaining power of music suppliers",
+    "Rivalry among existing competitors"
+   ],
+   "answer": 0,
+   "explain_ru": "Слайд: substitutes customers might use if your prices become too high, e.g. iTunes substitutes for CDs."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Porter's competitive forces model",
+   "q": "A firm cannot raise prices as fast as its suppliers raise theirs. Which force is strong?",
+   "options": [
+    "Bargaining power of suppliers",
+    "Threat of new entrants",
+    "Bargaining power of customers",
+    "Threat of substitutes"
+   ],
+   "answer": 0,
+   "explain_ru": "Слайд: market power of suppliers when firm cannot raise prices as fast as suppliers."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Porter's competitive forces model",
+   "q": "The computer chip business is given as an example of an industry with:",
+   "options": [
+    "Weak supplier power",
+    "Many substitute products",
+    "High barriers to entry",
+    "No traditional competitors"
+   ],
+   "answer": 2,
+   "explain_ru": "Some industries have high barriers to entry, e.g. computer chip business."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Porter's competitive forces model",
+   "q": "Customers of an online store can easily compare prices and switch to a rival in one click. Which force is strongest?",
+   "options": [
+    "High barriers to entry",
+    "Bargaining power of customers",
+    "Threat of substitute products",
+    "Bargaining power of suppliers"
+   ],
+   "answer": 1,
+   "explain_ru": "Клиенты легко переключаются и вынуждают конкурировать только по цене в прозрачном рынке — bargaining power of customers."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Porter's competitive forces model",
+   "q": "Choose TWO statements about the Internet's impact on competitive advantage that appear in the lecture.",
+   "options": [
+    "Universal standards allow new rivals and entrants into the market",
+    "Rivalry becomes more intense",
+    "Barriers to entry rise because new rivals need costly proprietary networks",
+    "Porter's competitive forces stop working once firms sell their products online"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Слайд: competitive forces still at work, but rivalry more intense; universal standards allow new rivals and entrants. Барьеры входа, наоборот, снижаются (универсальные стандарты), а силы Портера продолжают действовать."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Porter's competitive forces model",
+   "q": "According to the lecture, new market entrants have new equipment and younger workers but little brand recognition.",
+   "answer": true,
+   "explain_ru": "Верно — слайд 11."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Porter's competitive forces model",
+   "q": "The Internet has transformed or threatened industries such as travel agencies, printed encyclopedias, and newspapers.",
+   "answer": true,
+   "explain_ru": "Верно — примеры со слайда 20."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Cost leadership",
+   "q": "According to the lecture, Priceline using online seller bidding so the buyer sets the price is an example of:",
+   "options": [
+    "Innovation strategy",
+    "Growth strategy",
+    "Alliance strategy",
+    "Cost leadership"
+   ],
+   "answer": 3,
+   "explain_ru": "Priceline — пример cost leadership в слайдах."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Cost leadership",
+   "q": "Choose THREE actions that belong to the cost leadership strategy.",
+   "options": [
+    "Become low-cost producers",
+    "Focus on a particular segment or niche of the market",
+    "Increase cost to competitors",
+    "Help suppliers or customers reduce costs",
+    "Diversify into new products or services"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Niche — differentiation; diversify — growth."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Differentiation strategy",
+   "q": "Focusing on a particular segment or niche of the market is listed under which strategy?",
+   "options": [
+    "Market growth strategy",
+    "Low-cost leadership strategy",
+    "Alliance (partnership) strategy",
+    "Differentiation strategy"
+   ],
+   "answer": 3,
+   "explain_ru": "В слайдах focus на нише указан внутри differentiation."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Differentiation strategy",
+   "q": "According to the lecture, everything that differentiates organizations is necessarily innovative.",
+   "answer": false,
+   "explain_ru": "Неверно: «not everything that differentiates organizations is necessarily innovative» (и наоборот)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Innovation strategy",
+   "q": "Amazon's online, full-service customer systems are given as an example of:",
+   "options": [
+    "Cost leadership",
+    "Innovation strategy",
+    "Differentiation strategy",
+    "Alliance strategy"
+   ],
+   "answer": 1,
+   "explain_ru": "Слайд 14: Innovation — Amazon."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Innovation strategy",
+   "q": "Which feature characterizes the innovation strategy?",
+   "options": [
+    "Radical changes to business processes",
+    "Helping suppliers reduce costs",
+    "Mergers and acquisitions",
+    "Expanding production capacity"
+   ],
+   "answer": 0,
+   "explain_ru": "Innovation: unique products, services, markets; radical changes to business processes."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Growth strategy",
+   "q": "Expanding into global markets and diversifying into new products are part of:",
+   "options": [
+    "Cost leadership",
+    "Alliance strategy",
+    "Growth strategy",
+    "Innovation strategy"
+   ],
+   "answer": 2,
+   "explain_ru": "Growth: expand capacity, expand into global markets, diversify."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Alliance strategy",
+   "q": "In the lecture, Wal-Mart using automatic inventory replenishment by supplier is an example of:",
+   "options": [
+    "Alliance strategy",
+    "Innovation strategy",
+    "Cost leadership",
+    "Growth strategy"
+   ],
+   "answer": 0,
+   "explain_ru": "В этих слайдах Wal-Mart — пример alliance (связь с поставщиком)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Alliance strategy",
+   "q": "Mergers, acquisitions, joint ventures, and virtual companies are included in which strategy?",
+   "options": [
+    "Growth strategy",
+    "Differentiation strategy",
+    "Alliance strategy",
+    "Cost leadership"
+   ],
+   "answer": 2,
+   "explain_ru": "Слайд 15: Alliance includes mergers, acquisitions, joint ventures, virtual companies."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Alliance strategy",
+   "q": "Match each company example with the strategy it illustrates in the lecture.",
+   "pairs": [
+    [
+     "Priceline",
+     "Cost leadership"
+    ],
+    [
+     "Amazon",
+     "Innovation strategy"
+    ],
+    [
+     "Wal-Mart",
+     "Alliance strategy"
+    ]
+   ],
+   "explain_ru": "Примеры строго по слайдам 13–15."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Alliance strategy",
+   "q": "According to the lecture, the five competitive strategies are mutually exclusive.",
+   "answer": false,
+   "explain_ru": "Неверно: «These strategies are not mutually exclusive» — фирма использует одну, несколько или все."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Growth strategy",
+   "q": "Match each strategy with its description.",
+   "pairs": [
+    [
+     "Cost leadership",
+     "Become low-cost producers"
+    ],
+    [
+     "Differentiation strategy",
+     "Differentiate products from competitors'"
+    ],
+    [
+     "Innovation strategy",
+     "Unique products, services, or markets"
+    ],
+    [
+     "Growth strategy",
+     "Expand into global markets"
+    ],
+    [
+     "Alliance strategy",
+     "Linkages with customers, suppliers, competitors"
+    ]
+   ],
+   "explain_ru": "Пять стратегий со слайдов 13–15."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Lock-in, switching costs and barriers to entry",
+   "q": "Making customers and suppliers dependent on the use of innovative IS is called:",
+   "options": [
+    "Benchmarking",
+    "Building in switching costs",
+    "Erecting barriers to entry",
+    "Cost leadership"
+   ],
+   "answer": 1,
+   "explain_ru": "Build in switching costs — make customers and suppliers dependent on the use of innovative IS."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Lock-in, switching costs and barriers to entry",
+   "q": "Increasing the technology or investment needed to enter a market is:",
+   "options": [
+    "Locking in suppliers",
+    "Building strategic IT capabilities",
+    "Network economics",
+    "Erecting barriers to entry"
+   ],
+   "answer": 3,
+   "explain_ru": "Erect barriers to entry: discourage or delay others; increase the technology or investment needed to enter."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Lock-in, switching costs and barriers to entry",
+   "q": "A bank develops a product that would not be possible without its strong IT capability. Which strategy is this?",
+   "options": [
+    "Leverage investment in IT",
+    "Growth strategy",
+    "Lock in suppliers",
+    "Erect barriers to entry"
+   ],
+   "answer": 0,
+   "explain_ru": "Leverage Investment in IT: develop products and services that would not be possible without a strong IT capability."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Value chain model",
+   "q": "The business value chain model views the firm as:",
+   "options": [
+    "A collection of legal rights, privileges and obligations",
+    "A series of activities that add value to products or services",
+    "A network of virtual companies linked by the Internet",
+    "A set of five competitive forces acting on its industry"
+   ],
+   "answer": 1,
+   "explain_ru": "Value chain — серия активностей, добавляющих ценность."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Value chain model",
+   "q": "Choose TWO statements about the value chain model from the lecture.",
+   "options": [
+    "It treats the firm as a balance of rights and obligations",
+    "It distinguishes primary activities and support activities",
+    "It suggests using benchmarking and industry best practices",
+    "It lists the five competitive forces that shape the firm"
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explain_ru": "Value chain: primary vs support activities; IS для эффективности и близости к клиентам/поставщикам; benchmarking и best practices. «Права и обязанности» — поведенческое определение организации; пять сил — модель Портера."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Value chain model",
+   "q": "The value chain model highlights activities where competitive strategies can best be applied.",
+   "answer": true,
+   "explain_ru": "Верно — прямо со слайда 21."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Network-based strategies and virtual company",
+   "q": "Which is NOT listed as a network-based strategy?",
+   "options": [
+    "Virtual company model",
+    "Network economics",
+    "Business ecosystems",
+    "Cost leadership"
+   ],
+   "answer": 3,
+   "explain_ru": "Network-based: network economics, virtual company, business ecosystems. Cost leadership — одна из пяти базовых стратегий."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Network-based strategies and virtual company",
+   "q": "A company that uses networks to ally with other companies to create and distribute products without being limited by traditional organizational boundaries or physical locations is a:",
+   "options": [
+    "Flattened organization",
+    "First mover",
+    "Virtual company",
+    "Fast follower"
+   ],
+   "answer": 2,
+   "explain_ru": "Определение virtual company strategy."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Organizational resistance to change",
+   "q": "A new CRM gives all managers equal access to customer data. Branch heads who used to 'own' their clients delay the rollout. What explains this according to the lecture?",
+   "options": [
+    "A technical capacity problem with the CRM servers and the network",
+    "Organizational and political resistance, because IS change access to information",
+    "High barriers to entry that protect the company's branch network",
+    "Strong bargaining power of the CRM vendor over the company's managers"
+   ],
+   "answer": 1,
+   "explain_ru": "IS меняют доступ к информации — источнику власти, поэтому вызывают политическое сопротивление; это и есть самая частая причина провала крупных проектов."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Growth strategy",
+   "q": "A Kazakh coffee chain opens branches in Uzbekistan and starts selling packaged coffee online. Which strategy is this?",
+   "options": [
+    "Alliance strategy",
+    "Innovation strategy",
+    "Cost leadership",
+    "Growth strategy"
+   ],
+   "answer": 3,
+   "explain_ru": "Выход на зарубежные рынки и диверсификация в новые продукты — growth strategy."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Disruptive technologies",
+   "q": "A small startup invents a new payment technology, but a large bank with more resources rolls it out to millions of clients and captures the market. The bank is a:",
+   "options": [
+    "First mover",
+    "Virtual company",
+    "Fast follower",
+    "New entrant with little brand recognition"
+   ],
+   "answer": 2,
+   "explain_ru": "Изобретатель — first mover; фирма с размером и ресурсами, капитализировавшая технологию, — fast follower."
+  }
+ ]
+}

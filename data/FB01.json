@@ -1,0 +1,995 @@
+{
+ "id": "FB01",
+ "subject": "FB",
+ "n": 1,
+ "title_ru": "Роль информационных систем в современном бизнесе",
+ "title_en": "Information Systems in Global Business Today",
+ "source": "Lecture 1: Class_001 (Laudon, MIS Ch.1) + Lecture 1 notes (ZARA, UPS/KAZPOST)",
+ "summary_ru": "Лекция объясняет, зачем бизнес вкладывается в информационные системы: шесть стратегических целей (operational excellence, new products/business models, customer & supplier intimacy, improved decision making, competitive advantage, survival) — каждая со своим примером (Walmart RetailLink, Apple/iTunes, J.C.Penney, Verizon, Citibank ATM, Sarbanes-Oxley). Вторая часть — что такое ИС: input → processing → output + feedback, три измерения (organization, management, technology), уровни управления и бизнес-функции. Третья — бизнес-взгляд: business information value chain и complementary assets (почему одинаковые инвестиции в ИТ дают разную отдачу). Практика: что будет, если ИС откажет (школа, магазин), роль ИС в supply chain (ZARA), CRM, property management, e-commerce и кейс доставки UPS/KAZPOST. На экзамене чаще всего спрашивают: какая цель соответствует примеру, функции ИС и три измерения.",
+ "exam_focus_ru": [
+  "Шесть стратегических целей ИС и примеры к каждой: Walmart RetailLink → operational excellence, iPod/iTunes/Netflix → new business models, отели/J.C.Penney → intimacy, Verizon dashboard → decision making, Citibank ATM / Sarbanes-Oxley → survival",
+  "Функции ИС: input, processing, output и feedback (feedback = output, возвращённый для оценки и корректировки input)",
+  "Три измерения ИС: organization, management, technology — «IS are more than computers»",
+  "Business information value chain и complementary assets: инвестиции в ИТ не гарантируют отдачу",
+  "Digital firm: отношения, ключевые процессы и активы — цифровые; time shifting и space shifting",
+  "Кейсы: ZARA (supply chain, быстрая реакция на спрос), UPS/KAZPOST (трекинг посылок)"
+ ],
+ "topics": [
+  {
+   "term": "Digital firm",
+   "kid_ru": "Представь магазин, где все записи ведутся не в тетрадке, а в планшете, и хозяин видит всё с телефона из любой точки мира и в любое время. Это и есть «цифровая фирма».",
+   "tech_ru": "Полностью цифровая фирма — это организация, в которой значимые бизнес-отношения с клиентами, поставщиками и сотрудниками цифровые, ключевые бизнес-процессы выполняются через цифровые сети, а ключевые корпоративные активы (интеллектуальная собственность, финансы, персонал) управляются цифровыми средствами. Это даёт гибкость: time shifting (бизнес 24/7) и space shifting (работа из любой точки, глобально).",
+   "en": "In a fully digital firm, significant business relationships are digitally enabled and mediated, core business processes are accomplished through digital networks, and key corporate assets are managed digitally. Digital firms offer greater flexibility: time shifting and space shifting.",
+   "asked_as": [
+    "Which of the following is a characteristic of a digital firm?",
+    "In a fully digital firm, core business processes are accomplished through ___",
+    "The ability of a digital firm to operate 24/7 is called ___",
+    "Working from anywhere in the world instead of a single office is an example of ___"
+   ],
+   "trap_ru": "Digital firm ≠ «фирма, у которой есть сайт». Ключевое — процессы, отношения и активы ЦИФРОВЫЕ. Time shifting = работа круглосуточно (время), space shifting = работа из любой точки (место) — не перепутай.",
+   "example_ru": "Kaspi.kz: оплата, кредиты, магазин и доставка проходят через цифровые сети и работают 24/7 по всей стране."
+  },
+  {
+   "term": "Six strategic business objectives",
+   "kid_ru": "Зачем семье покупать холодильник? Чтобы меньше ходить в магазин (экономия), готовить новые блюда, радовать гостей, планировать меню, быть «не хуже соседей» и просто чтобы еда не испортилась. Так и бизнес покупает ИС ради шести целей.",
+   "tech_ru": "Фирмы инвестируют в ИС ради шести стратегических целей: 1) operational excellence; 2) new products, services and business models; 3) customer and supplier intimacy; 4) improved decision making; 5) competitive advantage; 6) survival. Цели связаны: например, operational excellence и intimacy часто ведут к competitive advantage.",
+   "en": "Business firms invest heavily in information systems to achieve six strategic business objectives: operational excellence; new products, services, and business models; customer and supplier intimacy; improved decision making; competitive advantage; and survival.",
+   "asked_as": [
+    "Which of the following is NOT one of the six strategic business objectives of information systems?",
+    "Business firms invest heavily in information systems to achieve ___ strategic business objectives.",
+    "Match each example with the strategic objective it illustrates."
+   ],
+   "trap_ru": "В списке НЕТ «reducing the number of employees», «replacing managers», «maximizing IT budget». Distractor часто — «cost leadership» или «diversification»: это стратегии Портера, а не шесть целей ИС из Laudon.",
+   "example_ru": "Kaspi Магазин: новая бизнес-модель (маркетплейс), лучшая работа с клиентами и решения на данных одновременно."
+  },
+  {
+   "term": "Operational excellence",
+   "kid_ru": "Это как собирать портфель вечером по списку: утром всё быстро и без потерь. Делать то же самое, но быстрее и дешевле.",
+   "tech_ru": "Operational excellence — повышение эффективности операций для достижения более высокой прибыльности. ИС и технологии — важнейший инструмент роста эффективности и производительности. Классический пример — Walmart RetailLink: система связывает поставщиков с магазинами, поставщики видят продажи и сами пополняют запасы (superior replenishment system).",
+   "en": "Operational excellence: improvement of efficiency to attain higher profitability. Example: Walmart’s RetailLink system links suppliers to stores for a superior replenishment system.",
+   "asked_as": [
+    "Walmart’s RetailLink system, which links suppliers to stores, is an example of which objective?",
+    "Improvement of efficiency to attain higher profitability is called ___",
+    "A company uses IS to cut order processing time by half. Which strategic objective does this primarily support?"
+   ],
+   "trap_ru": "RetailLink связывает Walmart с поставщиками, поэтому легко ответить «supplier intimacy». Но в учебнике Walmart RetailLink — это пример именно operational excellence (эффективное пополнение).",
+   "example_ru": "Магазин Magnum автоматически формирует заказ поставщику, когда остаток товара падает ниже порога."
+  },
+  {
+   "term": "New products, services, and business models",
+   "kid_ru": "Раньше музыку покупали на дисках в магазине, а теперь — в приложении за секунду. Технология позволила придумать совсем новый способ продавать.",
+   "tech_ru": "Business model описывает, как компания производит, доставляет и продаёт продукт или услугу, чтобы создавать богатство. ИС и технологии — главный enabling tool для новых продуктов, услуг и бизнес-моделей. Примеры: Apple iPod, iTunes, iPhone, iPad, Google Android OS, Netflix (переход от проката DVD по почте к стримингу).",
+   "en": "A business model describes how a company produces, delivers, and sells a product or service to create wealth. Information systems and technology are a major enabling tool for new products, services, and business models (e.g., Apple’s iPod, iTunes, iPhone, iPad, Google’s Android OS, Netflix).",
+   "asked_as": [
+    "A ___ describes how a company produces, delivers, and sells a product or service to create wealth.",
+    "Apple’s iTunes and Netflix are examples of IS enabling ___",
+    "Which strategic objective is illustrated by Netflix moving to online streaming?"
+   ],
+   "trap_ru": "Business model ≠ business process. Модель — КАК компания зарабатывает (продаёт подписку, комиссию); процесс — конкретная последовательность работ (оформление заказа).",
+   "example_ru": "Yandex Go: такси, доставка еды и самокаты — бизнес-модель платформы, невозможная без ИС."
+  },
+  {
+   "term": "Customer and supplier intimacy",
+   "kid_ru": "Кафе возле дома помнит, что ты любишь какао без сахара, — и ты возвращаешься снова. А если пекарь заранее знает, сколько булочек нужно кафе, ему проще и дешевле печь.",
+   "tech_ru": "Customer intimacy: хорошее обслуживание приводит к повторным покупкам, что повышает выручку и прибыль (пример: дорогие отели с помощью компьютеров отслеживают предпочтения гостей и настраивают номер — температуру, освещение и т.п.). Supplier intimacy: тесная связь с поставщиками позволяет им лучше поставлять важные ресурсы, что снижает издержки (пример: J.C.Penney — система связывает данные о продажах с контрактным производителем рубашек).",
+   "en": "Customer and supplier intimacy: serving customers well leads to customers returning, which raises revenues and profits; intimacy with suppliers allows them to provide vital inputs, which lowers costs.",
+   "asked_as": [
+    "High-end hotels that track customer preferences illustrate which objective?",
+    "J.C. Penney’s system that links sales records to a contract manufacturer is an example of ___",
+    "Intimacy with suppliers primarily ___ (raises revenue / lowers costs)?"
+   ],
+   "trap_ru": "Запомни направление эффекта: близость с КЛИЕНТАМИ → рост выручки и прибыли; близость с ПОСТАВЩИКАМИ → снижение затрат.",
+   "example_ru": "Starbucks в приложении помнит любимый напиток клиента и присылает персональные предложения."
+  },
+  {
+   "term": "Improved decision making",
+   "kid_ru": "Если играть в футбол с завязанными глазами, будешь бить наугад. Информация — это как снять повязку: видно, куда бить.",
+   "tech_ru": "Без точной информации менеджеры полагаются на прогнозы, догадки и удачу. Это ведёт к перепроизводству или недопроизводству товаров и услуг, неправильному распределению ресурсов и медленной реакции. Плохие результаты повышают затраты и отталкивают клиентов. Пример: веб-панель (digital dashboard) Verizon даёт менеджерам данные в реальном времени о жалобах клиентов, работе сети, обрывах линий.",
+   "en": "Without accurate information, managers must use forecasts, best guesses, and luck, leading to overproduction or underproduction, misallocation of resources, and poor response times. Example: Verizon’s Web-based digital dashboard provides managers with real-time data on customer complaints, network performance, and line outages.",
+   "asked_as": [
+    "Verizon’s Web-based digital dashboard is an example of IS supporting ___",
+    "Without accurate information, managers are likely to cause all of the following EXCEPT ___",
+    "A manager relying on best guesses and luck is most likely to experience ___"
+   ],
+   "trap_ru": "Dashboard ассоциируется с «технологией», но цель — improved decision making. А не operational excellence.",
+   "example_ru": "Директор школы IQRA видит в дашборде посещаемость по группам и решает, где добавить учителя."
+  },
+  {
+   "term": "Competitive advantage",
+   "kid_ru": "Если ты бегаешь быстрее всех в классе, тебя первым берут в команду. Фирма, которая лучше, дешевле и быстрее других, «бегает быстрее».",
+   "tech_ru": "Competitive advantage достигается, когда фирма за счёт ИС: обеспечивает лучшую производительность (delivering better performance), продаёт превосходные продукты дешевле (charging less for superior products), реагирует на клиентов и поставщиков в реальном времени. Примеры: Apple, Walmart, UPS. Часто является результатом достижения первых четырёх целей.",
+   "en": "Competitive advantage: delivering better performance, charging less for superior products, responding to customers and suppliers in real time. Examples: Apple, Walmart, UPS.",
+   "asked_as": [
+    "Charging less for superior products and responding to customers in real time describe ___",
+    "Apple, Walmart and UPS are given as examples of firms that achieved ___ through IS",
+    "Which objective is achieved when a firm outperforms rivals by responding to suppliers in real time?"
+   ],
+   "trap_ru": "Competitive advantage — когда ты ЛУЧШЕ конкурентов. Survival — когда без ИС просто нельзя работать (все уже так делают или закон требует). Не путай «быть впереди» и «не отстать».",
+   "example_ru": "Kaspi получил преимущество перед банками за счёт супер-приложения, где всё делается за минуту."
+  },
+  {
+   "term": "Survival",
+   "kid_ru": "Сегодня без телефона почти невозможно учиться: расписание и задания в чате. Телефон — не чтобы быть круче всех, а чтобы вообще не выпасть из жизни.",
+   "tech_ru": "Survival: ИТ как необходимость ведения бизнеса (cost of doing business). Причины: 1) изменения на уровне отрасли — например, Citibank ввёл банкоматы (ATM), и остальным банкам пришлось сделать то же; 2) государственные требования вести учёт и хранить записи — Toxic Substances Control Act, Sarbanes-Oxley Act.",
+   "en": "Survival: information technologies as a necessity of business. May be driven by industry-level changes (e.g., Citibank’s introduction of ATMs) or governmental regulations requiring record-keeping (e.g., Toxic Substances Control Act, Sarbanes-Oxley Act).",
+   "asked_as": [
+    "Citibank’s introduction of ATMs, which forced other banks to follow, is an example of ___",
+    "Investing in IS to comply with the Sarbanes-Oxley Act is driven by which objective?",
+    "Which objective treats IT as a necessity of doing business?"
+   ],
+   "trap_ru": "Для Citibank ATM в момент запуска было конкурентным преимуществом, но в учебнике пример стоит под SURVIVAL: остальные банки были вынуждены внедрить банкоматы, чтобы выжить. Регуляторные требования (SOX) — тоже survival.",
+   "example_ru": "Все магазины Казахстана перешли на онлайн-ККМ, потому что этого требует налоговое законодательство — это survival."
+  },
+  {
+   "term": "Functions of an information system (input, processing, output, feedback)",
+   "kid_ru": "Мясорубка: кладёшь мясо (input), крутишь ручку (processing), получаешь фарш (output). Пробуешь и говоришь «добавь соли» — это feedback.",
+   "tech_ru": "Information system — набор взаимосвязанных компонентов, которые собирают, обрабатывают, хранят и распространяют информацию для поддержки принятия решений и контроля. Три базовые активности: input (сбор сырых данных из организации и среды), processing (преобразование данных в осмысленную форму), output (передача информации людям/процессам). Feedback — output, возвращённый соответствующим людям или активностям для оценки и корректировки input. Data — сырые факты; information — данные, приведённые к полезному и осмысленному виду. Environmental actors: customers, suppliers, competitors, stockholders, regulatory agencies.",
+   "en": "Three basic activities—input, processing, and output—produce the information organizations need. Feedback is output returned to appropriate people or activities in the organization to evaluate and refine the input. Environmental actors such as customers, suppliers, competitors, stockholders, and regulatory agencies interact with the organization and its information systems.",
+   "asked_as": [
+    "Output that is returned to appropriate members of the organization to help them evaluate or correct the input stage is called ___",
+    "Converting raw input into a meaningful form is called ___",
+    "Which of the following is NOT one of the environmental actors that interact with an organization’s IS?",
+    "Data vs. information: which is raw facts?"
+   ],
+   "trap_ru": "Feedback — это не четвёртый «отдельный» вход, а OUTPUT, возвращённый назад. Data (сырые факты: «12, 3 шт.») ≠ information (осмысленно: «продажи упали на 20%»). Employees — НЕ environmental actor (они внутри организации).",
+   "example_ru": "Сканирование штрихкода на кассе — input; подсчёт итогов дня — processing; отчёт о продажах — output; менеджер видит ошибку цены и исправляет справочник — feedback."
+  },
+  {
+   "term": "Dimensions of information systems (organizations, management, technology)",
+   "kid_ru": "Чтобы футбольная команда выиграла, мало купить мячи (технология). Нужны тренер (менеджмент) и правила, роли, традиции клуба (организация).",
+   "tech_ru": "Information systems are more than computers: эффективное использование ИС требует понимания организации, менеджмента и информационных технологий. ИС создаёт ценность как организационное и управленческое решение проблем, поставленных средой. Organization: иерархия, бизнес-функции, бизнес-процессы, культура, политика. Management: менеджеры задают стратегию и действуют творчески — создают новые продукты, иногда пересоздают организацию. Technology: hardware, software, data management, networking/telecommunications, IT infrastructure. Организационное измерение включает четыре бизнес-функции: sales and marketing, human resources, finance and accounting, manufacturing and production. Между организацией и ИТ растёт взаимозависимость: изменения стратегии, правил и бизнес-процессов требуют изменений в hardware, software, базах данных и телекоммуникациях, и часто то, что организация хочет сделать, зависит от того, что позволяют её системы.",
+   "en": "Using information systems effectively requires an understanding of the organization, management, and information technology shaping the systems. An information system creates value for the firm as an organizational and management solution to challenges posed by the environment.",
+   "asked_as": [
+    "The three dimensions of information systems are ___",
+    "Why are information systems described as ‘more than computers’?",
+    "Business processes and culture belong to which dimension of IS?",
+    "Setting strategy and creatively re-creating the organization belong to which dimension?",
+    "Which of the following is one of the four major business functions?"
+   ],
+   "trap_ru": "Три измерения — organization, management, technology. Не «people, process, data» и не «hardware, software, data». Business culture и politics — organization; стратегия и творчество — management.",
+   "example_ru": "Внедрение CRM в школе провалится, если учителя не обучены (organization) и руководитель не требует её использовать (management), даже при хорошем софте (technology)."
+  },
+  {
+   "term": "Levels in a firm (organizational hierarchy)",
+   "kid_ru": "В школе есть директор (решает, куда школе двигаться через 5 лет), завучи (следят за планами на четверть) и учителя (ведут уроки каждый день).",
+   "tech_ru": "Организация — иерархия из трёх основных уровней: senior management (долгосрочные стратегические решения), middle management (реализация программ и планов высшего руководства), operational management (контроль ежедневной деятельности). Knowledge workers (инженеры, учёные, архитекторы) создают знания и часто работают с middle management; data workers (секретари, клерки) обрабатывают документы; production or service workers производят продукт или услугу.",
+   "en": "Business organizations are hierarchies consisting of three principal levels: senior management, middle management, and operational management. Information systems serve each of these levels. Scientists and knowledge workers often work with middle management.",
+   "asked_as": [
+    "Business organizations are hierarchies consisting of which three principal levels?",
+    "Knowledge workers such as scientists often work with ___",
+    "Which level is responsible for monitoring the daily activities of the business?"
+   ],
+   "trap_ru": "Knowledge workers — не отдельный уровень управления, а группа сотрудников, которые чаще работают с middle management. Data workers ≠ knowledge workers.",
+   "example_ru": "В IQRA: учредитель (senior), руководитель отдела (middle), координатор расписания (operational), методисты (knowledge workers)."
+  },
+  {
+   "term": "IT infrastructure (technology dimension)",
+   "kid_ru": "Дороги, электричество и водопровод в городе: сами по себе они не магазины и не школы, но без них ничего не построишь. IT infrastructure — такие «дороги» для программ.",
+   "tech_ru": "Технологическое измерение ИС: computer hardware и software, data management technology, networking and telecommunications technology (сети, Интернет, intranets — внутренние сети компании, extranets — части intranet, открытые для внешних партнёров, World Wide Web). IT infrastructure обеспечивает платформу, на которой строится система; это общие ресурсы, которыми пользуется вся фирма.",
+   "en": "Technology dimension: computer hardware and software, data management technology, networking and telecommunications technology (networks, the Internet, intranets and extranets, World Wide Web). IT infrastructure provides the platform that the system is built on.",
+   "asked_as": [
+    "Which of the following provides the platform on which a firm builds its specific information systems?",
+    "A private network that allows authorized suppliers to access part of a company’s intranet is a(n) ___",
+    "Data management technology belongs to which dimension of IS?"
+   ],
+   "trap_ru": "Intranet — внутренняя сеть только для сотрудников; extranet — intranet, частично открытый для поставщиков/клиентов. Internet — публичная глобальная сеть.",
+   "example_ru": "Портал KBTU для студентов — intranet; портал, где поставщики столовой видят заявки, — extranet."
+  },
+  {
+   "term": "Business information value chain",
+   "kid_ru": "Из зёрнышек пшеницы делают муку, из муки — тесто, из теста — хлеб. На каждом шаге продукт становится ценнее. С данными так же: сырые цифры → отчёт → решение → прибыль.",
+   "tech_ru": "С бизнес-перспективы ИС — инструмент создания ценности; инвестиции в ИТ должны давать повышение производительности, рост выручки, лучшее долгосрочное стратегическое положение. Business information value chain: сырые данные собираются и проходят этапы (acquiring → transforming → distributing), добавляющие ценность; затем менеджеры используют информацию для принятия решений, повышения эффективности и, в итоге, прибыльности. Ценность ИС частично определяется тем, насколько она ведёт к лучшим решениям, большей эффективности и большей прибыли.",
+   "en": "From a business perspective, information systems are part of a series of value-adding activities for acquiring, transforming, and distributing information that managers can use to improve decision making, enhance organizational performance, and, ultimately, increase firm profitability.",
+   "asked_as": [
+    "In the business information value chain, raw data is ___",
+    "From a business perspective, an information system is an instrument for ___",
+    "The value of an information system is determined in part by ___"
+   ],
+   "trap_ru": "Цепочка заканчивается не «отчётом», а ПРИБЫЛЬЮ фирмы (через решения и эффективность). Это business information value chain — не путай с value chain Портера (primary/support activities).",
+   "example_ru": "Чеки кассы (data) → свод по SKU (transformation) → дашборд для закупщика (distribution) → меньше списаний (profitability)."
+  },
+  {
+   "term": "Complementary assets",
+   "kid_ru": "Купить дорогой мяч не значит выиграть турнир: нужны тренировки, тренер и сыгранная команда. Мяч без них ничего не даёт.",
+   "tech_ru": "Инвестиции в ИТ не гарантируют хорошей отдачи; отдача у разных фирм сильно различается. Факторы успеха: выбор правильной бизнес-модели и инвестиции в complementary assets — organizational capital (культура, эффективные бизнес-процессы, децентрализация полномочий) и management capital (сильная поддержка руководства, обучение, системы стимулов). Business perspective обращает внимание на организационную и управленческую природу ИС.",
+   "en": "Investing in information technology does not guarantee good returns. There is considerable variation in the returns firms receive from systems investments. Factors: adopting the right business model and investing in complementary assets (organizational and management capital).",
+   "asked_as": [
+    "Why do firms that invest the same amount in IT receive very different returns?",
+    "Organizational and management capital are examples of ___",
+    "Which statement about IT investment returns is TRUE?"
+   ],
+   "trap_ru": "Ответ «чем больше потратили на ИТ, тем выше отдача» — ловушка. Учебник прямо говорит: инвестиции НЕ гарантируют отдачу без complementary assets и правильной бизнес-модели.",
+   "example_ru": "Две школы купили одну и ту же LMS: в одной учителей обучили и изменили процессы — успех; в другой нет — система простаивает."
+  },
+  {
+   "term": "Roles of IS: supply chain (ZARA), CRM, property management, e-commerce",
+   "kid_ru": "Если в школе «сломается» электронный журнал, никто не поймёт, где урок, кто пришёл и какие оценки. Так становится видно, на чём всё держится. Представь, что ты печёшь печенье и каждый вечер узнаёшь, какое разобрали первым. Завтра ты печёшь больше именно его и мало — того, что никто не берёт. ZARA делает так с одеждой.",
+   "tech_ru": "Упражнение: что будет, если ИС откажет? Образование: расписание, распределение аудиторий, посещаемость, оценивание. Магазин: заказы, отслеживание товаров. Роли ИС: 1) supply chain — доставка, трекинг, управление запасами, пополнение, ценообразование (пример ZARA); 2) CRM — большая косметическая компания работает с маленькими розничными магазинами; 3) property management — заявки в общежитие, бронирование отеля, управление номерами, check-in; 4) e-commerce — ценообразование, отслеживание предпочтений клиентов, этика (использование персональных данных). ZARA (Inditex) — пример fast fashion, где ИС обеспечивает конкурентоспособную цепочку поставок. Данные продаж из магазинов (POS) и отзывы покупателей, собираемые менеджерами магазинов, быстро передаются в центральный офис; дизайнеры и производство реагируют, выпуская небольшие партии и часто пополняя магазины. Ключевые роли ИС в кейсе: доставка, трекинг, управление запасами, replenishment (пополнение) и централизованное ценообразование. Результат — мало остатков и уценки, быстрое попадание трендов на полки.",
+   "en": "ZARA uses information systems to link store sales data with design, production and distribution, enabling fast replenishment, low inventory, and quick response to changing customer demand (fast fashion).",
+   "asked_as": [
+    "ZARA’s use of real-time store sales data to decide what to produce is mainly an example of IS supporting ___",
+    "Which supply chain activities does ZARA’s information system support?",
+    "A hotel chain wants to manage bookings, room status and check-in. Which type of IS role is this?",
+    "If a university’s IS fails, which processes are directly affected?"
+   ],
+   "trap_ru": "ZARA — пример PULL/спрос-ориентированной цепочки (производят то, что реально продаётся), а не массового производства «на склад» по годовому прогнозу.",
+   "example_ru": "Если в Алматы за неделю раскупили бежевые тренчи, центральный офис быстро допечатывает партию и отправляет её именно туда."
+  },
+  {
+   "term": "IS in delivery providers (UPS, KAZPOST)",
+   "kid_ru": "Ты отправил бабушке посылку и в телефоне видишь: «на складе», «в машине», «доставлено». Это потому что каждую коробку «пикают» сканером на каждом шаге.",
+   "tech_ru": "UPS — классический кейс (Laudon, гл.1): каждая посылка получает штрихкод; курьеры используют handheld-устройство DIAD (Delivery Information Acquisition Device), которое фиксирует подпись и передаёт данные в реальном времени; клиенты отслеживают посылки онлайн; системы оптимизации маршрутов сокращают пробег и топливо. Это даёт operational excellence, customer intimacy и competitive advantage. KAZPOST (национальный почтовый оператор Казахстана) — локальный кейс: трек-номера, онлайн-трекинг, постаматы, логистика для e-commerce; ИС нужны, чтобы выдерживать рост посылок от интернет-магазинов.",
+   "en": "Delivery providers such as UPS use information systems (bar codes, handheld computers, real-time package tracking, route optimization) to achieve operational excellence, better customer service, and competitive advantage.",
+   "asked_as": [
+    "UPS’s package tracking system primarily supports which objectives?",
+    "Which technologies does a delivery company use to give customers real-time parcel status?",
+    "KAZPOST wants to reduce delivery time and let customers track parcels online. Which type of IS capability does it need?"
+   ],
+   "trap_ru": "Трекинг посылки для клиента — это не только «технология», а сразу несколько целей: эффективность (operational excellence) + сервис (customer intimacy). UPS в учебнике приводится как пример competitive advantage.",
+   "example_ru": "Клиент KAZPOST вводит трек-номер на сайте и видит, что посылка в сортировочном центре Астаны."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Six strategic business objectives",
+   "q": "Which of the following is NOT one of the six strategic business objectives for investing in information systems?",
+   "options": [
+    "Operational excellence",
+    "Customer and supplier intimacy",
+    "Reducing the number of managers",
+    "Survival"
+   ],
+   "answer": 2,
+   "explain_ru": "Шесть целей: operational excellence, new products/services/business models, customer & supplier intimacy, improved decision making, competitive advantage, survival. «Сократить число менеджеров» в списке нет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Operational excellence",
+   "q": "Walmart’s RetailLink system, which links suppliers to stores for superior replenishment, is cited as an example of:",
+   "options": [
+    "New business models",
+    "Improved decision making",
+    "Survival",
+    "Operational excellence"
+   ],
+   "answer": 3,
+   "explain_ru": "В учебнике RetailLink — пример operational excellence: эффективное пополнение запасов повышает прибыльность. Это не новая бизнес-модель и не вынужденная мера (survival)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "New products, services, and business models",
+   "q": "A business model describes how a company:",
+   "options": [
+    "Complies with government regulations on record-keeping and reporting",
+    "Organizes its departments and managers into a hierarchy of authority",
+    "Stores, retrieves, and analyzes its business data in relational tables",
+    "Produces, delivers, and sells a product or service to create wealth"
+   ],
+   "answer": 3,
+   "explain_ru": "Определение со слайда: business model — как компания производит, доставляет и продаёт продукт/услугу, чтобы создавать богатство. Иерархия — organizational dimension, таблицы — базы данных, регуляции — survival."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "New products, services, and business models",
+   "q": "Apple’s iTunes, Google’s Android OS and Netflix are used as examples of information systems enabling:",
+   "options": [
+    "Customer intimacy and supplier intimacy",
+    "Survival through regulatory compliance",
+    "New products, services, and business models",
+    "Operational excellence in daily processes"
+   ],
+   "answer": 2,
+   "explain_ru": "Эти примеры на слайде стоят под целью new products, services and business models: ИТ позволили создать новые способы продавать музыку, ПО и видео. Customer/supplier intimacy, survival и operational excellence — другие стратегические цели."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Customer and supplier intimacy",
+   "q": "High-end hotels that use computers to track guest preferences and customize the room environment illustrate:",
+   "options": [
+    "Competitive advantage through lower prices",
+    "Operational excellence",
+    "Survival",
+    "Customer intimacy"
+   ],
+   "answer": 3,
+   "explain_ru": "Отслеживание предпочтений гостей — пример customer intimacy: хорошее обслуживание → клиенты возвращаются → выручка растёт."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Customer and supplier intimacy",
+   "q": "According to the textbook, intimacy with suppliers mainly benefits a firm because it:",
+   "options": [
+    "Raises revenues by attracting and keeping new customers",
+    "Lowers costs because suppliers can provide vital inputs",
+    "Satisfies government regulations on purchasing records",
+    "Lets the firm replace managers with automated ordering"
+   ],
+   "answer": 1,
+   "explain_ru": "Близость с поставщиками → они лучше поставляют нужные ресурсы → затраты НИЖЕ. Рост выручки — эффект customer intimacy."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Customer and supplier intimacy",
+   "q": "J.C. Penney’s information system that links its sales records to a contract manufacturer is an example of:",
+   "options": [
+    "Supplier intimacy",
+    "Survival",
+    "New business model",
+    "Improved decision making"
+   ],
+   "answer": 0,
+   "explain_ru": "Пример со слайда для supplier intimacy: производитель видит продажи и вовремя производит/поставляет, что снижает затраты."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Improved decision making",
+   "q": "Verizon’s Web-based digital dashboard that gives managers real-time data on customer complaints and network performance is an example of:",
+   "options": [
+    "Survival",
+    "Improved decision making",
+    "Customer intimacy",
+    "New products and services"
+   ],
+   "answer": 1,
+   "explain_ru": "Дашборд Verizon — классический пример improved decision making: менеджеры решают на основе точных данных в реальном времени."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Improved decision making",
+   "q": "Without accurate information, managers are likely to cause all of the following EXCEPT:",
+   "options": [
+    "Overproduction or underproduction of goods",
+    "Misallocation of resources",
+    "Lower costs and more loyal customers",
+    "Poor response times"
+   ],
+   "answer": 2,
+   "explain_ru": "Без точной информации — перепроизводство/недопроизводство, неверное распределение ресурсов, медленная реакция; это ПОВЫШАЕТ затраты и теряет клиентов. Снижение затрат — обратное."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Competitive advantage",
+   "q": "Delivering better performance, charging less for superior products, and responding to customers and suppliers in real time describe:",
+   "options": [
+    "Business information value chain",
+    "Survival",
+    "Operational excellence",
+    "Competitive advantage"
+   ],
+   "answer": 3,
+   "explain_ru": "Это три признака competitive advantage со слайда (примеры Apple, Walmart, UPS)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Survival",
+   "q": "Citibank introduced ATMs, and other banks were forced to provide ATMs as well. For those other banks, investing in ATMs is an example of:",
+   "options": [
+    "Competitive advantage",
+    "New business models",
+    "Survival",
+    "Supplier intimacy"
+   ],
+   "answer": 2,
+   "explain_ru": "Изменение на уровне отрасли, которое заставляет всех следовать, — survival. Конкурентного преимущества у «догоняющих» банков уже нет, это cost of doing business."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Survival",
+   "q": "A US company installs a records-management system to comply with the Sarbanes-Oxley Act. Which strategic objective drives this investment?",
+   "options": [
+    "Survival",
+    "Customer intimacy",
+    "Improved decision making",
+    "New products and services"
+   ],
+   "answer": 0,
+   "explain_ru": "Государственные требования к учёту (Sarbanes-Oxley, Toxic Substances Control Act) — пример survival."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Digital firm",
+   "q": "Which of the following is a characteristic of a fully digital firm?",
+   "options": [
+    "Core business processes are accomplished through digital networks",
+    "Employees work together in one headquarters building",
+    "Key assets are managed using paper records",
+    "Business relationships are mainly handled face-to-face"
+   ],
+   "answer": 0,
+   "explain_ru": "В digital firm отношения цифровые, ключевые процессы выполняются через цифровые сети, активы управляются цифрово. Остальные варианты — противоположность."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Digital firm",
+   "q": "A digital firm that keeps its business running 24 hours a day, 7 days a week is taking advantage of:",
+   "options": [
+    "Space shifting",
+    "Time shifting",
+    "Supplier intimacy",
+    "Batch processing"
+   ],
+   "answer": 1,
+   "explain_ru": "Time shifting — бизнес работает непрерывно, не ограничен рабочими часами. Space shifting — работа из любого места, глобально."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Digital firm",
+   "q": "A company’s employees and teams work from offices in different countries and from home, collaborating as one firm. This flexibility is called:",
+   "options": [
+    "Space shifting",
+    "Time shifting",
+    "Vertical integration",
+    "Outsourcing"
+   ],
+   "answer": 0,
+   "explain_ru": "Space shifting — работа ведётся из любой точки мира, а не только в одном здании."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Functions of an information system (input, processing, output, feedback)",
+   "q": "Output that is returned to appropriate members of the organization to help them evaluate or correct the input stage is called:",
+   "options": [
+    "Feedback",
+    "Processing",
+    "Throughput",
+    "Data mining"
+   ],
+   "answer": 0,
+   "explain_ru": "Feedback — output, возвращённый людям/активностям организации для оценки и корректировки input."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Functions of an information system (input, processing, output, feedback)",
+   "q": "Converting raw input into a more meaningful form is the information system activity called:",
+   "options": [
+    "Input",
+    "Output",
+    "Processing",
+    "Feedback"
+   ],
+   "answer": 2,
+   "explain_ru": "Processing — преобразование сырых данных в осмысленную форму. Input — сбор, output — передача результата, feedback — возврат output для коррекции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Functions of an information system (input, processing, output, feedback)",
+   "q": "Which of the following is NOT an environmental actor that interacts with an organization and its information systems?",
+   "options": [
+    "Regulatory agencies",
+    "Middle managers",
+    "Competitors",
+    "Stockholders"
+   ],
+   "answer": 1,
+   "explain_ru": "Environmental actors (внешняя среда): customers, suppliers, competitors, stockholders, regulatory agencies. Middle managers — внутри организации."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Functions of an information system (input, processing, output, feedback)",
+   "q": "A supermarket cashier scans bar codes; the system totals sales by product; a daily report goes to the store manager, who notices a wrong price and corrects the price list. The manager’s correction corresponds to:",
+   "options": [
+    "Feedback",
+    "Processing",
+    "Output",
+    "Input"
+   ],
+   "answer": 0,
+   "explain_ru": "Сканирование — input, суммирование — processing, отчёт — output, а использование отчёта для исправления входных данных — feedback."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Dimensions of information systems (organizations, management, technology)",
+   "q": "The three dimensions of information systems are:",
+   "options": [
+    "Organizations, management, and information technology",
+    "Hardware, software, and telecommunications technology",
+    "Input, processing, and output of business data",
+    "Sales and marketing, finance, and human resources"
+   ],
+   "answer": 0,
+   "explain_ru": "Три измерения ИС — organization, management, technology. Hardware/software/data — части технологии; input/processing/output — функции; sales/finance/HR — бизнес-функции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Dimensions of information systems (organizations, management, technology)",
+   "q": "‘Information systems are more than computers’ means that:",
+   "options": [
+    "Using IS well requires understanding the organization, management, and technology behind them",
+    "Firms can now run their core business processes mainly on paper and people",
+    "IS should be managed by the IT department rather than by business managers",
+    "Software, databases, and networks matter more than hardware for business value"
+   ],
+   "answer": 0,
+   "explain_ru": "Ключевая мысль рис. 1.5: ИС — организационное и управленческое решение, а не только техника. Поэтому нужны все три измерения."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Dimensions of information systems (organizations, management, technology)",
+   "q": "Unique business culture and organizational politics belong to which dimension of information systems?",
+   "options": [
+    "Technology",
+    "Organization",
+    "Management",
+    "Environment"
+   ],
+   "answer": 1,
+   "explain_ru": "Организационное измерение: иерархия, бизнес-функции, уникальные процессы, культура, политика."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Dimensions of information systems (organizations, management, technology)",
+   "q": "Setting organizational strategy and acting creatively to create new products and occasionally re-create the organization is part of the:",
+   "options": [
+    "Technology dimension",
+    "Management dimension",
+    "Organization dimension",
+    "Environmental dimension"
+   ],
+   "answer": 1,
+   "explain_ru": "Management dimension: менеджеры задают стратегию и действуют творчески — новые продукты, иногда пересоздание организации."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Levels in a firm (organizational hierarchy)",
+   "q": "Business organizations are hierarchies consisting of three principal levels:",
+   "options": [
+    "Board, CEO, and shareholders",
+    "Data workers, knowledge workers, service workers",
+    "Strategic, tactical, and technical IT",
+    "Senior, middle, and operational management"
+   ],
+   "answer": 3,
+   "explain_ru": "Три основных уровня — senior, middle, operational management (рис. 1.6). Работники знаний/данных — категории сотрудников, а не уровни управления."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Levels in a firm (organizational hierarchy)",
+   "q": "According to the textbook, scientists and knowledge workers most often work with:",
+   "options": [
+    "Senior management",
+    "Middle management",
+    "Operational management",
+    "Production and service workers"
+   ],
+   "answer": 1,
+   "explain_ru": "На рисунке 1.6: «Scientists and knowledge workers often work with middle management»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "IT infrastructure (technology dimension)",
+   "q": "Which provides the platform on which a firm builds its specific information systems?",
+   "options": [
+    "IT infrastructure",
+    "Business model",
+    "Organizational culture",
+    "Business information value chain"
+   ],
+   "answer": 0,
+   "explain_ru": "IT infrastructure — общая платформа (hardware, software, data management, сети), на которой строятся системы."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "IT infrastructure (technology dimension)",
+   "q": "A company opens part of its internal network to authorized suppliers so they can check inventory levels. This network is called a(n):",
+   "options": [
+    "Intranet",
+    "Extranet",
+    "Public Internet",
+    "LAN"
+   ],
+   "answer": 1,
+   "explain_ru": "Extranet — часть intranet, доступная авторизованным внешним партнёрам. Intranet — только для сотрудников."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Business information value chain",
+   "q": "From a business perspective, information systems are part of a series of value-adding activities for:",
+   "options": [
+    "Hiring, training, and evaluating company employees",
+    "Designing, coding, and testing software applications",
+    "Acquiring, transforming, and distributing information",
+    "Buying, storing, and selling goods to customers"
+   ],
+   "answer": 2,
+   "explain_ru": "Business information value chain: acquiring → transforming → distributing информации, которую менеджеры используют для решений, эффективности и прибыли."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Business information value chain",
+   "q": "The value of an information system to a firm is determined in part by:",
+   "options": [
+    "The number of servers and storage devices it runs on in the data center",
+    "The size of the IT department and the budget it spends each year",
+    "How new the programming language and database platform behind it are",
+    "How far it leads to better decisions, greater efficiency, and higher profits"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: ценность ИС частично определяется тем, насколько она ведёт к лучшим решениям, эффективности и прибыли. Технические параметры сами по себе ценности не создают."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Complementary assets",
+   "q": "Two retailers buy the same ERP software for the same price. One sees large productivity gains; the other sees almost none. The best explanation from the course is a difference in:",
+   "options": [
+    "Hardware vendors and server brands",
+    "Programming languages used by the vendor",
+    "Internet speed at the retail stores",
+    "Complementary assets and business model"
+   ],
+   "answer": 3,
+   "explain_ru": "Отдача от ИТ различается; ключевые факторы — правильная бизнес-модель и complementary assets (organizational и management capital: процессы, культура, обучение, поддержка руководства)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Dimensions of information systems (organizations, management, technology)",
+   "q": "Which statement best describes the interdependence between organizations and information technology?",
+   "options": [
+    "IT changes rarely affect business strategy, since strategy is set before systems are chosen",
+    "What an organization would like to do often depends on what its systems will permit it to do",
+    "Business processes are designed independently of the software and databases that support them",
+    "Strategy belongs to senior managers, and the IT department just keeps the systems running"
+   ],
+   "answer": 1,
+   "explain_ru": "Цитата с рис. 1.2: изменения стратегии и процессов требуют изменений в ИТ, а возможности организации часто ограничены её системами."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Roles of IS: supply chain (ZARA), CRM, property management, e-commerce",
+   "q": "A fashion retailer collects daily sales data from every store, sends it to headquarters, and produces small batches of the best-selling items to restock stores quickly. This is most similar to:",
+   "options": [
+    "Walmart’s RetailLink",
+    "Verizon’s dashboard",
+    "ZARA’s supply chain",
+    "Citibank’s ATMs"
+   ],
+   "answer": 2,
+   "explain_ru": "Это модель ZARA: данные продаж → быстрое решение → небольшие партии → частое пополнение (fast fashion). RetailLink — про поставщиков Walmart, Verizon — дашборд, Citibank — банкоматы."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "IS in delivery providers (UPS, KAZPOST)",
+   "q": "KAZPOST wants customers to enter a tracking number online and see where their parcel is at each stage. Which capability is required?",
+   "options": [
+    "An extranet that shares parcel data with competing courier companies",
+    "A new organizational hierarchy with a tracking manager in each branch",
+    "Bar-code scanning at each handling point linked to a central tracking database",
+    "Monthly batch reports on delivered parcels printed for each post office"
+   ],
+   "answer": 2,
+   "explain_ru": "Трекинг в реальном времени требует сканирования посылки на каждом этапе и центральной базы, доступной клиенту онлайн (как у UPS). Ежемесячные отчёты не дают статуса в реальном времени."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Roles of IS: supply chain (ZARA), CRM, property management, e-commerce",
+   "q": "A university’s information system fails at the start of the semester. Which group of processes is MOST directly affected?",
+   "options": [
+    "Shipping containers, customs clearance, and freight",
+    "Product design, prototyping, and patent filing",
+    "Stock trading, dividend payments, and investor reports",
+    "Scheduling, room assignment, attendance, and grading"
+   ],
+   "answer": 3,
+   "explain_ru": "Пример из заметок лекции: в образовании ИС поддерживает расписание, распределение аудиторий, посещаемость и оценивание."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Six strategic business objectives",
+   "q": "Choose THREE items that are among the six strategic business objectives of information systems.",
+   "options": [
+    "Improved decision making",
+    "Survival",
+    "Maximizing the IT budget",
+    "Customer and supplier intimacy",
+    "Eliminating middle management"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain_ru": "Improved decision making, survival, customer & supplier intimacy — из списка шести целей. «Максимизировать ИТ-бюджет» и «убрать средний менеджмент» — не цели."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Survival",
+   "q": "Choose TWO examples that illustrate the ‘survival’ objective.",
+   "options": [
+    "Other banks adding ATMs after Citibank introduced them",
+    "Netflix launching streaming",
+    "Record-keeping required by the Sarbanes-Oxley Act",
+    "Verizon’s digital dashboard",
+    "High-end hotels tracking guest preferences"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Survival: изменения на уровне отрасли (ATM) и регуляторные требования (Sarbanes-Oxley). Netflix — new business model, Verizon — decision making, отели — customer intimacy."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Functions of an information system (input, processing, output, feedback)",
+   "q": "Choose THREE basic activities of an information system that produce the information organizations need.",
+   "options": [
+    "Input",
+    "Processing",
+    "Output",
+    "Programming",
+    "Networking"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Три базовые активности: input, processing, output (feedback — возврат output). Programming и networking — не функции ИС в этой модели."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Dimensions of information systems (organizations, management, technology)",
+   "q": "Choose TWO items that are among the four major business functions listed in the course.",
+   "options": [
+    "Finance and accounting",
+    "Information technology",
+    "Manufacturing and production",
+    "Public relations",
+    "Legal"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Четыре функции: sales & marketing, human resources, finance & accounting, manufacturing & production. IT, PR и Legal в этом списке нет."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Complementary assets",
+   "q": "Choose TWO factors that explain why returns on IT investments vary across firms.",
+   "options": [
+    "Adopting the right business model",
+    "Buying the most expensive hardware",
+    "Investing in complementary assets (organizational and management capital)",
+    "Standardizing on a single software vendor",
+    "Hiring more data workers"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Слайд: факторы — правильная бизнес-модель и complementary assets. Дорогое железо или единый вендор сами по себе ничего не гарантируют."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "IT infrastructure (technology dimension)",
+   "q": "Choose THREE components of the technology dimension of information systems.",
+   "options": [
+    "Computer hardware and software",
+    "Data management technology",
+    "Networking and telecommunications technology",
+    "Organizational politics",
+    "Business strategy"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Technology: hardware/software, data management, networking & telecom (+ IT infrastructure). Политика — organization, стратегия — management."
+  },
+  {
+   "type": "multi",
+   "level": 3,
+   "topic": "IS in delivery providers (UPS, KAZPOST)",
+   "q": "UPS uses bar codes, handheld devices, and online package tracking. Choose TWO strategic objectives this most directly supports.",
+   "options": [
+    "Operational excellence",
+    "Customer intimacy",
+    "Survival through government regulation",
+    "New hierarchical levels",
+    "Reducing the number of customers"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Трекинг и сканирование повышают эффективность (operational excellence) и качество обслуживания клиента (customer intimacy); в итоге — competitive advantage. Регуляторика тут не главный драйвер."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Complementary assets",
+   "q": "Investing in information technology guarantees good returns for a firm.",
+   "answer": false,
+   "explain_ru": "Неверно. Учебник: инвестиции в ИТ не гарантируют отдачу; результаты сильно различаются в зависимости от бизнес-модели и complementary assets."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Functions of an information system (input, processing, output, feedback)",
+   "q": "Feedback is output that is returned to appropriate people or activities in the organization to evaluate and refine the input.",
+   "answer": true,
+   "explain_ru": "Верно — это дословное определение feedback из рис. 1.4."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Customer and supplier intimacy",
+   "q": "Customer intimacy mainly lowers costs, while supplier intimacy mainly raises revenues.",
+   "answer": false,
+   "explain_ru": "Наоборот: customer intimacy → рост выручки и прибыли (клиенты возвращаются); supplier intimacy → снижение затрат."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Levels in a firm (organizational hierarchy)",
+   "q": "Scientists and knowledge workers often work with middle management.",
+   "answer": true,
+   "explain_ru": "Верно, так сказано в подписи к рис. 1.6 «Levels in a Firm»."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Dimensions of information systems (organizations, management, technology)",
+   "q": "Changes in strategy, rules, and business processes increasingly require changes in hardware, software, databases, and telecommunications.",
+   "answer": true,
+   "explain_ru": "Верно — это суть взаимозависимости организаций и ИТ (рис. 1.2)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Operational excellence",
+   "q": "Walmart’s RetailLink is the textbook example of the ‘survival’ objective.",
+   "answer": false,
+   "explain_ru": "Неверно. RetailLink — пример operational excellence. Для survival примеры — Citibank ATM и законы о record-keeping."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Roles of IS: supply chain (ZARA), CRM, property management, e-commerce",
+   "q": "Ethics, such as how customer preference data is used, is one of the issues related to the role of IS in e-commerce.",
+   "answer": true,
+   "explain_ru": "Верно: в заметках лекции для e-commerce указаны pricing, отслеживание предпочтений клиентов и ethics."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Six strategic business objectives",
+   "q": "Match each example with the strategic objective it illustrates.",
+   "pairs": [
+    [
+     "Walmart RetailLink",
+     "Operational excellence"
+    ],
+    [
+     "Apple iTunes / Netflix",
+     "New products, services, and business models"
+    ],
+    [
+     "J.C. Penney linking sales to its manufacturer",
+     "Supplier intimacy"
+    ],
+    [
+     "Verizon digital dashboard",
+     "Improved decision making"
+    ],
+    [
+     "Sarbanes-Oxley record-keeping",
+     "Survival"
+    ]
+   ],
+   "explain_ru": "Это ключевая таблица лекции: запомни пары пример → цель. Именно её чаще всего превращают в тестовые вопросы."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Functions of an information system (input, processing, output, feedback)",
+   "q": "Match each IS activity with its description.",
+   "pairs": [
+    [
+     "Input",
+     "Captures raw data from within the organization or its environment"
+    ],
+    [
+     "Processing",
+     "Converts raw input into a meaningful form"
+    ],
+    [
+     "Output",
+     "Transfers processed information to people or activities that use it"
+    ],
+    [
+     "Feedback",
+     "Output returned to evaluate and refine the input"
+    ]
+   ],
+   "explain_ru": "Четыре элемента модели рис. 1.4. Главное — не путать processing (преобразование) и feedback (возврат output)."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Dimensions of information systems (organizations, management, technology)",
+   "q": "Match each element with the dimension of information systems it belongs to.",
+   "pairs": [
+    [
+     "Business culture and politics",
+     "Organization"
+    ],
+    [
+     "Setting strategy and creating new products",
+     "Management"
+    ],
+    [
+     "Networks, intranets, and extranets",
+     "Technology"
+    ]
+   ],
+   "explain_ru": "Культура и политика — organization; стратегия и творчество менеджеров — management; сети и инфраструктура — technology."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Roles of IS: supply chain (ZARA), CRM, property management, e-commerce",
+   "q": "Match each situation with the role of IS it represents.",
+   "pairs": [
+    [
+     "Hotel booking and check-in",
+     "Property management"
+    ],
+    [
+     "Replenishment and pricing at ZARA",
+     "Supply chain"
+    ],
+    [
+     "Cosmetics company working with small retail shops",
+     "Customer relationship management"
+    ],
+    [
+     "Online pricing and tracking customer preferences",
+     "E-commerce"
+    ]
+   ],
+   "explain_ru": "Это четыре роли ИС из заметок лекции 1: supply chain, CRM, property management, e-commerce."
+  }
+ ]
+}

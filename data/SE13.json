@@ -1,0 +1,1012 @@
+{
+ "id": "SE13",
+ "subject": "SE",
+ "n": 13,
+ "title_ru": "Фоновые агенты (Background Agents) и командный workflow",
+ "title_en": "Background Agents (full review) and Team Workflow and Collaboration",
+ "source": "Lesson #13 Lecture + Practice",
+ "summary_ru": "Урок — полный обзор background-агентов: агент работает асинхронно в облаке вне живой сессии и возвращает PR/diff/report; запускается по событию (PR, Slack, Linear, webhook) или расписанию. Ключевая выгода — massive parallelism и событийная операционная модель (CVE → агенты открывают PR) с целью «software factory». Важно: End of Localhost, компоненты собственной платформы, провайдеры песочниц (Coder, Vercel Sandbox, Daytona, E2B, Modal), multi-agent patterns (agent teams, generator-verifier, smart friend) и meta skills. Практика: Git (repository, commit, branch, PR), issue tracking, code review checklist и merge gates с обязательным human approval.",
+ "exam_focus_ru": [
+  "Определение background agent и чем он отличается от in-editor ассистента (асинхронно, облако, возвращает PR/diff/report).",
+  "Massive parallelism, событийная модель (CVE → PR), software factory, End of Localhost.",
+  "Компоненты background agent platform (ephemeral env, read-only production data, implicit build/lint/test/push).",
+  "Провайдеры песочниц: Coder (self-hosted), Vercel Sandbox, Daytona, E2B (Execute to Build, Firecracker), Modal (serverless, GPU).",
+  "Multi-agent patterns, agent teams (5 гипотез / 3 ревьюера), generator-verifier, smart friend, meta skills.",
+  "Git: repository/commit/branch/PR, issue до кода, чек-лист ревью и merge gates (no self-approve, no push to main, NO MERGE при провале)."
+ ],
+ "topics": [
+  {
+   "term": "Background agent",
+   "kid_ru": "Ты оставляешь записку роботу-помощнику «помой посуду» и уходишь гулять. Он сам всё делает в своей кухне, а вечером показывает результат — и ты решаешь, принять или нет. Тебе не надо стоять рядом и командовать каждым движением.",
+   "tech_ru": "Background agent — AI-агент, выполняющий многошаговые задачи асинхронно вне живой интерактивной сессии, обычно в удалённой облачной инфраструктуре, и возвращающий готовый результат (pull request, diff или отчёт) для review. Вместо пошагового управления на локальной машине вы делегируете цель или запускаете прогон по событию или расписанию, а потом проверяете. Работает в своей облачной среде разработки с полным toolchain, test suite и доступом к внутренним системам, полностью отвязанной от вашего устройства: запустил с ноутбука — проверил с телефона. Триггеры: PR, Slack thread, Linear ticket, webhook. Напоминание (recap): background coding agent workflow — асинхронный процесс, где агент пишет, тестирует и рефакторит код в облаке; vs in-editor агенты (Copilot, Cursor Chat) — локально, требуют надзора, меняют файлы прямо в workspace; background (Cursor Cloud Agents, GitHub Copilot Coding Agent, Devin) — sandbox-VM в облаке, асинхронно, отдают ветку/PR.",
+   "en": "A background agent is an AI agent that executes multi-step tasks asynchronously outside a live, interactive session — typically on remote cloud infrastructure — and returns a finished result (such as a pull request, diff or report) for review.",
+   "asked_as": [
+    "What is a background agent?",
+    "How do you interact with a background agent instead of steering it turn by turn?",
+    "Which can trigger a background agent?",
+    "What does a background agent return?"
+   ],
+   "trap_ru": "Ловушка: background agent ≠ in-editor ассистент. Его не ведут «turn by turn» — ему делегируют цель или запускают по событию/расписанию, а результат (PR/diff/report) всё равно проходит review.",
+   "example_ru": "Новый тикет в Linear «добавить тест на 121 минуту» автоматически запускает облачного агента; через час в GitHub появляется PR с логами тестов."
+  },
+  {
+   "term": "Why background agents",
+   "kid_ru": "Один повар готовит одно блюдо за раз. Сто роботов-поваров на ста кухнях готовят сто блюд одновременно — это и есть «массовый параллелизм».",
+   "tech_ru": "Почему: прогрессия возможностей — tab complete (2021) ~15%; synchronous single-task (2024) ~25–35%; background multi-task (2026+) — 2x+. Главное — запуск множества параллельных задач в асинхронных контекстах → massive parallelism (уже видели в agentic code review). Background-агенты меняют операционную модель инженерии: не человек инициирует каждую задачу, а агенты реагируют на события автономно. Опубликован CVE — агенты сканируют репозитории и открывают PR; зависимость помечена — агенты генерируют патчи. Цель — software factory, где флоты агентов трансформируют весь SDLC.",
+   "en": "Spawning multiple concurrent tasks in asynchronous contexts enables massive parallelism. Background agents change the engineering operating model: agents respond to events autonomously (e.g., when a CVE is published they scan repos and open a PR); the destination is a software factory.",
+   "asked_as": [
+    "Why do background agents bring large efficiency gains?",
+    "What happens when a CVE is published in an event-driven agent model?",
+    "What is the 'software factory'?"
+   ],
+   "trap_ru": "Ловушка: выгода — не в «более умной модели», а в параллелизме и событийной модели. Software factory = флоты агентов на весь SDLC.",
+   "example_ru": "Опубликован CVE в библиотеке, которую использует Smart Campus; агент сам находит её, обновляет версию, прогоняет тесты и открывает PR."
+  },
+  {
+   "term": "End of localhost",
+   "kid_ru": "Раньше каждый строил на своём столе, и у всех получалось по-разному («у меня работает!»). Теперь все строят в одинаковых мастерских, которые можно открыть сколько угодно раз.",
+   "tech_ru": "End of Localhost: больше нет беспорядка с настройкой зависимостей («works on my machine»); всё воспроизводимо и контролируемо; тестирование выполняется на выделенных инстансах; «бесконечно» параллелизуемо.",
+   "en": "End of localhost: no more dependency setup mess ('works on my machine'), everything is reproducible and controllable, testing is handled on dedicated instances, and work is 'infinitely' parallelizable.",
+   "asked_as": [
+    "Which benefit is listed under 'End of Localhost'?",
+    "Which problem does 'End of Localhost' solve?"
+   ],
+   "trap_ru": "Ловушка: для background-агентов НЕ нужно держать ноутбук включённым — среда в облаке.",
+   "example_ru": "Агент запускает тесты Smart Campus в одинаковом облачном контейнере, поэтому результат не зависит от версии Node на ноутбуке студента."
+  },
+  {
+   "term": "Background agent platform",
+   "kid_ru": "Своя «фабрика роботов»: получаешь задание, сразу строишь чистую мастерскую, похожую на настоящую, робот делает всё от начала до конца и сдаёт готовую работу на проверку.",
+   "tech_ru": "Roll Your Own Background Agent Platform — система, которая берёт задачу, поднимает production-like среду разработки, выполняет весь workflow end-to-end и возвращает pull request. Популярный тренд: компании отгружают 1000+ PR в неделю полностью автономно. Компоненты: ephemeral, reproducible dev environment; доступ ко всей кодбазе, сервисам, build-системе, документации, code search, логам, метрикам и часто production-derived (read-only) данным; сборка, линтинг, тесты и push выполняются неявно (implicitly). Это ключ к массовому агентному параллелизму.",
+   "en": "A background agent platform takes a task, spins up a production-like development environment, executes the full workflow end-to-end and returns a pull request. Components: ephemeral reproducible dev environment; access to full codebase, services, build system, docs, code search, logs, metrics and often production-derived read-only data; building, linting, testing and pushing handled implicitly.",
+   "asked_as": [
+    "What does a roll-your-own background agent platform do?",
+    "Which component is part of a background agent platform?",
+    "What kind of production data access do such platforms often have?"
+   ],
+   "trap_ru": "Ловушка: доступ к production-данным — только read-only, и окружение — ephemeral (одноразовое), а не постоянный сервер разработчика.",
+   "example_ru": "Компания строит платформу: тикет → контейнер с копией сервисов → агент делает изменения, линтер и тесты запускаются сами → PR."
+  },
+  {
+   "term": "Sandbox providers",
+   "kid_ru": "Разные фирмы сдают в аренду «песочницы» для роботов: одна ставит их у тебя дома (Coder), другие — в облаке, маленькие и быстрые (Vercel Sandbox, E2B, Daytona), а Modal даёт мощные компьютеры с видеокартами для AI.",
+   "tech_ru": "Coder — self-hosted платформа, запускающая облачные dev-среды и AI-агентов на вашем облаке или on-premises. Vercel Sandbox — AI sandbox для untrusted или agent-generated кода в изолированных Linux microVMs; состояние через Drives; контроль сетевого доступа. Daytona — облачная платформа изолированных быстро стартующих sandbox для AI-кода и агентов. E2B («Execute to Build») — open-source облачный runtime/sandbox: изолированные VM, каждая — лёгкая Firecracker microVM. Modal — serverless облачная платформа для запуска, обучения и масштабирования production AI-приложений и управления GPU без оркестрации серверов.",
+   "en": "Sandbox providers: Coder (self-hosted cloud dev environments and agents), Vercel Sandbox (isolated Linux microVMs), Daytona (fast-starting isolated sandboxes), E2B ('Execute to Build', open-source, Firecracker microVMs), Modal (serverless AI infrastructure with GPUs).",
+   "asked_as": [
+    "Which provider is self-hosted on your own cloud or on-premises?",
+    "What does E2B stand for?",
+    "Which platform runs each sandbox as a Firecracker microVM?",
+    "Which is a serverless platform for scaling AI applications and GPUs?"
+   ],
+   "trap_ru": "Ловушка: Coder — self-hosted; E2B — open-source + Firecracker; Modal — serverless/GPU; Vercel Sandbox — Linux microVMs + Drives.",
+   "example_ru": "Smart Campus-агент запускает npm test внутри E2B-песочницы, не трогая ноутбук студента."
+  },
+  {
+   "term": "Sandbox uses",
+   "kid_ru": "Песочница нужна, чтобы: безопасно попробовать незнакомую игрушку; дать роботу собственный стол с инструментами; решать, кого он может позвать по телефону; и посмотреть, как игрушка работает, не ломая дом.",
+   "tech_ru": "Зачем sandbox (на примере Vercel Sandbox): Run untrusted code safely — исполнять вывод AI-агента, пользовательские загрузки, сторонние скрипты без раскрытия production; Give agents a Linux workspace — агент редактирует файлы, ставит пакеты, выполняет shell-команды, показывает previews; Control network access and credentials — ограничивать исходящий трафик и запрашивать credentials, настроенные из конфигурации проекта/команды; Test applications in isolation — смотреть, как ведёт себя пользовательский/агентный код, с логами, правками файлов и live previews.",
+   "en": "Sandboxes are used to run untrusted code safely, give agents a Linux workspace, control network access and credentials, and test applications in isolation.",
+   "asked_as": [
+    "Why use a sandbox for an AI agent?",
+    "Restricting outbound traffic corresponds to which sandbox use?",
+    "Which is NOT a sandbox use case?"
+   ],
+   "trap_ru": "Ловушка: sandbox не для того, чтобы обойти аутентификацию или хранить пароли в открытом виде; он ОГРАНИЧИВАЕТ сеть и credentials.",
+   "example_ru": "Агент ставит неизвестный npm-пакет в sandbox без доступа в интернет, кроме npm registry."
+  },
+  {
+   "term": "Multi-agent patterns",
+   "kid_ru": "Вместо одного уставшего ученика, который делает весь проект, — команда: кто-то ищет информацию, кто-то пишет, кто-то проверяет, а учитель следит, кто с кем говорит.",
+   "tech_ru": "Multi-agent patterns — переиспользуемые архитектурные дизайны, определяющие, как несколько автономных AI-агентов (вместе с инструментами, памятью и людьми) делят работу, общаются и координируются для решения сложных задач. Вместо одного перегруженного агента паттерны структурируют контроль, маршрутизацию задач, границы контекста и обработку сбоев между специализированными агентами. Пример архитектуры: Slackbot, принимающий задачи и запускающий агентов.",
+   "en": "Multi-agent patterns are reusable architectural designs that define how multiple autonomous AI agents — along with tools, memory and humans — divide work, communicate and coordinate to solve complex problems, instead of relying on one overloaded agent.",
+   "asked_as": [
+    "What are multi-agent patterns?",
+    "What do multi-agent patterns structure?",
+    "Why use multiple specialized agents instead of one?"
+   ],
+   "trap_ru": "Ловушка: multi-agent — не «один агент делает всё быстрее», а разделение работы между специализированными агентами с границами контекста и обработкой сбоев.",
+   "example_ru": "В Smart Campus один агент пишет код, второй — тесты, третий — проверяет безопасность."
+  },
+  {
+   "term": "Agent teams",
+   "kid_ru": "Пять детей-детективов, у каждого своя версия, кто съел торт; они спорят и пытаются опровергнуть друг друга, пока не останется самая правдоподобная версия.",
+   "tech_ru": "Agent teams (use cases): 1) Пользователи сообщают, что приложение выходит после одного сообщения. Запустить 5 агентов-тиммейтов на разные гипотезы, пусть они спорят и пытаются опровергнуть теории друг друга, как в научной дискуссии; обновить findings doc консенсусом. 2) Создать команду агентов для review PR #142: три ревьюера — security implications, performance impact, test coverage; каждый ревьюит и докладывает. В практике #13: security reviewer (права, секреты, риски ввода), performance reviewer (лишняя работа, регрессии), test reviewer (пропущенные кейсы, слабые assertions); находки объединяются и проверяются по коду или тестам.",
+   "en": "Agent teams spawn several agent teammates with different roles or hypotheses — e.g., five agents debating hypotheses like a scientific debate, or three reviewers focused on security, performance and test coverage of a PR.",
+   "asked_as": [
+    "Five agents investigate different hypotheses and try to disprove each other. What is this?",
+    "How would you set up an agent team to review a PR?",
+    "What does the test reviewer look for?"
+   ],
+   "trap_ru": "Ловушка: в «научной дискуссии» агенты не просто работают параллельно — они спорят и опровергают друг друга до консенсуса. Роли ревьюеров: security / performance / tests.",
+   "example_ru": "PR с новой проверкой длительности ревьюят три агента: security видит отсутствие проверки длины ввода, test — нет теста на 121 минуту."
+  },
+  {
+   "term": "Generator-verifier and smart friend",
+   "kid_ru": "Один ученик решает задачу (генератор), другой проверяет (верификатор). А ещё: обычный ученик решает сам, но по трудным вопросам спрашивает умного друга-отличника.",
+   "tech_ru": "Generator-verifier — паттерн, где один агент генерирует результат (код, решение), а другой независимо проверяет его, возвращая на доработку при ошибках. Primary Model with Smart Friend — основная модель ведёт задачу и обращается к более сильной модели («умному другу») за помощью в сложных местах. Оба — multi-agent паттерны из лекции #13.",
+   "en": "Generator-verifier: one agent produces output and another agent verifies it. Primary model with smart friend: a primary model does the work and consults a stronger model for hard sub-problems.",
+   "asked_as": [
+    "In which pattern does one agent produce output and another check it?",
+    "What is the 'primary model with smart friend' pattern?"
+   ],
+   "trap_ru": "Ловушка: generator-verifier — про ПРОВЕРКУ результата; smart friend — про КОНСУЛЬТАЦИЮ более сильной модели.",
+   "example_ru": "Агент-генератор пишет функцию проверки пересечений, агент-верификатор прогоняет тесты T1–T8 и возвращает с замечанием про смежные интервалы."
+  },
+  {
+   "term": "Meta skills for multi-agent orchestration",
+   "kid_ru": "Чтобы руководить командой роботов, надо уметь: раздавать задания нескольким сразу; заранее планировать и решать, насколько задача сложная; читать, что они сделали; и увеличивать команду постепенно, а не сразу на 50 роботов.",
+   "tech_ru": "Meta skills: Delegation & multi-threading; Planning, scoping, architecting — сохранять контроль и контекст задач, заранее оценивать сложность, planning windows + quick task windows; Code/plan reading — code review — новое узкое место; Build up to multi-agent — наращивать число агентов итеративно.",
+   "en": "Meta skills for multi-agent orchestration: delegation & multi-threading; planning, scoping, architecting; code/plan reading (code review is the new bottleneck); build up to multi-agent by scaling agent count iteratively.",
+   "asked_as": [
+    "Which is a meta skill for multi-agent orchestration?",
+    "What does 'build up to multi-agent' mean?",
+    "Why is code/plan reading an important meta skill?"
+   ],
+   "trap_ru": "Ловушка: не надо сразу запускать десятки агентов — масштабировать итеративно. И чтение кода/планов важно, потому что review — узкое место.",
+   "example_ru": "Студент сначала запускает одного агента на тест, затем двух — на тест и документацию, и только потом — команду ревьюеров."
+  },
+  {
+   "term": "Git fundamentals",
+   "kid_ru": "Репозиторий — альбом со всеми версиями рисунка; commit — фото рисунка с подписью; branch — отдельный черновик для одной идеи; pull request — «посмотрите мой черновик, можно вклеить в альбом?»",
+   "tech_ru": "Git записывает историю исходного кода; хостинг-сервисы (GitHub) координируют совместную работу. Repository — отслеживаемый проект и история коммитов. Commit — snapshot с осмысленным сообщением. Branch — независимая линия разработки для одной задачи. Pull request — предлагаемое изменение, diff, checks и review-обсуждение. Branches изолируют работу; PR дают обсуждение и review; тесты и human approval защищают общую ветку main. .gitignore исключает секреты и сгенерированные файлы; push в feature branch, а не прямо в main.",
+   "en": "Repository: tracked project and commit history. Commit: snapshot with a meaningful message. Branch: independent line of development for one task. Pull request: proposed change, diff, checks and review conversation.",
+   "asked_as": [
+    "What is a branch?",
+    "A snapshot with a meaningful message is a ___.",
+    "What protects the shared main branch?"
+   ],
+   "trap_ru": "Ловушка: commit — снимок; branch — линия разработки; PR — предложение с обсуждением. Никогда не пушить прямо в main и не самоодобрять PR.",
+   "example_ru": "Ветка fix/duration-feedback, коммит «Improve message for duration > 120 (#1)», PR в main с запросом ревью у одногруппника."
+  },
+  {
+   "term": "Issue tracking",
+   "kid_ru": "Перед ремонтом пишешь записку: что сломано, как это увидеть, как понять, что починили, и кто чинит. Потом к записке прикрепляешь все фото ремонта.",
+   "tech_ru": "Issue tracking: создать issue ДО изменения кода; указать чёткую проблему, шаги воспроизведения и acceptance criteria; назначить владельца, использовать labels или простой board; связать ветку, коммиты и PR с issue. Issues описывают проблемы, критерии приёмки, владельцев и статус. В практике: Issue #1 — улучшить сообщение при duration > 120; Issue #2 — регрессионный тест на 121 минуту.",
+   "en": "Create an issue before changing code; include a clear problem, reproduction steps and acceptance criteria; assign an owner and use labels or a board; link the branch, commits and pull request to the issue.",
+   "asked_as": [
+    "When should you create an issue?",
+    "What should an issue include?",
+    "What should be linked to an issue?"
+   ],
+   "trap_ru": "Ловушка: issue создаётся ДО изменения кода, а не после merge. И он связывается с веткой, коммитами и PR.",
+   "example_ru": "Issue #2: «Add regression test for 121 minutes» — текущее поведение, ожидаемое, AC, владелец Айдар, label test."
+  },
+  {
+   "term": "Code review checklist",
+   "kid_ru": "Проверяя работу друга, спрашиваешь: решает ли она задачу? проходят ли проверки? нет ли опасного? понятно ли написано? и записано ли, о чём договорились?",
+   "tech_ru": "Code review checklist: Correctness — решает ли изменение issue? Tests — проходят ли старые и новые кейсы? Security — нет credentials, небезопасной обработки ввода или избыточных прав. Maintainability — маленький diff, читаемые имена, ясная документация. Evidence — комментарии ревьюера, ответы автора и финальное решение. Human review: читать diff и AC, оставить минимум два содержательных комментария, записать approve / request changes / reject с обоснованием. AI review в read-only режиме, findings классифицировать confirmed/unverified/unsupported; не принимать AI-утверждение без независимой проверки.",
+   "en": "Code review checklist: correctness (does the change satisfy the issue?), tests (do existing and new cases pass?), security (no credentials, unsafe input handling or excessive permissions), maintainability (small diff, readable names, clear documentation), evidence (comments, responses, final decision).",
+   "asked_as": [
+    "Which checklist item asks whether the change satisfies the issue?",
+    "'Small diff, readable names and clear documentation' belongs to which item?",
+    "What should a reviewer record?"
+   ],
+   "trap_ru": "Ловушка: maintainability ≠ correctness. И AI-находку нельзя принимать без независимой проверки.",
+   "example_ru": "Ревьюер пишет: «Тест на 120 минут есть, а на 0 — нет» (Tests) и «В PR попал .env» (Security)."
+  },
+  {
+   "term": "Merge gates",
+   "kid_ru": "Ворота в общий альбом открываются, только если: записка-задача ясна и прикреплена, изменение маленькое и без секретов, проверки прошли, на вопросы ответили и учитель (человек) сказал «да». Иначе — НЕ вклеивать и записать, что мешает.",
+   "tech_ru": "Review decision checklist (merge gates): issue ясен и связан с PR; diff сфокусирован, без секретов и посторонних изменений; обязательные тесты проходят и evidence видны; вопросы ревьюера отвечены; human reviewer одобряет до merge. Если любой gate провален — задокументировать NO MERGE и следующие шаги; если checks падают — оставить PR открытым и описать блокер. Background-agent task: изолированная feature-ветка, фиктивные данные, разрешены только инспекция репозитория, точечные правки и локальные тесты; запрещены секреты, production access, deploy и прямые merge в main; вернуть diff, test output, PR description; human approval и rollback. Evidence matrix: Issue → branch → commit → pull request → reviewer → test result; не выдумывать результаты невыполненных шагов.",
+   "en": "Merge only when the issue is clear and linked, the diff is focused with no secrets, required tests pass with visible evidence, reviewer questions are answered and a human reviewer approves; otherwise document NO MERGE and next steps.",
+   "asked_as": [
+    "When can a PR be merged?",
+    "What should you do if required checks fail?",
+    "Which actions must be forbidden for a background agent task?",
+    "What is the correct order of the collaboration cycle?"
+   ],
+   "trap_ru": "Ловушка: «тесты прошли — значит мерджим». Нет: нужен ещё human approval; AI/автор не может сам себя одобрить; агенту запрещён прямой merge в main и deploy.",
+   "example_ru": "PR #3 с фиксом валидации: тесты зелёные, но ревьюер ещё не ответил — merge нельзя; если тест 121 падает — PR остаётся открытым с описанием блокера."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Background agent",
+   "q": "Which of the following best defines a background agent?",
+   "options": [
+    "An inline assistant inside the open IDE that completes the current line of code while the developer types it",
+    "An AI agent that runs multi-step tasks asynchronously outside a live session, usually in the cloud, returning a PR, diff or report",
+    "A human developer who works night shifts and reviews pull requests opened by AI agents during the day",
+    "A linter that runs in the background of the IDE and highlights syntax errors in files as they are saved"
+   ],
+   "answer": 1,
+   "explain_ru": "Верный ответ — определение из лекции #13: асинхронно, вне живой сессии, обычно в облаке, результат (PR, diff, report) — на review. Дополнение строки в IDE — tab completion; человек на ночной смене — не агент; фоновая подсветка синтаксиса — линтер."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Background agent",
+   "q": "Instead of steering the AI turn by turn on your local machine, with a background agent you:",
+   "options": [
+    "Type every command for the agent manually and confirm each result",
+    "Keep the IDE open and approve each change the agent makes in real time",
+    "Delegate a goal or trigger a run from an event or schedule, then check back later",
+    "Run it only on your laptop's CPU so it can use your local open ports"
+   ],
+   "answer": 2,
+   "explain_ru": "Делегируешь цель / триггер по событию или расписанию и возвращаешься к результату позже."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Background agent",
+   "q": "Which of the following is NOT mentioned as a way to trigger a background agent?",
+   "options": [
+    "A pull request opened or updated in the repository",
+    "A message in a Slack thread that mentions the agent",
+    "A Linear ticket that is assigned to the agent",
+    "A turn-by-turn chat where the developer stays at the keyboard"
+   ],
+   "answer": 3,
+   "explain_ru": "Триггеры: PR, Slack thread, Linear ticket, webhook. Пошаговое управление — признак in-editor работы."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Why background agents",
+   "q": "A new CVE is published for a library used in several company repositories. In the event-driven background agent model, what happens?",
+   "options": [
+    "Agents scan the repositories and open a PR",
+    "A developer must notice it and start a local session",
+    "Nothing until the next quarterly audit",
+    "The CI pipeline is permanently disabled"
+   ],
+   "answer": 0,
+   "explain_ru": "«When a CVE is published, agents scan your repos and open a PR» — агенты реагируют на события сами."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Why background agents",
+   "q": "The destination of background agents, where fleets of agents transform the entire SDLC, is called a:",
+   "options": [
+    "Code review bottleneck",
+    "Software factory",
+    "Monorepo",
+    "Waterfall model"
+   ],
+   "answer": 1,
+   "explain_ru": "Software factory — флоты агентов, трансформирующие весь SDLC."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "End of localhost",
+   "q": "Which of the following is NOT listed as a benefit under 'End of Localhost'?",
+   "options": [
+    "No more dependency setup mess ('works on my machine')",
+    "Everything is reproducible and controllable",
+    "The developer's laptop must stay online for the agent to work",
+    "Testing handled on dedicated instances"
+   ],
+   "answer": 2,
+   "explain_ru": "Наоборот: среда отвязана от устройства — можно запустить с ноутбука и проверить с телефона."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Background agent platform",
+   "q": "A roll-your-own background agent platform is a system that can:",
+   "options": [
+    "Take a task, spin up a production-like dev environment, run the full workflow end-to-end and return a pull request",
+    "Autocomplete code in the editor, suggesting the next lines while the developer types in a local IDE",
+    "Take a task, generate the code and deploy it straight to production without any human review",
+    "Replace Git with a shared database, so agents store code changes there instead of in branches"
+   ],
+   "answer": 0,
+   "explain_ru": "Определение из лекции. Deploy без review противоречит курсу."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Background agent platform",
+   "q": "Which of the following is listed as a component of a background agent platform?",
+   "options": [
+    "The developer's personal laptop as the main build server",
+    "An ephemeral, reproducible development environment",
+    "Unrestricted write access to production data",
+    "A manual checklist instead of tests"
+   ],
+   "answer": 1,
+   "explain_ru": "Компоненты: ephemeral reproducible env; доступ к кодбазе, сервисам, docs, логам, метрикам и read-only production-derived данным; build/lint/tests/push неявно."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Background agent platform",
+   "q": "What kind of access to production-derived data do background agent platforms often have?",
+   "options": [
+    "Full read/write access",
+    "Admin access",
+    "Read-only access",
+    "No access to any internal system"
+   ],
+   "answer": 2,
+   "explain_ru": "«Often production-derived (read-only) data»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Sandbox providers",
+   "q": "Which provider is a self-hosted platform that runs cloud development environments and AI coding agents on your own cloud or on-premises infrastructure?",
+   "options": [
+    "Modal",
+    "E2B",
+    "Vercel Sandbox",
+    "Coder"
+   ],
+   "answer": 3,
+   "explain_ru": "Coder — self-hosted. E2B — open-source Firecracker; Modal — serverless AI; Vercel Sandbox — Linux microVMs."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Sandbox providers",
+   "q": "Which sandbox platform is open-source and runs each sandbox as a lightweight Firecracker microVM?",
+   "options": [
+    "E2B",
+    "Coder",
+    "Modal",
+    "Linear"
+   ],
+   "answer": 0,
+   "explain_ru": "E2B (Execute to Build) — open-source, Firecracker microVM."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Sandbox providers",
+   "q": "What does E2B stand for?",
+   "options": [
+    "End to Backend",
+    "Execute to Build",
+    "Environment to Browser",
+    "Edit to Branch"
+   ],
+   "answer": 1,
+   "explain_ru": "E2B = «Execute to Build»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Sandbox providers",
+   "q": "Which platform runs untrusted or agent-generated code in isolated Linux microVMs and can persist state with Drives?",
+   "options": [
+    "Coder workspaces",
+    "Modal Functions",
+    "Vercel Sandbox",
+    "GitHub Codespaces"
+   ],
+   "answer": 2,
+   "explain_ru": "Vercel Sandbox — microVMs + Drives + контроль сети."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Sandbox providers",
+   "q": "Which is a serverless cloud platform for running, training and scaling production AI applications and managing GPU resources?",
+   "options": [
+    "Daytona",
+    "Coder",
+    "E2B",
+    "Modal"
+   ],
+   "answer": 3,
+   "explain_ru": "Modal — serverless, GPU, без оркестрации серверов."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Sandbox uses",
+   "q": "Restricting outbound traffic and requesting credentials set up from the project's configuration corresponds to which sandbox use?",
+   "options": [
+    "Run untrusted code safely in isolation",
+    "Control network access and credentials",
+    "Give agents a Linux workspace to edit files",
+    "Test applications in an isolated environment"
+   ],
+   "answer": 1,
+   "explain_ru": "Это «Control network access and credentials»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Multi-agent patterns",
+   "q": "Reusable architectural designs that define how multiple autonomous AI agents, along with tools, memory and humans, divide work, communicate and coordinate are called:",
+   "options": [
+    "Git workflows",
+    "Design tokens",
+    "Multi-agent patterns",
+    "Sandbox providers"
+   ],
+   "answer": 2,
+   "explain_ru": "Определение multi-agent patterns."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Agent teams",
+   "q": "Users report the app exits after one message. You spawn 5 agent teammates to investigate different hypotheses and have them try to disprove each other's theories. This is an example of:",
+   "options": [
+    "A single-agent review with several prompts",
+    "Tab completion across several open files",
+    "Background CI running five parallel test jobs",
+    "An agent team working like a scientific debate"
+   ],
+   "answer": 3,
+   "explain_ru": "Use-case из лекции: agent team, научная дискуссия, консенсус в findings doc."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Agent teams",
+   "q": "To review PR #142 you spawn three reviewers: one for security implications, one for performance impact and one for test coverage. Which approach is this?",
+   "options": [
+    "An agent team with specialized reviewers",
+    "Primary model with smart friend",
+    "A single linter",
+    "Generator-verifier with one agent"
+   ],
+   "answer": 0,
+   "explain_ru": "Это agent team — три специализированных ревьюера, каждый докладывает находки."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Generator-verifier and smart friend",
+   "q": "In which multi-agent pattern does one agent produce output and another agent checks it?",
+   "options": [
+    "Smart friend",
+    "Generator-verifier",
+    "Agent swarm debate",
+    "Software factory"
+   ],
+   "answer": 1,
+   "explain_ru": "Generator-verifier: генератор создаёт, верификатор проверяет."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Generator-verifier and smart friend",
+   "q": "In the 'primary model with smart friend' pattern:",
+   "options": [
+    "Two identical models vote, and the majority answer is accepted",
+    "A human replaces the primary model whenever a problem gets hard",
+    "A primary model does the work and consults a stronger model for hard problems",
+    "The smart friend reviews the result and then deploys the code"
+   ],
+   "answer": 2,
+   "explain_ru": "Основная модель ведёт задачу и обращается к более сильной модели в сложных местах."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Meta skills for multi-agent orchestration",
+   "q": "Which of the following is a meta skill for multi-agent orchestration?",
+   "options": [
+    "Avoiding reading the agents' code",
+    "Starting immediately with as many agents as possible",
+    "Typing faster",
+    "Planning, scoping and architecting"
+   ],
+   "answer": 3,
+   "explain_ru": "Meta skills: delegation & multi-threading; planning/scoping/architecting; code/plan reading; build up to multi-agent iteratively."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Meta skills for multi-agent orchestration",
+   "q": "'Build up to multi-agent' means:",
+   "options": [
+    "Scale your agent count iteratively",
+    "Start with 100 agents and remove some",
+    "Never use more than one agent",
+    "Let agents create other agents without limits"
+   ],
+   "answer": 0,
+   "explain_ru": "Наращивать число агентов постепенно."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Meta skills for multi-agent orchestration",
+   "q": "Why is code/plan reading an important meta skill for multi-agent orchestration?",
+   "options": [
+    "Because agents cannot write code without a plan",
+    "Because code review is the new bottleneck",
+    "Because agent plans are correct and need no changes",
+    "Because reading code replaces the need for testing"
+   ],
+   "answer": 1,
+   "explain_ru": "«Code review is the new bottleneck» — агенты пишут много, люди должны успевать читать."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Git fundamentals",
+   "q": "In Git, a snapshot with a meaningful message is called a:",
+   "options": [
+    "Branch",
+    "Repository",
+    "Commit",
+    "Pull request"
+   ],
+   "answer": 2,
+   "explain_ru": "Commit — снимок с сообщением."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Git fundamentals",
+   "q": "An independent line of development for one task is a:",
+   "options": [
+    "Commit",
+    "Issue",
+    "Tag",
+    "Branch"
+   ],
+   "answer": 3,
+   "explain_ru": "Branch — независимая линия разработки."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Git fundamentals",
+   "q": "A proposed change with a diff, checks and a review conversation is a:",
+   "options": [
+    "Pull request",
+    "Commit",
+    "Repository",
+    "Label"
+   ],
+   "answer": 0,
+   "explain_ru": "Pull request — предложение изменения + diff + checks + обсуждение."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Issue tracking",
+   "q": "According to the practice, when should you create an issue?",
+   "options": [
+    "After merging the pull request",
+    "Before changing code",
+    "Only when tests fail in production",
+    "Never; commits are enough"
+   ],
+   "answer": 1,
+   "explain_ru": "«Create an issue before changing code»."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Merge gates",
+   "q": "A pull request has been reviewed, but the required tests fail. What should the team do?",
+   "options": [
+    "Merge anyway, because a human has already reviewed it",
+    "Close the PR and delete the branch to start over",
+    "Leave the PR open, document the blocker and do not merge",
+    "Push the fix directly to main to skip the failing gate"
+   ],
+   "answer": 2,
+   "explain_ru": "«If checks fail, leave PR open and document the blocker»; при провале gate — NO MERGE и следующие шаги."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Merge gates",
+   "q": "An author opens a PR and wants to approve it themselves to save time. According to the practice, what is correct?",
+   "options": [
+    "Self-approval is fine if tests pass",
+    "Self-approval is fine for small diffs",
+    "An AI review can replace the human approval",
+    "Request review from a teammate; do not self-approve"
+   ],
+   "answer": 3,
+   "explain_ru": "«Request review from a teammate; do not self-approve». Human reviewer должен одобрить до merge."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Git fundamentals",
+   "q": "A student finished the fix on branch fix/duration-feedback. Where should the change be pushed?",
+   "options": [
+    "To the feature branch, then a PR into main",
+    "Directly to main, since the fix is small",
+    "To a ZIP archive attached to the issue",
+    "To the production server for a quick check"
+   ],
+   "answer": 0,
+   "explain_ru": "«Push the branch; do not push directly to main»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Merge gates",
+   "q": "Which is the correct order of the collaboration cycle in the evidence matrix?",
+   "options": [
+    "Commit → issue → PR → branch → test result → reviewer",
+    "Issue → branch → commit → pull request → reviewer → test result",
+    "PR → issue → commit → branch → reviewer → test result",
+    "Branch → PR → issue → commit → test result → reviewer"
+   ],
+   "answer": 1,
+   "explain_ru": "Evidence matrix: Issue → branch → commit → pull request → reviewer → test result."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Code review checklist",
+   "q": "'Small diff, readable names and clear documentation' belongs to which item of the code review checklist?",
+   "options": [
+    "Correctness",
+    "Security",
+    "Maintainability",
+    "Evidence"
+   ],
+   "answer": 2,
+   "explain_ru": "Maintainability. Correctness — решает ли issue; Security — credentials, ввод, права; Evidence — комментарии и решение."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Merge gates",
+   "q": "You design a background-agent task for Issue #2. Which action must be FORBIDDEN?",
+   "options": [
+    "Inspecting the repository and reading the issue",
+    "Running local tests and the linter in the sandbox",
+    "Returning a diff and test output for human review",
+    "Merging directly into main and accessing production"
+   ],
+   "answer": 3,
+   "explain_ru": "Запрещены секреты, production access, deploy и прямые merge в main. Остальное — разрешено."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Why background agents",
+   "q": "What is the main reason background agents bring large efficiency gains?",
+   "options": [
+    "Spawning many concurrent tasks in asynchronous contexts — massive parallelism",
+    "Using larger models than in-editor assistants, so each task is solved faster",
+    "Removing the need for tests, since the agent verifies changes by reading them",
+    "Making no mistakes, so their pull requests can be merged without any review"
+   ],
+   "answer": 0,
+   "explain_ru": "Ключ — massive parallelism (2x+), а не безошибочность."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Code review checklist",
+   "q": "During the simulated AI-agent review, an AI finding has not been independently verified. What should you do?",
+   "options": [
+    "Accept it as confirmed, because AI reviewers are accurate on small diffs",
+    "Classify it and verify it against code or reproducible tests before accepting",
+    "Close the PR and ask the AI to open a new one with the fix applied",
+    "Merge the PR now and fix the finding later if it turns out to be real"
+   ],
+   "answer": 1,
+   "explain_ru": "«Never accept an AI claim without independent verification»; классификация confirmed / unverified / unsupported."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Background agent platform",
+   "q": "Choose THREE components of a background agent platform.",
+   "options": [
+    "Ephemeral, reproducible dev environment",
+    "The developer's laptop must stay powered on",
+    "Access to codebase, services, build system, docs, logs and metrics",
+    "Building, linting, running tests and pushing handled implicitly",
+    "Unlimited write access to production databases"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Компоненты из лекции; production-данные — только read-only."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "End of localhost",
+   "q": "Choose TWO benefits listed under 'End of Localhost'.",
+   "options": [
+    "Everything is reproducible and controllable",
+    "Works only on the developer's machine",
+    "'Infinitely' parallelizable",
+    "Requires manual dependency setup"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Benefits: нет 'works on my machine', воспроизводимо, тесты на выделенных инстансах, бесконечный параллелизм."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Sandbox uses",
+   "q": "Choose THREE reasons to use sandboxes, according to the lecture.",
+   "options": [
+    "Run untrusted code safely",
+    "Bypass authentication",
+    "Give agents a Linux workspace",
+    "Store production passwords in plain text",
+    "Test applications in isolation"
+   ],
+   "answer": [
+    0,
+    2,
+    4
+   ],
+   "explain_ru": "Uses: run untrusted code safely, Linux workspace, control network & credentials, test in isolation."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Meta skills for multi-agent orchestration",
+   "q": "Choose THREE meta skills for multi-agent orchestration.",
+   "options": [
+    "Delegation & multi-threading",
+    "Avoid reading the agents' output",
+    "Planning, scoping, architecting",
+    "Code/plan reading",
+    "Start with 50 agents at once"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Плюс build up to multi-agent iteratively — поэтому «сразу 50» неверно."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Issue tracking",
+   "q": "Choose TWO practices for issue tracking.",
+   "options": [
+    "Include a clear problem, reproduction steps and acceptance criteria",
+    "Never link pull requests to issues",
+    "Assign an owner and use labels or a board",
+    "Create the issue only after merging"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Issue: проблема, шаги, AC, владелец, labels/board, связь с веткой/коммитами/PR; создаётся ДО изменения кода."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Agent teams",
+   "q": "In the practice's multi-agent review, choose THREE reviewer roles.",
+   "options": [
+    "Security reviewer",
+    "Marketing reviewer",
+    "Performance reviewer",
+    "Test reviewer",
+    "Legal reviewer"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Security, performance и test reviewer; находки объединяются и проверяются."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Merge gates",
+   "q": "Choose THREE conditions from the review decision checklist that must hold before merging.",
+   "options": [
+    "Issue is clear and linked to the PR",
+    "The AI reviewer merges automatically",
+    "Required tests pass and evidence is visible",
+    "Human reviewer approves before merge",
+    "The diff includes unrelated refactoring"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Также: diff сфокусирован, без секретов; вопросы ревьюера отвечены."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Background agent",
+   "q": "A background agent requires you to steer it turn by turn on your local machine.",
+   "answer": false,
+   "explain_ru": "Неверно: его запускают и проверяют позже; turn-by-turn — это in-editor режим."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Background agent",
+   "q": "Background agents can be kicked off from a laptop and their results checked from a phone.",
+   "answer": true,
+   "explain_ru": "Верно: среда полностью отвязана от устройства."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Merge gates",
+   "q": "With background agents, review and approval are no longer needed before merging or deploying.",
+   "answer": false,
+   "explain_ru": "Неверно: «Review and approval remain essential before merging or deploying»."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Git fundamentals",
+   "q": "Branches isolate work, and pull requests enable discussion and review.",
+   "answer": true,
+   "explain_ru": "Верно — из слайда «Why teams need a workflow»."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Multi-agent patterns",
+   "q": "Multi-agent patterns rely on one overloaded agent doing all the tasks.",
+   "answer": false,
+   "explain_ru": "Неверно: они как раз заменяют одного перегруженного агента специализированными."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Git fundamentals",
+   "q": "A .gitignore file should be used to exclude secrets and generated files from the repository.",
+   "answer": true,
+   "explain_ru": "Верно — Task #01 практики #13."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Merge gates",
+   "q": "It is acceptable to invent test results for steps that were not completed if the PR is small.",
+   "answer": false,
+   "explain_ru": "Неверно: «Do not invent results for steps that were not completed»."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Sandbox providers",
+   "q": "Each E2B sandbox runs as a lightweight Firecracker microVM.",
+   "answer": true,
+   "explain_ru": "Верно — по описанию E2B в лекции."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Git fundamentals",
+   "q": "Match each Git concept with its definition.",
+   "pairs": [
+    [
+     "Repository",
+     "Tracked project and commit history"
+    ],
+    [
+     "Commit",
+     "Snapshot with a meaningful message"
+    ],
+    [
+     "Branch",
+     "Independent line of development for one task"
+    ],
+    [
+     "Pull request",
+     "Proposed change, diff, checks and review conversation"
+    ]
+   ],
+   "explain_ru": "Git fundamentals из практики #13."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Sandbox providers",
+   "q": "Match each sandbox provider with its description.",
+   "pairs": [
+    [
+     "Coder",
+     "Self-hosted cloud dev environments on your own cloud or on-premises"
+    ],
+    [
+     "Vercel Sandbox",
+     "Isolated Linux microVMs with Drives and network control"
+    ],
+    [
+     "E2B",
+     "Open-source runtime; each sandbox is a Firecracker microVM"
+    ],
+    [
+     "Modal",
+     "Serverless platform for scaling AI apps and GPUs"
+    ],
+    [
+     "Daytona",
+     "Fast-starting isolated sandboxes for AI-generated code"
+    ]
+   ],
+   "explain_ru": "Провайдеры песочниц из лекции #13."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Agent teams",
+   "q": "Match each reviewer role with its focus.",
+   "pairs": [
+    [
+     "Security reviewer",
+     "Permissions, secrets and input risks"
+    ],
+    [
+     "Performance reviewer",
+     "Unnecessary work and regressions"
+    ],
+    [
+     "Test reviewer",
+     "Missing cases and weak assertions"
+    ]
+   ],
+   "explain_ru": "Роли мультиагентного ревью из практики #13."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Code review checklist",
+   "q": "Match each checklist item with its question.",
+   "pairs": [
+    [
+     "Correctness",
+     "Does the change satisfy the issue?"
+    ],
+    [
+     "Tests",
+     "Do existing and new cases pass?"
+    ],
+    [
+     "Security",
+     "No credentials, unsafe input handling or excessive permissions?"
+    ],
+    [
+     "Maintainability",
+     "Small diff, readable names, clear documentation?"
+    ],
+    [
+     "Evidence",
+     "Reviewer comments, author responses and final decision recorded?"
+    ]
+   ],
+   "explain_ru": "Code review checklist практики #13."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Generator-verifier and smart friend",
+   "q": "Match each multi-agent pattern with its description.",
+   "pairs": [
+    [
+     "Agent teams",
+     "Several teammates investigate or review in parallel and report findings"
+    ],
+    [
+     "Generator-verifier",
+     "One agent produces output, another checks it"
+    ],
+    [
+     "Primary model with smart friend",
+     "Main model consults a stronger model for hard parts"
+    ]
+   ],
+   "explain_ru": "Паттерны с лекции #13."
+  }
+ ]
+}

@@ -1,0 +1,1133 @@
+{
+ "id": "SE01",
+ "subject": "SE",
+ "n": 1,
+ "title_ru": "Введение в программную инженерию и программные процессы",
+ "title_en": "Introduction to Software Engineering & Software Processes",
+ "source": "Lesson #01 Lecture + Practice (Sommerville ch. 1–2; Assignment #01 exercises 1.1–1.10)",
+ "summary_ru": "Урок отвечает на вопрос «что такое программная инженерия» и «как вообще организуется разработка ПО». Первая часть (глава 1): определение SE, стоимость ПО (сопровождение дороже разработки), generic и customized продукты, 4 атрибута хорошего ПО, 8 типов приложений и этика (4 проблемы + 8 принципов кодекса ACM/IEEE). Вторая часть (глава 2): программный процесс, 4 фундаментальные активности, три модели процесса (Waterfall, Incremental, Integration and configuration), как справляться с изменениями (prototyping, incremental delivery) и улучшение процесса. На практике сравнивали ручное программирование, AI-assisted coding и vibe coding. Для экзамена важнее всего списки и сравнение моделей процесса.",
+ "exam_focus_ru": [
+  "Определение software engineering и его отличие от computer science и system engineering",
+  "4 атрибута хорошего ПО: acceptability, dependability and security, efficiency, maintainability — и что каждый значит",
+  "Generic vs customized software: кто владеет спецификацией",
+  "4 фундаментальные активности процесса: specification, development (design & implementation), validation, evolution",
+  "Waterfall (5 фаз по порядку), Incremental development, Integration and configuration — когда какую модель выбрать",
+  "Prototyping и incremental delivery как способы справляться с изменениями; этика (confidentiality, competence, IP rights, computer misuse)"
+ ],
+ "topics": [
+  {
+   "term": "Software engineering",
+   "kid_ru": "Написать одну программу для себя — как построить шалаш во дворе. А программная инженерия — это как строить многоэтажный дом: нужен план, чертежи, проверка, команда и ремонт потом много лет.",
+   "tech_ru": "Software engineering — инженерная дисциплина, охватывающая ВСЕ аспекты производства ПО: от ранних этапов спецификации системы до сопровождения системы после ввода в эксплуатацию. Она занимается теориями, методами и инструментами профессиональной разработки, а также экономически эффективной (cost-effective) разработкой. Профессиональное ПО — это не только программы, но и документация и конфигурационные данные.",
+   "en": "Software engineering is an engineering discipline that is concerned with all aspects of software production from the early stages of system specification through to maintaining the system after it has gone into use.",
+   "asked_as": [
+    "Which of the following best defines software engineering?",
+    "Software engineering is concerned with ___",
+    "Software engineering covers which stages of software production?",
+    "What is the difference between software engineering and computer science?"
+   ],
+   "trap_ru": "SE — это не «только программирование» и не только разработка до релиза: в определении явно есть «through to maintaining the system after it has gone into use». Computer science — теория и основы; SE — практика создания и поставки полезного ПО; system engineering шире SE (включает железо и процессы).",
+   "example_ru": "Smart Campus: SE включает сбор требований от студентов, проект, код, тесты, внедрение и годы исправлений и доработок после запуска."
+  },
+  {
+   "term": "Software costs",
+   "kid_ru": "Купить машину — это одна сумма, а заправлять, чинить и менять шины годами — часто выходит дороже самой машины. С программами так же: поддерживать дороже, чем написать.",
+   "tech_ru": "Стоимость ПО часто доминирует в стоимости компьютерной системы (ПО на ПК часто дороже железа). Сопровождать ПО дороже, чем разрабатывать: для долгоживущих систем затраты на сопровождение могут в несколько раз превышать затраты на разработку. Поэтому SE заботится об экономичной разработке. Причины провалов проектов по лекции: рост сложности систем и неиспользование методов программной инженерии.",
+   "en": "Software costs often dominate computer system costs. Software costs more to maintain than it does to develop; for systems with a long life, maintenance costs may be several times development costs.",
+   "asked_as": [
+    "Which statement about software costs is TRUE?",
+    "For long-lifetime systems, which costs are usually the highest?",
+    "Why is it usually cheaper in the long run to use software engineering methods?",
+    "What are the two main reasons for software project failures?"
+   ],
+   "trap_ru": "Ловушка: «разработка — самая дорогая часть». Нет — для долгоживущих систем дороже всего сопровождение (maintenance). И быстрое написание кода (в т.ч. с AI) не означает меньшую общую стоимость за жизнь системы.",
+   "example_ru": "Банковскую систему пишут 2 года, а сопровождают 20 лет — суммарно сопровождение обходится в разы дороже."
+  },
+  {
+   "term": "Generic vs customized software products",
+   "kid_ru": "Generic — это куртка из магазина: сшита для всех, размер выбираешь из готовых. Customized — это костюм у портного: шьют именно по твоим меркам, и ты говоришь, каким он должен быть.",
+   "tech_ru": "Generic products — автономные системы, которые продаются любому покупателю на рынке (офисные пакеты, графические редакторы, CAD, системы записи к стоматологу). Customized (bespoke) products — ПО, заказанное конкретным клиентом под его нужды (системы управления, air traffic control). Главное отличие: у generic спецификацию (что делает ПО и как меняется) контролирует РАЗРАБОТЧИК; у customized — ЗАКАЗЧИК.",
+   "en": "Generic products: stand-alone systems sold to any customer; the specification is owned by the software developer. Customized products: software commissioned by a specific customer; the specification is owned by the customer.",
+   "asked_as": [
+    "What is the most important difference between generic and custom software development?",
+    "Who owns the specification of a generic software product?",
+    "Which of the following is an example of a customized software product?",
+    "Users of generic software products have little control over ___"
+   ],
+   "trap_ru": "Путают, кто владеет спецификацией. Generic → разработчик (пользователь не может требовать изменения). Custom → заказчик. Ловушка: «generic = бесплатное/открытое» — нет, речь о том, для кого делается продукт.",
+   "example_ru": "Microsoft Excel — generic; система учёта зарплаты, написанная по заказу IQRA, — customized."
+  },
+  {
+   "term": "Essential attributes of good software",
+   "kid_ru": "Хороший велосипед: на нём удобно и понятно ездить (acceptability), он не ломается и его не угонят (dependability and security), он лёгкий и не требует лишних сил (efficiency), его легко чинить и улучшать (maintainability).",
+   "tech_ru": "Четыре атрибута: 1) Acceptability — ПО приемлемо для своих пользователей: понятно, удобно, совместимо с другими их системами. 2) Dependability and security — надёжность, защищённость, безопасность; сбой не должен причинять физического или экономического ущерба, злоумышленники не должны получать доступ. 3) Efficiency — не тратит впустую ресурсы (память, процессор): отзывчивость, время обработки, использование ресурсов. 4) Maintainability — ПО можно развивать под меняющиеся нужды клиентов.",
+   "en": "Essential attributes of good software: Acceptability, Dependability and security, Efficiency, Maintainability.",
+   "asked_as": [
+    "Which of the following is NOT one of the essential attributes of good software?",
+    "Software should not make wasteful use of system resources. This attribute is called ___",
+    "The ability of software to evolve to meet the changing needs of customers is called ___",
+    "Software must be understandable, usable and compatible with other systems that users use. Which attribute is this?"
+   ],
+   "trap_ru": "Ловушки: «Portability», «Scalability», «Low cost» — НЕ входят в список четырёх. Maintainability ≠ dependability: первое про возможность изменять, второе про надёжность и безопасность. Usability входит в acceptability.",
+   "example_ru": "Kaspi-приложение: понятный интерфейс (acceptability), деньги не пропадают (dependability & security), быстро открывается (efficiency), каждую неделю новые функции (maintainability)."
+  },
+  {
+   "term": "Application types (software engineering diversity)",
+   "kid_ru": "Как транспорт бывает разный — самокат, автобус, самолёт, — и каждый строят по-своему, так и программы бывают разных типов, и для каждого нужны свои инженерные приёмы.",
+   "tech_ru": "8 типов приложений: Stand-alone applications (работают на локальном компьютере, сеть не нужна); Interactive transaction-based applications (выполняются на удалённом компьютере, пользователи заходят со своих устройств — веб-приложения, e-commerce); Embedded control systems (управляют аппаратурой, самый многочисленный тип); Batch processing systems (обрабатывают данные большими пачками — начисление зарплаты, счета); Entertainment systems (игры); Systems for modeling and simulation (моделирование физических процессов учёными); Data collection and analysis systems (собирают данные с датчиков); Systems of systems (составлены из других программных систем). Разные типы требуют разных техник, но фундаментальные принципы (process, dependability, requirements management, reuse) применимы ко всем.",
+   "en": "Application types: stand-alone, interactive transaction-based, embedded control, batch processing, entertainment, modeling and simulation, data collection and analysis, systems of systems.",
+   "asked_as": [
+    "Software that controls a car's anti-lock braking system is an example of ___",
+    "A payroll system that processes salaries once a month is a ___ system",
+    "Which application type executes on a remote computer and is accessed by users from their own PCs?",
+    "Which of the following is NOT an application type listed by Sommerville?"
+   ],
+   "trap_ru": "Batch processing (пакетная, периодическая обработка больших объёмов) путают с transaction-based (интерактивная, запрос пользователя → ответ). Embedded — внутри устройства. Systems of systems — система из нескольких систем, а не просто «большая система».",
+   "example_ru": "Интернет-магазин — interactive transaction-based; прошивка микроволновки — embedded; ночное начисление процентов в банке — batch processing; метеостанция с датчиками — data collection."
+  },
+  {
+   "term": "Internet software engineering",
+   "kid_ru": "Раньше игру покупали на диске и ставили на свой компьютер. Теперь открываешь браузер — и всё работает «из облака», как вода из крана, а не из своего колодца.",
+   "tech_ru": "Веб стал платформой для запуска приложений; организации всё чаще разрабатывают веб-системы вместо локальных. Cloud computing — приложения работают удалённо в «облаке», пользователи не покупают ПО, а платят за использование. Веб-системы строятся на повторном использовании (reuse) и разрабатываются инкрементно. Тезис лекции: «In the future, every company will become a software company».",
+   "en": "The web is the platform for running applications, and organizations are increasingly developing web-based systems rather than local systems. Cloud computing is an approach to the provision of computer services where applications run remotely on the cloud.",
+   "asked_as": [
+    "According to the lecture, organizations are increasingly developing ___ systems rather than local systems",
+    "In cloud computing, users typically ___",
+    "Which approach is dominant for web-based systems development?"
+   ],
+   "trap_ru": "Cloud ≠ «программа хранится на флешке». В облаке приложение работает на удалённых серверах, пользователь обычно платит за использование (подписка), а не покупает ПО.",
+   "example_ru": "Google Docs, Kaspi, Smart Campus как веб-приложение — всё это internet software."
+  },
+  {
+   "term": "Software engineering ethics",
+   "kid_ru": "Если ты врач, ты не рассказываешь чужие секреты, не лечишь то, чего не умеешь, не воруешь чужие рецепты и не используешь знания во вред. Программист-профессионал обязан делать то же самое.",
+   "tech_ru": "Четыре проблемы профессиональной ответственности: Confidentiality — уважать конфиденциальность работодателя и клиентов, даже без подписанного соглашения; Competence — не преувеличивать свой уровень и не браться за работу вне своей компетенции; Intellectual property rights — знать законы о патентах и авторском праве и защищать ИС работодателя и клиентов; Computer misuse — не использовать навыки для злоупотребления чужими компьютерами (от игр на рабочем ПК до распространения вирусов). Кодекс ACM/IEEE-CS (короткая версия) — 8 принципов: Public, Client and employer, Product, Judgment, Management, Profession, Colleagues, Self.",
+   "en": "Issues of professional responsibility: Confidentiality, Competence, Intellectual property rights, Computer misuse. The ACM/IEEE-CS Code of Ethics has eight principles: Public, Client and Employer, Product, Judgment, Management, Profession, Colleagues, Self.",
+   "asked_as": [
+    "Which of the following is NOT one of the issues of professional responsibility?",
+    "An engineer knowingly accepts work outside his skills. Which ethical principle is violated?",
+    "Engineers should respect the privacy of their employers or clients even if no formal agreement has been signed. This describes ___",
+    "How many principles are in the short version of the ACM/IEEE Software Engineering Code of Ethics?"
+   ],
+   "trap_ru": "Confidentiality действует ДАЖЕ без формального договора. Competence — про то, чтобы не браться за работу не по силам, а не про «быть самым умным». Computer misuse включает и мелочи (игры на рабочем компьютере). В кодексе ACM/IEEE именно 8 принципов, первый — PUBLIC (общественный интерес).",
+   "example_ru": "Разработчик Smart Campus не должен выкладывать оценки студентов в открытый доступ (confidentiality) и не должен копировать закрытый код другой компании (IP rights)."
+  },
+  {
+   "term": "Software process and software process models",
+   "kid_ru": "Рецепт торта — это процесс: шаги в определённом порядке. А «модель процесса» — это общий стиль готовки: можно всё сделать строго по порядку, можно печь по одному коржу и пробовать, а можно купить готовые коржи и собрать торт.",
+   "tech_ru": "Software process — набор связанных активностей, ведущих к созданию программной системы. Software process model (process paradigm) — упрощённое, абстрактное, высокоуровневое описание процесса, используемое для объяснения разных подходов к разработке. Три общие (generic) модели: Waterfall model, Incremental development, Integration and configuration. На практике большие системы часто комбинируют элементы разных моделей. Процессы бывают plan-driven (всё спланировано заранее) и agile (планирование инкрементное).",
+   "en": "A software process is a set of related activities that leads to the production of a software system. Generic process models are high-level, abstract descriptions of software processes that can be used to explain different approaches to software development.",
+   "asked_as": [
+    "A set of related activities that leads to the production of a software system is called ___",
+    "Which of the following is NOT one of the generic software process models?",
+    "Generic software process models are ___",
+    "Which three generic process models are discussed in the lecture?"
+   ],
+   "trap_ru": "Модель процесса — это абстракция, а не подробная инструкция конкретной компании. Scrum и XP — это agile-методы, а не одна из трёх generic моделей Sommerville (Waterfall, Incremental, Integration and configuration). Spiral model тоже не входит в эти три.",
+   "example_ru": "Команда Smart Campus может выбрать Incremental development: каждые две недели выпускать новую часть функций."
+  },
+  {
+   "term": "Four fundamental software engineering activities",
+   "kid_ru": "Чтобы построить домик на дереве: 1) решить, каким он будет (specification), 2) построить (development), 3) проверить, что не развалится и нравится детям (validation), 4) со временем достраивать и чинить (evolution).",
+   "tech_ru": "1) Software specification — определить функциональность ПО и ограничения на его работу. 2) Software development (design and implementation) — произвести ПО, соответствующее спецификации. 3) Software validation — проверить, что ПО делает то, что хочет заказчик. 4) Software evolution — ПО должно развиваться под меняющиеся нужды заказчика. На слайде лекции четвёртая активность подписана как «Software Evaluation», но по книге это Evolution (развитие, изменение).",
+   "en": "Four fundamental activities: software specification, software development (design and implementation), software validation, software evolution.",
+   "asked_as": [
+    "Which of the following is NOT a fundamental software engineering activity?",
+    "The functionality of the software and constraints on its operation must be defined. Which activity is this?",
+    "The software must be checked to ensure that it does what the customer wants. This is ___",
+    "The software must change to meet changing customer needs. This activity is called ___"
+   ],
+   "trap_ru": "Validation (делает ли то, что хочет заказчик) ≠ specification (определить, что делать). Evolution — это изменение ПО, а не «оценка». «Software marketing», «software procurement» — НЕ фундаментальные активности.",
+   "example_ru": "Smart Campus: решили, что студент бронирует аудиторию (specification) → написали код (development) → протестировали со студентами (validation) → через год добавили бронирование спортзала (evolution)."
+  },
+  {
+   "term": "Waterfall model",
+   "kid_ru": "Как водопад: вода течёт только вниз. Сначала полностью дорисовываешь чертёж, потом строишь, потом проверяешь. Вернуться назад сложно и дорого.",
+   "tech_ru": "Plan-driven модель: фазы выполняются последовательно, следующая начинается после завершения (подписания документов) предыдущей. 5 фаз: 1) Requirements analysis and definition; 2) System and software design; 3) Implementation and unit testing; 4) Integration and system testing; 5) Operation and maintenance. Главная проблема — негибкое разбиение на этапы, трудно реагировать на изменения требований. Подходит, когда требования хорошо понятны и стабильны: embedded-системы (железо не меняется), критические системы (нужен полный анализ безопасности), большие системы, разрабатываемые несколькими компаниями.",
+   "en": "Waterfall model: a plan-driven model with separate and distinct phases of specification and development: requirements analysis and definition; system and software design; implementation and unit testing; integration and system testing; operation and maintenance.",
+   "asked_as": [
+    "Which is the correct order of phases in the waterfall model?",
+    "The main drawback of the waterfall model is ___",
+    "In which situation is the waterfall model most appropriate?",
+    "Unit testing in the waterfall model takes place during which phase?"
+   ],
+   "trap_ru": "Unit testing — в фазе 3 (Implementation and unit testing), а integration/system testing — в фазе 4. Waterfall подходит НЕ для проектов с часто меняющимися требованиями. Самая длинная фаза жизненного цикла обычно — Operation and maintenance.",
+   "example_ru": "Программа для кардиостимулятора: требования жёстко фиксированы, нужен полный анализ безопасности — waterfall уместен."
+  },
+  {
+   "term": "Incremental development",
+   "kid_ru": "Как рисовать картину слоями: сначала набросок, показываешь маме, она говорит «добавь солнце» — добавляешь, потом цвет, потом детали. Каждый раз уже есть что показать.",
+   "tech_ru": "Спецификация, разработка и валидация переплетаются (interleaved). Система разрабатывается как серия версий (increments), каждая добавляет функциональность к предыдущей. Может быть plan-driven, agile или смешанной. Плюсы: дешевле вносить изменения требований (меньше переделывать анализ и документацию), проще получить отзыв заказчика о работающем ПО, быстрее поставка полезного ПО. Минусы: процесс плохо виден менеджерам (нет документов на каждую версию), структура системы деградирует при добавлении инкрементов, если не тратить время на рефакторинг.",
+   "en": "Incremental development: specification, development and validation are interleaved. The system is developed as a series of versions (increments), with each version adding functionality to the previous version.",
+   "asked_as": [
+    "In which process model are specification, development and validation interleaved?",
+    "Which is a benefit of incremental development compared with the waterfall model?",
+    "Which is a problem of incremental development?",
+    "A team develops a system as a series of versions, each adding functionality. Which model is this?"
+   ],
+   "trap_ru": "Проблемы incremental: процесс не виден (not visible) и структура деградирует — а НЕ «высокая стоимость изменений» (это проблема waterfall). Incremental development (как разрабатывают) ≠ incremental delivery (как поставляют заказчику в эксплуатацию).",
+   "example_ru": "Smart Campus: версия 1 — просмотр расписания, версия 2 — бронирование аудиторий, версия 3 — уведомления."
+  },
+  {
+   "term": "Integration and configuration (reuse-oriented software engineering)",
+   "kid_ru": "Вместо того чтобы печь торт с нуля, покупаешь готовые коржи и крем, а сам только собираешь и украшаешь. Быстрее и дешевле, но торт будет немного не таким, как мечтал.",
+   "tech_ru": "Модель, основанная на повторном использовании: система собирается из существующих компонентов или конфигурируемых прикладных систем (COTS, application systems). Этапы: requirements specification → software discovery and evaluation → requirements refinement → application system configuration / component adaptation and integration. Виды переиспользуемого ПО: stand-alone application systems, наборы объектов/компонентов (пакеты), web services. Плюсы: меньше стоимость и риск, быстрее поставка. Минусы: неизбежны компромиссы в требованиях (система может не совсем соответствовать реальным нуждам), теряется контроль над эволюцией переиспользуемых элементов.",
+   "en": "Integration and configuration: the system is assembled from existing configurable components or application systems; it relies on software reuse.",
+   "asked_as": [
+    "Which process model is based on the reuse of existing components or application systems?",
+    "A main disadvantage of the integration and configuration approach is ___",
+    "A company builds its system by configuring an off-the-shelf ERP package. Which process model are they following?"
+   ],
+   "trap_ru": "Минусы reuse: компромиссы в требованиях и потеря контроля над эволюцией компонентов (обновления делает чужой вендор). Не путать с incremental: тут главное — reuse, а не версии.",
+   "example_ru": "Школа строит LMS на базе Moodle: настраивает готовую систему и подключает плагины вместо написания с нуля."
+  },
+  {
+   "term": "Software design and implementation",
+   "kid_ru": "Сначала архитектор рисует план дома (design), потом строители кладут кирпичи (implementation). Дизайн — это план комнат, труб, дверей и того, какие готовые окна купить.",
+   "tech_ru": "Процесс превращения спецификации в исполняемую систему. Design — описание структуры ПО, моделей данных, интерфейсов между компонентами. Implementation — превращение дизайна в программу. Активности проектирования по лекции: Architectural design (общая структура, основные компоненты/подсистемы и их связи), Database design (структуры данных и их представление в БД), Interface design (интерфейсы между компонентами), Component selection and design (поиск переиспользуемых компонентов или проектирование новых). Тестирование и отладка (debugging) часто переплетаются с программированием.",
+   "en": "Software design and implementation converts a system specification into an executable system. Design activities: architectural design, database design, interface design, component selection and design.",
+   "asked_as": [
+    "Which of the following is NOT a design activity?",
+    "Identifying the overall structure of the system, the principal components and their relationships is ___",
+    "Designing the system data structures and how they are represented in a database is called ___"
+   ],
+   "trap_ru": "Interface design — это интерфейсы МЕЖДУ КОМПОНЕНТАМИ, а не только UI экрана. Requirements elicitation — не дизайн-активность, это specification.",
+   "example_ru": "Smart Campus: решили, что будет веб-клиент + сервер + БД (architectural), таблицы Rooms и Bookings (database), API между фронтом и бэком (interface), выбрали готовый модуль авторизации (component selection)."
+  },
+  {
+   "term": "Software validation",
+   "kid_ru": "Перед тем как отдать торт гостям, пробуешь каждый слой (component), потом весь торт (system), а потом дают попробовать имениннику (acceptance) — нравится ли ему.",
+   "tech_ru": "Verification and validation (V&V) показывает, что система соответствует спецификации и требованиям заказчика. Основной метод — тестирование: Component (unit) testing — отдельные компоненты тестируются независимо; System testing — тестирование системы целиком, особенно emergent properties; Customer (acceptance) testing — тестирование на реальных данных заказчика, чтобы проверить, что система отвечает его нуждам. Также используются инспекции и ревью.",
+   "en": "Verification and validation (V&V) is intended to show that a system conforms to its specification and meets the requirements of the system customer. Testing stages: component testing, system testing, customer (acceptance) testing.",
+   "asked_as": [
+    "Testing with customer data to check that the system meets the customer's needs is called ___",
+    "What is the purpose of software validation?",
+    "Which testing stage tests individual components independently?"
+   ],
+   "trap_ru": "Verification: «правильно ли строим продукт» (соответствие спецификации). Validation: «тот ли продукт строим» (то, что хочет заказчик). Acceptance testing делает заказчик на своих данных — это не unit testing.",
+   "example_ru": "Smart Campus: тест функции проверки пересечения броней (component), тест всей системы (system), пилот с реальными студентами (acceptance)."
+  },
+  {
+   "term": "Prototyping (coping with change)",
+   "kid_ru": "Прежде чем шить платье, портной делает выкройку из бумаги и прикладывает к тебе. Это не платье, его потом выбросят, но сразу видно, что надо поменять.",
+   "tech_ru": "Изменения неизбежны, а переделка (rework) дорога. Два подхода: change anticipation (предвидеть изменения, например прототипом) и change tolerance (процесс устроен так, чтобы изменения стоили дёшево, например инкрементно). Prototype — начальная версия системы для демонстрации концепций и проверки вариантов дизайна. Используется в requirements engineering (выявление и проверка требований), в дизайне (проверка UI, вариантов решения), в тестировании. Этапы: определить цели прототипа → определить функциональность → разработать → оценить. Прототип может игнорировать нефункциональные требования; throw-away прототипы нужно выбрасывать, а не превращать в продукт (плохая структура, нет документации).",
+   "en": "A prototype is an initial version of a system used to demonstrate concepts and try out design options. Prototyping supports change anticipation in requirements engineering and design.",
+   "asked_as": [
+    "An initial version of a system used to demonstrate concepts and try out design options is a ___",
+    "Why should throw-away prototypes be discarded after development?",
+    "In which activities can a prototype be used?",
+    "Which approach to coping with change is prototyping an example of?"
+   ],
+   "trap_ru": "Прототип ≠ первая версия продукта. Throw-away прототип нельзя выпускать как продукт: в нём проигнорированы нефункциональные требования, нет документации, структура деградировала. Прототип помогает выявлять требования, а не заменяет их.",
+   "example_ru": "Кликабельный макет Smart Campus в Figma показали студентам — они сказали, что фильтр по корпусу нужен на первом экране."
+  },
+  {
+   "term": "Incremental delivery",
+   "kid_ru": "Строят мост: сначала открывают одну полосу, чтобы люди уже ездили, потом достраивают вторую и третью. Пользоваться можно сразу, не дожидаясь конца стройки.",
+   "tech_ru": "Вместо поставки системы целиком разработка и поставка разбиваются на инкременты, каждый реально вводится в эксплуатацию. Требования приоритизируются: самые важные — в первых инкрементах. После начала разработки инкремента его требования «замораживаются». Плюсы: заказчик получает ценность раньше; ранние инкременты работают как прототип; изменения по-прежнему относительно легко вносить; самые приоритетные сервисы тестируются больше всех. Проблемы: плохо подходит для замены существующей системы (пользователям нужна вся старая функциональность); трудно выделить общие базовые средства, нужные всем инкрементам; конфликт с моделями закупок, где нужна полная спецификация в контракте.",
+   "en": "Incremental delivery: the development and delivery is broken down into increments, with each increment delivering part of the required functionality. User requirements are prioritised and the highest priority requirements are included in early increments.",
+   "asked_as": [
+    "In incremental delivery, which requirements are included in the early increments?",
+    "Which of the following is an advantage of incremental delivery?",
+    "Which is a problem of incremental delivery?",
+    "The difference between incremental development and incremental delivery is ___"
+   ],
+   "trap_ru": "Incremental delivery — инкременты реально РАЗВОРАЧИВАЮТСЯ у пользователей; в incremental development инкремент может и не поставляться. В ранние инкременты идут самые ПРИОРИТЕТНЫЕ, а не самые простые требования.",
+   "example_ru": "Smart Campus сначала запустили только бронирование аудиторий (самое нужное) и студенты уже пользуются, пока команда делает уведомления."
+  },
+  {
+   "term": "Process improvement",
+   "kid_ru": "Спортсмен записывает свои тренировки, смотрит, где он теряет время, и меняет тренировку. Компании так же смотрят на свой способ разработки и улучшают его.",
+   "tech_ru": "Индустрия требует дешевле, лучше и быстрее, поэтому компании занимаются улучшением процессов. Process improvement — понимание существующих процессов и их изменение для повышения качества продукта и/или снижения затрат и времени разработки. Цикл: measure (измерить) → analyze (проанализировать) → change (изменить). Два подхода: process maturity approach (зрелость процесса, модель SEI CMMI: initial, managed, defined, quantitatively managed, optimizing) и agile approach (итеративная разработка, снижение накладных расходов).",
+   "en": "Process improvement means understanding existing processes and changing these processes to increase product quality and/or reduce costs and development time.",
+   "asked_as": [
+    "What does software process improvement mean?",
+    "Why do software companies turn to software process improvement?",
+    "Which are the stages of the process improvement cycle?"
+   ],
+   "trap_ru": "Process improvement — про улучшение ПРОЦЕССА (как работаем), а не про добавление функций в продукт. Цель — качество и/или снижение затрат и времени.",
+   "example_ru": "Команда заметила, что баги находят только перед релизом, измерила это, проанализировала и ввела автотесты при каждом коммите."
+  },
+  {
+   "term": "Manual coding vs AI-assisted coding vs vibe coding",
+   "kid_ru": "Manual — сам печёшь пирог по рецепту. AI-assisted — мама подсказывает и иногда месит тесто, но ты проверяешь. Vibe coding — говоришь роботу «хочу вкусный пирог» и почти не смотришь, что он туда положил.",
+   "tech_ru": "Manual coding — код пишется полностью человеком без AI. AI-assisted coding — разработчик использует AI-ассистента (ChatGPT, Claude, DeepSeek) для генерации частей кода, но сам ревьюит и тестирует. Vibe coding — приложение генерируется AI-платформой по описанию на естественном языке, человек почти не пишет и не читает код (на практике — Rocket AI App Builder). Главная мысль практики: AI ускоряет разработку, но инженер остаётся ответственным за корректность, тестирование, сопровождаемость и безопасность; результат нужно проверять и уметь объяснить изменения. Лекция: парадигма сместилась от написания кода к чтению кода.",
+   "en": "AI can speed up development, but software engineers remain responsible for correctness, testing, maintainability, and security.",
+   "asked_as": [
+    "According to Practice #01, who is responsible for the correctness of AI-generated code?",
+    "Generating a whole application from a natural-language description with little code review is called ___",
+    "Which statement reflects the main message of Practice #01?"
+   ],
+   "trap_ru": "Ловушка: «если AI сгенерировал код и он запустился — работа закончена». Нет: успешный запуск доказывает только поведение в этом запуске; нужны тесты, документация, план сопровождения. Ответственность всегда на инженере.",
+   "example_ru": "Программа анализа оценок студентов (average, highest, lowest, pass rate) — написана вручную, через ChatGPT и через Rocket, затем результаты сравнили."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software engineering",
+   "q": "Which of the following best defines software engineering?",
+   "options": [
+    "An engineering discipline concerned with all aspects of software production, from initial specification to maintenance after delivery",
+    "The activity of writing, compiling and debugging source code in a high-level programming language for a given platform",
+    "An engineering discipline concerned with all aspects of computer-based systems development, including hardware, software and process engineering",
+    "The study of the theories and methods that underlie computers and software systems, such as algorithms and computation theory"
+   ],
+   "answer": 0,
+   "explain_ru": "Определение Sommerville: все аспекты производства ПО — от спецификации до сопровождения. Алгоритмы и теория — это computer science. Только написание кода — это programming. Железо+ПО+процессы — это system engineering (шире SE)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Software engineering",
+   "q": "What is the main difference between computer science and software engineering?",
+   "options": [
+    "Computer science focuses on theory and fundamentals; software engineering is concerned with the practicalities of developing and delivering useful software",
+    "Computer science is concerned with hardware design and electronics; software engineering is concerned with all software-related work",
+    "Software engineering focuses on theory and fundamentals; computer science is concerned with the practicalities of delivering useful software",
+    "Software engineering is a branch of computer science that focuses mainly on programming languages, compilers and algorithm design"
+   ],
+   "answer": 0,
+   "explain_ru": "CS — теория и основы; SE — практическое создание и поставка полезного ПО. Вариант с переставленными ролями — ловушка. Железом занимается не CS, а скорее computer/system engineering. SE — не раздел CS про языки и компиляторы."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Software engineering",
+   "q": "Professional software consists only of the programs that have been developed and delivered to the customer.",
+   "answer": false,
+   "explain_ru": "Ложь. Профессиональное ПО — это программы + документация + конфигурационные данные (и тесты, инструкции, план сопровождения). Это вопрос из упражнения 1.1."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software costs",
+   "q": "For systems with a long life, which costs are usually the greatest?",
+   "options": [
+    "Hardware costs",
+    "Development costs",
+    "Requirements elicitation costs",
+    "Maintenance costs"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: сопровождать ПО дороже, чем разрабатывать; для долгоживущих систем затраты на сопровождение могут в несколько раз превышать затраты на разработку."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Software costs",
+   "q": "According to the lecture, which TWO are the main causes of software project failures?",
+   "options": [
+    "Using too many tests",
+    "Choosing open-source programming languages",
+    "Having too much documentation",
+    "Increasing system complexity",
+    "Failure to use software engineering methods"
+   ],
+   "answer": [
+    3,
+    4
+   ],
+   "explain_ru": "Слайд «Software project failures»: растущая сложность систем и неиспользование методов программной инженерии. Остальные варианты не названы причинами провалов."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Software costs",
+   "q": "A manager says: 'AI generates code faster, so the total cost of our system over its life will definitely be lower.' What is the best engineering response?",
+   "options": [
+    "Correct: coding is the most expensive phase of a system's life, so faster code generation directly reduces total cost",
+    "Correct: AI-generated code follows best practices by default, so later maintenance and evolution costs become negligible",
+    "Not necessarily: most life-cycle cost is maintenance and evolution, so code quality, tests and documentation matter more than coding speed",
+    "Incorrect: AI tools add licensing and training costs that always exceed the savings gained from faster coding"
+   ],
+   "answer": 2,
+   "explain_ru": "Основная стоимость долгоживущих систем — сопровождение и эволюция, а не кодирование. Быстро сгенерированный, но плохо структурированный и непротестированный код может увеличить общие затраты. AI-код не гарантирует лёгкого сопровождения, а утверждение, что AI всегда дороже, — неверный аргумент. Это тема упражнения 1.3."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Generic vs customized software products",
+   "q": "Who owns the specification of a generic software product?",
+   "options": [
+    "The customer who buys it",
+    "The end users collectively",
+    "The software developer",
+    "The government regulator"
+   ],
+   "answer": 2,
+   "explain_ru": "Generic: решения о спецификации и изменениях принимает разработчик. Customized: спецификацией владеет заказчик."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Generic vs customized software products",
+   "q": "Which of the following is an example of a customized (bespoke) software product?",
+   "options": [
+    "A word processor sold to any customer through retail stores",
+    "A mobile game distributed to the public through an app store",
+    "A graphics editing package licensed to many different companies",
+    "An air traffic control system ordered by a specific organization"
+   ],
+   "answer": 3,
+   "explain_ru": "Air traffic control заказан конкретной организацией — custom. Текстовый редактор, графический редактор и игра продаются всем — generic."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Generic vs customized software products",
+   "q": "What does the generic/custom difference mean in practice for users of generic software products?",
+   "options": [
+    "They can request any change, and the developer is obliged to implement it in the next release",
+    "They are responsible for maintaining and evolving the product after they purchase it",
+    "They own the source code and can define the product specification for future versions",
+    "They have little control over the software specification and must adapt to the developer's decisions"
+   ],
+   "answer": 3,
+   "explain_ru": "Пользователи generic-продукта не контролируют спецификацию: изменения решает разработчик, пользователь может только подстроиться (или выбрать другой продукт). Это упражнение 1.2."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Generic vs customized software products",
+   "q": "For customized software, the specification is usually developed and controlled by the organization that is buying the software.",
+   "answer": true,
+   "explain_ru": "Верно: в custom-продукте заказчик владеет спецификацией и решает, какие изменения нужны."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Essential attributes of good software",
+   "q": "Which of the following is NOT one of the four essential attributes of good software?",
+   "options": [
+    "Acceptability",
+    "Portability",
+    "Maintainability",
+    "Efficiency"
+   ],
+   "answer": 1,
+   "explain_ru": "Четыре атрибута: acceptability, dependability and security, efficiency, maintainability. Portability (переносимость) в этот список не входит."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Essential attributes of good software",
+   "q": "Software should not make wasteful use of system resources such as memory and processor cycles. This attribute is called ___.",
+   "options": [
+    "Efficiency",
+    "Dependability",
+    "Acceptability",
+    "Maintainability"
+   ],
+   "answer": 0,
+   "explain_ru": "Efficiency — не тратить ресурсы впустую: отзывчивость, время обработки, использование памяти. Dependability — надёжность, acceptability — удобство для пользователей, maintainability — возможность изменять."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Essential attributes of good software",
+   "q": "Software should be written so that it can evolve to meet the changing needs of customers. Which attribute is this?",
+   "options": [
+    "Acceptability",
+    "Maintainability",
+    "Efficiency",
+    "Dependability and security"
+   ],
+   "answer": 1,
+   "explain_ru": "Maintainability — способность развиваться под меняющиеся потребности. Это критично, потому что изменения неизбежны в меняющейся бизнес-среде."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Essential attributes of good software",
+   "q": "Software must be understandable, usable and compatible with other systems that its users use. Which attribute does this describe?",
+   "options": [
+    "Efficiency",
+    "Acceptability",
+    "Dependability",
+    "Maintainability"
+   ],
+   "answer": 1,
+   "explain_ru": "Acceptability — ПО приемлемо для своей группы пользователей: понятно, удобно, совместимо с их другими системами."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Essential attributes of good software",
+   "q": "Dependability and security means that a system failure should not cause physical or economic damage, and malicious users should not be able to access or damage the system.",
+   "answer": true,
+   "explain_ru": "Верно: dependability включает reliability, security, safety; сбой не должен причинять ущерба, злоумышленники не должны получать доступ."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Essential attributes of good software",
+   "q": "Match each attribute of good software with its description.",
+   "pairs": [
+    [
+     "Acceptability",
+     "Understandable, usable and compatible with the users' other systems"
+    ],
+    [
+     "Dependability and security",
+     "Failures do not cause physical or economic damage; malicious users cannot access the system"
+    ],
+    [
+     "Efficiency",
+     "No wasteful use of memory and processor cycles"
+    ],
+    [
+     "Maintainability",
+     "Can evolve to meet changing customer needs"
+    ]
+   ],
+   "explain_ru": "Запомни 4 атрибута по первым буквам: A-D-E-M (Acceptability, Dependability & security, Efficiency, Maintainability)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Application types (software engineering diversity)",
+   "q": "A system that processes the salaries of all employees once a month in one large run is an example of ___.",
+   "options": [
+    "Entertainment system",
+    "Batch processing system",
+    "Interactive transaction-based application",
+    "Data collection and analysis system"
+   ],
+   "answer": 1,
+   "explain_ru": "Batch processing: бизнес-системы, обрабатывающие данные большими пачками (зарплата, счета). Transaction-based — интерактивные запросы пользователей в реальном времени."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Application types (software engineering diversity)",
+   "q": "An e-commerce web site that runs on a remote server and is accessed by users from their own computers is a(n) ___.",
+   "options": [
+    "Interactive transaction-based application",
+    "Stand-alone application",
+    "Data collection and analytics system",
+    "Embedded control system"
+   ],
+   "answer": 0,
+   "explain_ru": "Interactive transaction-based: выполняется на удалённом компьютере, пользователи заходят со своих устройств (веб-приложения, e-commerce)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Application types (software engineering diversity)",
+   "q": "Choose THREE application types that are listed in the lecture (Sommerville).",
+   "options": [
+    "Systems of systems",
+    "Quantum computing systems",
+    "Data collection and analysis systems",
+    "Entertainment systems",
+    "Blockchain mining systems"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "8 типов: stand-alone, interactive transaction-based, embedded control, batch processing, entertainment, modeling and simulation, data collection and analysis, systems of systems. Quantum и blockchain в списке нет."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Application types (software engineering diversity)",
+   "q": "Match each system with its application type.",
+   "pairs": [
+    [
+     "Weather station collecting data from sensors",
+     "Data collection and analysis system"
+    ],
+    [
+     "Photo editor installed on a laptop",
+     "Stand-alone application"
+    ],
+    [
+     "Microwave oven controller",
+     "Embedded control system"
+    ],
+    [
+     "Monthly utility billing run",
+     "Batch processing system"
+    ]
+   ],
+   "explain_ru": "Датчики → data collection; работает локально без сети → stand-alone; управляет железом → embedded; периодическая обработка пачками → batch."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Application types (software engineering diversity)",
+   "q": "Fundamental software engineering principles such as process, dependability, requirements management and reuse apply to all types of software systems.",
+   "answer": true,
+   "explain_ru": "Верно (упражнение 1.6): техники различаются по типам систем, но эти фундаментальные принципы универсальны."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Internet software engineering",
+   "q": "According to the lecture, organizations are increasingly developing ___ systems rather than local systems.",
+   "options": [
+    "batch-based",
+    "embedded",
+    "web-based",
+    "stand-alone"
+   ],
+   "answer": 2,
+   "explain_ru": "Слайд: веб — платформа для приложений, организации всё больше разрабатывают web-based системы вместо локальных."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software engineering ethics",
+   "q": "Which of the following is NOT one of Sommerville's issues of professional responsibility?",
+   "options": [
+    "Profitability",
+    "Computer misuse",
+    "Confidentiality",
+    "Competence"
+   ],
+   "answer": 0,
+   "explain_ru": "Четыре проблемы: confidentiality, competence, intellectual property rights, computer misuse. Прибыльность — не этический принцип."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Software engineering ethics",
+   "q": "A developer knowingly accepts a contract to build a medical device controller although he has no experience with safety-critical systems. Which ethical issue is involved?",
+   "options": [
+    "Confidentiality",
+    "Computer misuse",
+    "Intellectual property rights",
+    "Competence"
+   ],
+   "answer": 3,
+   "explain_ru": "Competence: не преувеличивать свой уровень и не браться сознательно за работу вне своей компетенции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Software engineering ethics",
+   "q": "Engineers should respect the privacy of their employers or clients even if no formal agreement has been signed. This describes ___.",
+   "options": [
+    "Competence",
+    "Confidentiality",
+    "Computer misuse",
+    "Intellectual property rights"
+   ],
+   "answer": 1,
+   "explain_ru": "Confidentiality — уважать конфиденциальность независимо от того, подписано ли соглашение."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Software engineering ethics",
+   "q": "Computer misuse covers only serious crimes like spreading viruses; playing games on an employer's machine is not considered misuse.",
+   "answer": false,
+   "explain_ru": "Ложь. По Sommerville computer misuse варьируется от относительно безобидного (игры на машине работодателя) до серьёзного (распространение вирусов)."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Software engineering ethics",
+   "q": "Match each ethical issue with the situation it relates to.",
+   "pairs": [
+    [
+     "Confidentiality",
+     "Not revealing a client's business data to others"
+    ],
+    [
+     "Competence",
+     "Not accepting work outside your skills"
+    ],
+    [
+     "Intellectual property rights",
+     "Respecting patents and copyright of code"
+    ],
+    [
+     "Computer misuse",
+     "Not using technical skills to damage other people's computers"
+    ]
+   ],
+   "explain_ru": "Четыре этические проблемы профессиональной ответственности по главе 1."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software engineering ethics",
+   "q": "How many principles does the short version of the ACM/IEEE-CS Software Engineering Code of Ethics contain?",
+   "options": [
+    "Ten",
+    "Eight",
+    "Six",
+    "Four"
+   ],
+   "answer": 1,
+   "explain_ru": "Восемь: Public, Client and employer, Product, Judgment, Management, Profession, Colleagues, Self (задание 1.9 Assignment #01)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Software engineering ethics",
+   "q": "Which THREE are principles of the ACM/IEEE-CS Software Engineering Code of Ethics?",
+   "options": [
+    "Product",
+    "Profit",
+    "Colleagues",
+    "Public",
+    "Marketing"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Принципы: Public, Client and employer, Product, Judgment, Management, Profession, Colleagues, Self. Profit и Marketing среди них нет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software process and software process models",
+   "q": "A set of related activities that leads to the production of a software system is called a ___.",
+   "options": [
+    "software requirement",
+    "software architecture",
+    "software product",
+    "software process"
+   ],
+   "answer": 3,
+   "explain_ru": "Определение со слайда: «A software process is a set of related activities that leads to the production of a software system»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software process and software process models",
+   "q": "Which of the following is NOT one of the three generic process models discussed in the lecture?",
+   "options": [
+    "Scrum",
+    "Incremental development",
+    "Waterfall model",
+    "Integration and configuration"
+   ],
+   "answer": 0,
+   "explain_ru": "Три generic модели: Waterfall, Incremental development, Integration and configuration. Scrum — agile-метод управления проектом (урок 2)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Four fundamental software engineering activities",
+   "q": "Which of the following is NOT one of the four fundamental software engineering activities?",
+   "options": [
+    "Software marketing",
+    "Software evolution",
+    "Software specification",
+    "Software validation"
+   ],
+   "answer": 0,
+   "explain_ru": "Четыре активности: specification, development (design & implementation), validation, evolution. Маркетинг не входит."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Four fundamental software engineering activities",
+   "q": "'The functionality of the software and constraints on its operation must be defined.' Which activity is this?",
+   "options": [
+    "Software validation",
+    "Software specification",
+    "Software evolution",
+    "Software development"
+   ],
+   "answer": 1,
+   "explain_ru": "Specification — определить функции и ограничения. Development — произвести ПО, validation — проверить, evolution — развивать."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Four fundamental software engineering activities",
+   "q": "Software evolution is the activity in which the software changes to meet changing customer needs.",
+   "answer": true,
+   "explain_ru": "Верно. Evolution — развитие ПО под меняющиеся нужды. (На слайде подписано «Evaluation», но по смыслу и по книге это evolution.)"
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Four fundamental software engineering activities",
+   "q": "Match each fundamental activity with its description.",
+   "pairs": [
+    [
+     "Specification",
+     "Define functionality and operational constraints"
+    ],
+    [
+     "Development",
+     "Produce software that meets the specification"
+    ],
+    [
+     "Validation",
+     "Ensure the software does what the customer wants"
+    ],
+    [
+     "Evolution",
+     "Change the software to meet changing needs"
+    ]
+   ],
+   "explain_ru": "Четыре фундаментальные активности любого программного процесса."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Waterfall model",
+   "q": "Which is the correct order of phases in the waterfall model?",
+   "options": [
+    "Requirements analysis and definition → System and software design → Implementation and unit testing → Integration and system testing → Operation and maintenance",
+    "Requirements analysis and definition → Implementation and unit testing → System and software design → Integration and system testing → Operation and maintenance",
+    "Requirements analysis and definition → System and software design → Integration and system testing → Implementation and unit testing → Operation and maintenance",
+    "System and software design → Requirements analysis and definition → Implementation and unit testing → Operation and maintenance → Integration and system testing"
+   ],
+   "answer": 0,
+   "explain_ru": "Пять фаз водопада: требования → проектирование → реализация и модульное тестирование → интеграция и системное тестирование → эксплуатация и сопровождение."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Waterfall model",
+   "q": "What is the main drawback of the waterfall model?",
+   "options": [
+    "It delivers working software too early, before customers have had time to define all their requirements",
+    "It produces too little documentation, so managers cannot monitor progress at the end of each stage",
+    "Its inflexible partitioning into distinct stages makes it difficult to respond to changing customer requirements",
+    "Its lack of separate phases makes it unsuitable for large systems developed by several companies"
+   ],
+   "answer": 2,
+   "explain_ru": "Главная проблема — негибкое разделение на этапы: сложно реагировать на изменения требований. ПО появляется поздно, а не рано; документации, наоборот, много; этапы как раз чётко разделены, и для больших систем waterfall применяют."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Waterfall model",
+   "q": "In which situation is the waterfall model most appropriate?",
+   "options": [
+    "A small team prototyping user interfaces with customers",
+    "A startup building a social app whose requirements change every week",
+    "A safety-critical embedded system with well-understood, stable requirements",
+    "An internal tool whose users are not sure what they need"
+   ],
+   "answer": 2,
+   "explain_ru": "Waterfall подходит, когда требования понятны и стабильны: embedded, критические системы (нужен анализ безопасности до реализации), большие многокомпанейные проекты. Остальные варианты — нестабильные требования, там лучше incremental/agile."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Waterfall model",
+   "q": "In the waterfall model, unit testing is performed in the 'Integration and system testing' phase.",
+   "answer": false,
+   "explain_ru": "Ложь. Unit testing — в фазе «Implementation and unit testing». В фазе «Integration and system testing» тестируется вся собранная система."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Incremental development",
+   "q": "In which process model are specification, development and validation interleaved, and the system developed as a series of versions?",
+   "options": [
+    "Integration and configuration",
+    "Formal transformation",
+    "Incremental development",
+    "Waterfall model"
+   ],
+   "answer": 2,
+   "explain_ru": "Incremental development: активности переплетены, каждая версия добавляет функциональность. В waterfall фазы последовательны; integration and configuration основана на reuse."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Incremental development",
+   "q": "Choose TWO benefits of incremental development compared with the waterfall model.",
+   "options": [
+    "It is easier to get customer feedback on the development work that has been done",
+    "It requires no testing",
+    "The cost of accommodating changing customer requirements is reduced",
+    "System structure never degrades",
+    "The process is highly visible to managers"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Плюсы: дешевле изменения, проще получить отзывы, быстрее поставка. Видимость процесса — наоборот, ПРОБЛЕМА incremental; структура как раз деградирует без рефакторинга."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Incremental development",
+   "q": "Which is a known problem of incremental development?",
+   "options": [
+    "Customers cannot comment on the system until the very end",
+    "It is impossible to change requirements",
+    "Phases must be signed off before the next one starts",
+    "System structure tends to degrade as new increments are added"
+   ],
+   "answer": 3,
+   "explain_ru": "Проблемы incremental: процесс плохо виден и структура деградирует, если не тратить время на рефакторинг. Остальные варианты — проблемы waterfall."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Integration and configuration (reuse-oriented software engineering)",
+   "q": "Which process model is based on systematic reuse, where systems are integrated from existing components or configurable application systems?",
+   "options": [
+    "Incremental development",
+    "Plan-driven waterfall model",
+    "Throw-away prototyping",
+    "Integration and configuration"
+   ],
+   "answer": 3,
+   "explain_ru": "Integration and configuration — reuse-oriented модель: система собирается из готовых компонентов/систем (COTS)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Integration and configuration (reuse-oriented software engineering)",
+   "q": "Choose TWO disadvantages of the integration and configuration (reuse-oriented) approach.",
+   "options": [
+    "Much higher development costs than writing from scratch",
+    "It cannot use any existing components",
+    "Requirements compromises are inevitable, so the system may not meet real user needs",
+    "Slower delivery than other models",
+    "Loss of control over the evolution of reused system elements"
+   ],
+   "answer": [
+    2,
+    4
+   ],
+   "explain_ru": "Reuse снижает стоимость и риск и ускоряет поставку — это плюсы. Минусы: компромиссы в требованиях и потеря контроля над эволюцией чужих компонентов."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Integration and configuration (reuse-oriented software engineering)",
+   "q": "A university wants a learning management system quickly and cheaply. The team plans to configure an existing open-source LMS and add a few plugins. Which process model fits best?",
+   "options": [
+    "Waterfall model",
+    "Pure incremental development from scratch",
+    "Integration and configuration",
+    "Throw-away prototyping"
+   ],
+   "answer": 2,
+   "explain_ru": "Конфигурирование существующей системы и интеграция компонентов — это integration and configuration. Waterfall и incremental с нуля медленнее и дороже; throw-away прототип — не способ создать продукт."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software design and implementation",
+   "q": "Which of the following is NOT one of the design activities listed in the lecture?",
+   "options": [
+    "Database design",
+    "Requirements elicitation",
+    "Component selection and design",
+    "Architectural design"
+   ],
+   "answer": 1,
+   "explain_ru": "Дизайн-активности: architectural design, database design, interface design, component selection and design. Requirements elicitation относится к specification."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Software design and implementation",
+   "q": "Match each design activity with what it produces.",
+   "pairs": [
+    [
+     "Architectural design",
+     "Overall structure, principal components and their relationships"
+    ],
+    [
+     "Database design",
+     "System data structures and their representation in a database"
+    ],
+    [
+     "Interface design",
+     "Interfaces between system components"
+    ],
+    [
+     "Component selection and design",
+     "Reusable components found, or new components designed"
+    ]
+   ],
+   "explain_ru": "Четыре активности проектирования из слайда «Software Design & Implementation»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Software validation",
+   "q": "Testing the system with real customer data to check that it meets the customer's needs is called ___.",
+   "options": [
+    "System (integration) testing",
+    "Component (unit) testing",
+    "Customer (acceptance) testing",
+    "Regression (re-run) testing"
+   ],
+   "answer": 2,
+   "explain_ru": "Acceptance (customer) testing — на данных заказчика. Component/unit — отдельные компоненты, system — вся система целиком у разработчика, regression — повторный прогон тестов после изменений."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Prototyping (coping with change)",
+   "q": "An initial version of a system used to demonstrate concepts and try out design options is called a ___.",
+   "options": [
+    "increment",
+    "baseline",
+    "release",
+    "prototype"
+   ],
+   "answer": 3,
+   "explain_ru": "Prototype — начальная версия для демонстрации концепций и проверки вариантов. Increment — часть функциональности реальной системы, release — выпуск продукта."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Prototyping (coping with change)",
+   "q": "Why should throw-away prototypes be discarded rather than used as the final product?",
+   "options": [
+    "Because they usually ignore non-functional requirements, are undocumented and have degraded structure",
+    "Because customers usually reject prototypes once they see the real interface and ask for changes",
+    "Because prototypes are written in special languages that cannot run in the production environment",
+    "Because prototypes contain too many automated tests, which slow down the final system in operation"
+   ],
+   "answer": 0,
+   "explain_ru": "Прототип делают быстро: игнорируются производительность, безопасность и т.п., нет документации, структура хаотична — сопровождать такое как продукт трудно."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Prototyping (coping with change)",
+   "q": "In which TWO activities can a prototype help according to Sommerville?",
+   "options": [
+    "Design — exploring options and developing the user interface",
+    "Hardware manufacturing",
+    "Requirements engineering — eliciting and validating requirements",
+    "Signing the legal contract",
+    "Payroll calculation"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Прототипы используются в RE (выявление и проверка требований) и в проектировании (UI, варианты решений), а также в тестировании."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Prototyping (coping with change)",
+   "q": "Prototyping is an example of change anticipation, while incremental delivery supports change tolerance.",
+   "answer": true,
+   "explain_ru": "Верно. Change anticipation — предвидеть изменения заранее (прототип); change tolerance — процесс, где изменения дёшевы (инкрементная поставка)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Incremental delivery",
+   "q": "In incremental delivery, which requirements are included in the early increments?",
+   "options": [
+    "Randomly chosen requirements",
+    "The highest priority requirements",
+    "The non-functional requirements only",
+    "The easiest requirements"
+   ],
+   "answer": 1,
+   "explain_ru": "Требования приоритизируются, и самые приоритетные идут в первые инкременты — заказчик раньше получает главную ценность."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Incremental delivery",
+   "q": "Choose THREE advantages of incremental delivery.",
+   "options": [
+    "Common facilities needed by all increments are easy to identify",
+    "It fits perfectly with procurement models that need a complete specification upfront",
+    "Early increments act as a prototype to help elicit requirements for later increments",
+    "The most important system services receive the most testing",
+    "Customer value can be delivered with each increment, so functionality is available earlier"
+   ],
+   "answer": [
+    2,
+    3,
+    4
+   ],
+   "explain_ru": "Плюсы по Sommerville: заказчик получает ценность с каждым инкрементом (не ждёт всю систему), ранние инкременты работают как прототип для уточнения требований, самые приоритетные сервисы поставляются первыми и поэтому тестируются больше всего (а изменения вносить относительно легко). Конфликт с закупками по полной спецификации и трудность выделения общих базовых средств — это ПРОБЛЕМЫ."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Incremental delivery",
+   "q": "What is the key difference between incremental development and incremental delivery?",
+   "options": [
+    "Incremental development is used only for generic products, incremental delivery only for bespoke systems",
+    "In incremental delivery requirements are not prioritized, so increments can be delivered in any order",
+    "In incremental delivery each increment is actually deployed and used in the customer's operational environment",
+    "Incremental development requires a complete, frozen specification before the first increment is built"
+   ],
+   "answer": 2,
+   "explain_ru": "При incremental delivery каждый инкремент реально разворачивается у пользователей. При incremental development инкременты могут оставаться внутри команды."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Process improvement",
+   "q": "Process improvement means ___.",
+   "options": [
+    "adding new features to the product in every release in order to keep customers satisfied",
+    "understanding existing processes and changing them to increase product quality and/or reduce costs and development time",
+    "replacing manual development activities with AI tools so that fewer developers are needed on a project",
+    "buying faster hardware and newer tools so that the existing process can stay exactly as it is"
+   ],
+   "answer": 1,
+   "explain_ru": "Определение со слайда: понять существующие процессы и изменить их для качества и/или снижения затрат и времени."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Process improvement",
+   "q": "The process improvement cycle consists of measuring, analyzing and changing the process.",
+   "answer": true,
+   "explain_ru": "Верно: measure → analyze → change, затем снова измерение."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Manual coding vs AI-assisted coding vs vibe coding",
+   "q": "According to Practice #01, which statement reflects the main message about AI in software engineering?",
+   "options": [
+    "AI can speed up development, but software engineers remain responsible for correctness, testing, maintainability and security",
+    "AI tools should not be used by students, because they prevent them from learning basic engineering skills",
+    "AI makes software engineers largely unnecessary, since models can now specify, build and test systems",
+    "AI output can be trusted once it compiles and passes the given examples, so separate reviews are optional"
+   ],
+   "answer": 0,
+   "explain_ru": "Главная мысль практики: AI ускоряет, но ответственность за корректность, тесты, сопровождаемость и безопасность остаётся на инженере."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Manual coding vs AI-assisted coding vs vibe coding",
+   "q": "Building a whole application by describing it in natural language to an AI app builder, with little or no reading of the generated code, is called ___.",
+   "options": [
+    "Refactoring",
+    "Manual coding",
+    "Pair programming",
+    "Vibe coding"
+   ],
+   "answer": 3,
+   "explain_ru": "Vibe coding — генерация приложения по описанию, человек почти не пишет/не читает код (на практике — Rocket AI App Builder). AI-assisted coding — ИИ помогает, но разработчик ревьюит."
+  },
+  {
+   "type": "tf",
+   "level": 3,
+   "topic": "Manual coding vs AI-assisted coding vs vibe coding",
+   "q": "If an AI-generated marks analyzer runs correctly once, professional software development is complete.",
+   "answer": false,
+   "explain_ru": "Ложь (пример из Assignment #01): успешный запуск показывает только поведение в этом запуске. Нужны согласованные правила расчёта, тесты, инструкции пользователя и план сопровождения."
+  }
+ ]
+}

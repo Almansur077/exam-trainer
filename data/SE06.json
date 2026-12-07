@@ -1,0 +1,1042 @@
+{
+ "id": "SE06",
+ "subject": "SE",
+ "n": 6,
+ "title_ru": "Внутреннее устройство AI-агентов для программирования",
+ "title_en": "The Internals of Coding Agents",
+ "source": "Lesson #06 Lecture + Practice + Assignment #03",
+ "summary_ru": "Начало второй части курса «The Modern Software Developer». Лекция: почему разработчик с ИИ продуктивнее (и почему заменит не ИИ, а инженер, умеющий с ним работать); три парадигмы (traditional, AI-assisted, vibe coding); что такое LLM (авторегрессионное предсказание следующего токена, Transformer и self-attention), три стадии обучения (pretraining, SFT, preference tuning/RLHF) и reasoning-модели; сильные стороны и ограничения (галлюцинации, контекстное окно, задержка, стоимость); LLM → RAG → Agent → MCP; определение AI-агента, его 4 компонента и отличие от ботов и ассистентов; coding agents (Reason-Act-Observe), три workflow (IDE, CLI, multi-agent) и harness design. Практика и Assignment #03 — vibe coding в Bolt.new, cleanup по доказательствам и граничные тесты can_book.",
+ "exam_focus_ru": [
+  "Три парадигмы: traditional vs AI-assisted (copilot) vs vibe coding (человек — director)",
+  "LLM = autoregressive next-token prediction; Transformer + self-attention; 3 стадии обучения (pretraining → SFT → preference tuning/RLHF)",
+  "Ограничения LLM: hallucinations, context window, latency, cost; LLM / RAG / Agent / MCP метафоры",
+  "AI agent vs bot vs assistant; 4 компонента (brain, hands, orchestrator & loop, memory); Reason-Act-Observe",
+  "IDE vs CLI vs multi-agent (Cursor/Windsurf, Claude Code/Aider, Replit Agent); harness design",
+  "Практика: прототип ≠ финал, маленькие изменения, «AI changed it» не доказательство, граничные случаи (касание, ровно 120 мин, start=now)"
+ ],
+ "topics": [
+  {
+   "term": "The modern software developer",
+   "kid_ru": "Калькулятор не заменил бухгалтеров — он заменил бухгалтеров, которые не умели им пользоваться. С ИИ так же.",
+   "tech_ru": "Хорошая новость: разработчики могут быть продуктивнее, чем когда-либо, и осваивать стеки и инструменты с беспрецедентной скоростью. Главный тезис: «You won't be replaced by AI! You'll be replaced by a competent engineer who knows how to use AI!». Компании стремятся стать «AI-native», но «the floor is higher» — минимальная планка выше. Фокус — целостное системное мышление, архитектуры и абстракции; в сочетании с AI-first практиками это делает инженера незаменимым. Курс — о принципах, а не об инструментах.",
+   "en": "You won't be replaced by AI; you'll be replaced by a competent engineer who knows how to use AI. This class is about principles, not tools.",
+   "asked_as": [
+    "According to the lecture, who will replace software engineers?",
+    "What should developers focus on in the AI era?",
+    "Becoming ___ is now the new goal for companies"
+   ],
+   "trap_ru": "Ловушка: «ИИ заменит разработчиков» — по лекции НЕТ, заменит инженер, умеющий использовать ИИ. Акцент — системное мышление, а не конкретные инструменты.",
+   "example_ru": "Студент, умеющий спроектировать архитектуру Smart Campus и поручить рутину агенту, ценнее того, кто только пишет код руками."
+  },
+  {
+   "term": "Three programming paradigms",
+   "kid_ru": "Traditional — ты сам печёшь торт. AI-assisted — мама подаёт тебе ингредиенты и подсказывает, но печёшь ты. Vibe coding — ты говоришь, какой торт хочешь, а печёт робот, ты только пробуешь и говоришь «переделай».",
+   "tech_ru": "Traditional Programming: разработчик вручную пишет каждую строку с полным контролем логики. AI-Assisted Programming (например, ранний GitHub Copilot): разработчик ведёт процесс, ИИ даёт подсказки на уровне строки/функции — человек пишет код, ИИ — «copilot». Vibe Coding: разработчик описывает требования и направление на естественном языке, ИИ генерирует целые модули или проекты; человек даёт направление и контролирует качество, ИИ занимается реализацией — роли перевёрнуты: человек — режиссёр (director), ИИ — сценарист (screenwriter).",
+   "en": "Traditional programming, AI-assisted programming (AI as a copilot), and vibe coding (the human is the director, AI handles implementation).",
+   "asked_as": [
+    "In which paradigm does the human provide direction and quality control while AI generates complete modules?",
+    "Early GitHub Copilot is an example of ___",
+    "In vibe coding, the human acts as the ___"
+   ],
+   "trap_ru": "AI-assisted: человек ПИШЕТ код, ИИ подсказывает. Vibe coding: ИИ ПИШЕТ, человек направляет и проверяет. Не путать роли.",
+   "example_ru": "Practice #05 (can_book с помощью ИИ, код читаешь сам) — AI-assisted; Practice #06 (Bolt.new генерирует целую страницу) — vibe coding."
+  },
+  {
+   "term": "Large language model",
+   "kid_ru": "LLM — как очень начитанный попугай-угадайка: прочитал почти весь интернет и очень хорошо угадывает, какое слово должно идти дальше, но сам не «думает» как человек.",
+   "tech_ru": "LLM (Large Language Model) — система ИИ глубокого обучения, обученная на огромных объёмах текста, чтобы понимать, суммировать, переводить и генерировать человекоподобный язык. LLM — авторегрессионные модели для предсказания следующего токена (next-token prediction): текст разбивается на токены, модель вычисляет статистические вероятности следующих токенов; она не «думает» и не обладает фактическим сознанием. «Large» — это масштаб параметров (миллиарды–триллионы), что позволяет улавливать контекст, грамматику и синтаксис.",
+   "en": "LLMs (large language models) are autoregressive models for next-token prediction.",
+   "asked_as": [
+    "What does an LLM fundamentally do?",
+    "The 'large' in LLM refers to ___",
+    "LLMs break text down into small chunks called ___"
+   ],
+   "trap_ru": "LLM не «знает факты» и не «думает» — она предсказывает вероятный следующий токен; отсюда галлюцинации. «Large» = число параметров, а не размер интерфейса.",
+   "example_ru": "На запрос «a for loop for» модель выдаёт распределение: «the» 0.3, «idx» 0.6, «cat» 0.1 — и выбирает вероятный токен."
+  },
+  {
+   "term": "How LLMs work",
+   "kid_ru": "Сначала текст режут на кусочки-кубики (токены), каждый кубик превращают в набор чисел, много слоёв «внимания» смотрят, какие кубики связаны между собой, и в конце выдают шансы для следующего кубика.",
+   "tech_ru": "Конвейер: 1) tokenize inputs using a fixed vocabulary; 2) convert tokens into fixed-dimensional numerical vectors (~1–3K измерений); 3) Transformer layers (12–96+) с механизмом self-attention (Transformer, 2017); 4) получить распределение вероятностей следующего токена. Transformer architecture обрабатывает целые последовательности параллельно, а не по одному слову. Parameters — настраиваемые переменные сети (миллиарды/триллионы).",
+   "en": "Most modern LLMs rely on the Transformer deep learning framework, which uses self-attention mechanisms to process entire sequences of words in parallel rather than one word at a time.",
+   "asked_as": [
+    "Which mechanism do Transformers use to process sequences?",
+    "What is the final output of an LLM forward pass?",
+    "Put the LLM processing steps in order"
+   ],
+   "trap_ru": "Transformer обрабатывает последовательность ПАРАЛЛЕЛЬНО (а не слово за словом). Выход — распределение вероятностей, а не «готовый ответ сразу».",
+   "example_ru": "Фраза «write a for loop» → токены → векторы → слои self-attention → вероятности следующего токена «for»."
+  },
+  {
+   "term": "LLM training process",
+   "kid_ru": "Сначала ребёнок читает тонну книг и учится языку (pretraining), потом учитель показывает правильные ответы на вопросы (SFT), потом ему говорят, какой из двух его ответов лучше (preference tuning).",
+   "tech_ru": "Stage 1 — self-supervised pretraining: модель учится языку на разнообразных, часто публичных данных (сотни миллиардов — триллион+ токенов; Common Crawl, Wikipedia, StackExchange, публичные GitHub-репозитории); «write a for loop» → продолжение текста, который мог бы быть в коде. Stage 2 — supervised fine-tuning: учит следовать инструкциям на курируемых парах prompt–response (десятки–сотни тысяч пар); «write a for loop» → «ok here's a for loop…». Stage 3 — preference tuning: выравнивание с человеческими предпочтениями (helpfulness, correctness, readability); собирают пары ответов на один промпт и обучают reward model предсказывать предпочтительный ответ (RLHF). Reasoning models: обучение на chain-of-thought трассах, интеграция tool use, человеческие предпочтения по шагам рассуждения, RL для оценки рассуждений и backtracking.",
+   "en": "Training phases: self-supervised pre-training on broad text corpora, followed by supervised fine-tuning and Reinforcement Learning from Human Feedback (RLHF) / preference tuning.",
+   "asked_as": [
+    "Which training stage teaches the model to follow instructions using curated prompt-response pairs?",
+    "Training a reward model to predict the preferred output belongs to ___",
+    "Which stage uses hundreds of billions to trillions of tokens of public data?"
+   ],
+   "trap_ru": "Pretraining — язык (self-supervised, огромные данные); SFT — следовать инструкциям (пары prompt-response); preference tuning/RLHF — предпочтения людей (сравнения пар ответов, reward model).",
+   "example_ru": "Пара для SFT: «What is the capital of Kazakhstan?» → «Astana is the capital»."
+  },
+  {
+   "term": "LLM strengths and limitations",
+   "kid_ru": "Помощник отлично дописывает твоё сочинение, но иногда уверенно придумывает несуществующие факты, может «запомнить» только ограниченное число страниц, отвечает не мгновенно и стоит денег.",
+   "tech_ru": "Strengths на практике: экспертное автодополнение кода, понимание кода, исправление кода. Limitations: Hallucinations — генерация несуществующих или устаревших API (смягчается хорошим context engineering); Context window limits — ~100–200K токенов, но «не все токены равноценны»; Latency — от секунд до минут на запрос (планируйте и делегируйте соответственно); Cost — ~$1–3 за миллион входных токенов и $10+ за миллион выходных у лучших моделей.",
+   "en": "Strengths: expert-level code completion, code understanding, code fixing. Limitations: hallucinations, context window limits, latency, and cost.",
+   "asked_as": [
+    "Generating non-existent or out-of-date APIs is an example of ___",
+    "Which of the following is NOT listed as an LLM limitation?",
+    "How can hallucinations be mitigated according to the lecture?"
+   ],
+   "trap_ru": "Галлюцинация — не «баг сети», а уверенная выдача несуществующего (например, API). Смягчается context engineering, а не просто «повтори вопрос».",
+   "example_ru": "ИИ предложил вызвать datetime.parse_booking() — такой функции нет в стандартной библиотеке Python: галлюцинация."
+  },
+  {
+   "term": "Evolution of AI capabilities",
+   "kid_ru": "Мозг (LLM) умеет думать. Мозг + книги (RAG) — думает и подглядывает в нужные книги. Мозг + руки (агент) — ещё и делает дела. Нервная система (MCP) — соединяет всё, чтобы части общались.",
+   "tech_ru": "ИИ — не одна вещь, а эволюция возможностей: The Brain (LLM) — думает и пишет, но знает только то, на чём обучен; Brain + Books (RAG) — думает и ЧИТАЕТ, подтягивает внешние данные по запросу; Brain + Hands (AI Agent) — читает и ДЕЙСТВУЕТ, использует инструменты для задач в реальном мире; The Nervous System (MCP, Model Context Protocol) — соединяет всё, чтобы модели бесшовно взаимодействовали.",
+   "en": "The Brain (LLM) thinks and writes; Brain + Books (RAG) fetches external data on demand; Brain + Hands (AI Agent) uses tools to act; The Nervous System (MCP) connects everything.",
+   "asked_as": [
+    "Which capability fetches your external data on demand?",
+    "MCP is described in the lecture as ___",
+    "What does an AI agent add to an LLM?"
+   ],
+   "trap_ru": "RAG = чтение внешних данных (books), Agent = действия через инструменты (hands), MCP = протокол связи (nervous system). Не путать RAG и агента.",
+   "example_ru": "Чат-бот, который перед ответом ищет правила бронирования KBTU в базе документов, — RAG; бот, который сам бронирует комнату через API, — агент."
+  },
+  {
+   "term": "AI agent",
+   "kid_ru": "Ассистент — как официант: каждый раз ждёт твоего заказа. Агент — как организатор праздника: ты сказал «устрой день рождения», а он сам составил план, заказал торт, позвал гостей и показал результат.",
+   "tech_ru": "AI agent — система ИИ, созданная автономно преследовать цели, создавать собственные планы и выполнять многошаговые задачи с внешними инструментами от имени пользователя. В отличие от чат-ботов/ассистентов (request-and-response), агент не ждёт промпта на каждом шаге: он владеет своим control flow и динамически решает, что делать дальше, по наблюдаемым результатам. Отличия: Bots — жёсткие if/then правила для повторяющихся простых задач (FAQ-меню) — не агенты; AI Assistants — зависят от постоянных промптов человека, отвечают на отдельные вопросы шаг за шагом — не агенты; AI Agents — принимают высокоуровневую инструкцию («найди самый дешёвый рейс, забронируй и добавь в календарь»), сами разбивают на микрозадачи, выполняют инструментами и показывают результат для контроля человеком.",
+   "en": "An AI agent is an artificial intelligence software system designed to autonomously pursue goals, create its own plans, and execute multi-step tasks using external tools on a user's behalf.",
+   "asked_as": [
+    "How does an AI agent differ from a traditional chatbot or AI assistant?",
+    "Rule-based FAQ menu bots are ___",
+    "Which system owns its own control flow?"
+   ],
+   "trap_ru": "Главное отличие агента — владеет своим control flow и сам решает следующий шаг. Боты (if/then) и ассистенты (ждут каждый промпт) агентами НЕ являются.",
+   "example_ru": "«Найди свободную аудиторию на пятницу, забронируй и пришли подтверждение» — агент делает все шаги сам."
+  },
+  {
+   "term": "Core components of an AI agent",
+   "kid_ru": "У агента есть мозг (думает и планирует), руки (инструменты), нервная система (цикл «сделал — посмотрел — поправил») и память (короткая — что сейчас на столе, длинная — тетрадь с записями).",
+   "tech_ru": "Четыре столпа: 1) The Brain (Model) — оценивает конечную цель, рассуждает по контексту, разбивает цель на структурированный план; 2) The Hands (Tools) — внешние приложения, БД, песочницы кода, API для взаимодействия с миром (веб, документы, email); 3) The Central Nervous System (Orchestrator & Loop) — непрерывный цикл Reasoning-Acting-Observing: выполнить действие, проанализировать промежуточный результат, адаптировать план до достижения цели; 4) Memory — context window как краткосрочная память, vector databases как долгосрочная.",
+   "en": "Modern AI agents operate using four pillars: the Brain (model), the Hands (tools), the Central Nervous System (orchestrator and loop), and Memory.",
+   "asked_as": [
+    "Which component of an AI agent provides long-term memory?",
+    "The Reasoning-Acting-Observing loop belongs to which component?",
+    "External applications, databases and APIs are the agent's ___"
+   ],
+   "trap_ru": "Context window = КРАТКОСРОЧНАЯ память; vector database = ДОЛГОСРОЧНАЯ. Orchestrator & Loop — это не модель, а цикл управления.",
+   "example_ru": "Агент запускает тесты (hands), видит падение (observe), рассуждает (brain) и правит код; прошлые решения хранит в векторной БД (memory)."
+  },
+  {
+   "term": "AI coding agent",
+   "kid_ru": "Агент-программист — как виртуальный младший разработчик: сам читает проект, запускает команды, чинит код, пока тесты не станут зелёными, и приносит тебе работу на проверку.",
+   "tech_ru": "AI agent for software developers (AI coding agent, SWE agent) — автономный ассистент, специализирующийся на навигации по целым кодовым базам, выполнении команд терминала и управлении end-to-end инженерными процессами. В отличие от первых ассистентов (ранний Copilot — построчное автодополнение), действует как виртуальный junior developer: пишет, тестирует, отлаживает и отправляет код под надзором человека. Reason-Act-Observe loop позволяет: Analyze entire repositories (context engineering — структура файлов, зависимости, соглашения об именах, архитектурные паттерны); Execute system tools (sandboxed terminal: git, npm test, docker, логи, установка пакетов); Self-correct & debug (наблюдает падение теста, рассуждает, правит, перезапускает до прохождения); Submit pull requests (берёт тикет из Jira/GitHub Issues, меняет несколько файлов, открывает PR для ревью). Освобождает ~70% времени (boilerplate, циклы отладки, переключение контекста) для архитектуры и продуктовой логики.",
+   "en": "An AI coding agent (SWE agent) is an autonomous AI assistant specialized in navigating entire codebases, executing terminal commands, and managing end-to-end engineering workflows.",
+   "asked_as": [
+    "Which loop do AI coding agents use?",
+    "How does an AI coding agent differ from early GitHub Copilot?",
+    "What does an agent do when its code fails a unit test?"
+   ],
+   "trap_ru": "Агент работает ПОД НАДЗОРОМ человека: PR открывается для ревью, а не мёржится сам. Context engineering здесь = чтение всего репозитория, а не одного файла.",
+   "example_ru": "Агент берёт issue «touching интервалы отклоняются», правит booking.py, запускает python -m unittest и открывает PR."
+  },
+  {
+   "term": "Developer workflows with agents",
+   "kid_ru": "Агент может жить в твоём редакторе (как умная ручка), в командной строке (как помощник по телефону) или быть целой командой роботов, где у каждого своя роль.",
+   "tech_ru": "Инженерия переходит от написания синтаксиса к оркестрации систем. Три основных workflow: IDE Agents — встроены в редакторы кода, сложные многофайловые изменения и рефакторинг (Cursor, Windsurf); CLI Agents — headless-инструменты в терминале, агентные задачи из командной строки (Claude Code, Aider); Multi-Agent Environments — виртуальные команды специализированных агентов («Product Manager agent», «Architect agent», «QA agent»), которые сотрудничают и спорят без надзора, создавая приложение из промпта (Replit Agent).",
+   "en": "Developer adoption of agents is organized across three primary workflows: IDE agents, CLI agents, and multi-agent environments.",
+   "asked_as": [
+    "Claude Code and Aider are examples of ___",
+    "Which workflow uses specialized agents such as a 'Product Manager agent' and a 'QA agent'?",
+    "Cursor and Windsurf are ___"
+   ],
+   "trap_ru": "IDE agents — в редакторе (Cursor, Windsurf); CLI agents — в терминале (Claude Code, Aider); multi-agent — команда агентов (Replit Agent).",
+   "example_ru": "Студент правит can_book через Claude Code в терминале — это CLI agent workflow."
+  },
+  {
+   "term": "Harness design",
+   "kid_ru": "Модель — это двигатель, а harness — вся остальная машина: руль, тормоза, правила дорожного движения и навигатор. Без неё двигатель никуда не поедет безопасно.",
+   "tech_ru": "Harness design — одна из важнейших проблем coding agents: окружение вокруг модели, которое управляет её работой. Компоненты: system prompt; custom configuration files (AGENTS.md и т.п.); tool list; plan mode; subagents; skills; hooks; compaction (сжатие контекста). Следующая тема курса: agent loop, tools, permissions и checkpoints; tool use и function calling; MCP. В Assignment #03 нужно нарисовать агентный цикл: user goal → model/plan → tool call → observation → next step → human review, и объяснить роль контекста, инструментов и разрешений.",
+   "en": "Harness design is one of the most important problems in coding agents; components include the system prompt, custom configuration files (AGENTS.md), tool list, plan mode, subagents, skills, hooks, and compaction.",
+   "asked_as": [
+    "Which of the following is a component of an agent harness?",
+    "AGENTS.md is an example of ___",
+    "Why does harness design matter for coding agents?"
+   ],
+   "trap_ru": "Harness ≠ модель: это всё окружение (промпт, инструменты, разрешения, хуки). Compaction — управление переполнением контекста, не сжатие кода.",
+   "example_ru": "AGENTS.md в репозитории Smart Campus говорит агенту: «запускай python -m unittest перед каждым коммитом»."
+  },
+  {
+   "term": "Vibe coding and prototype cleanup",
+   "kid_ru": "Сначала быстро лепишь черновую фигурку из пластилина (прототип), а потом аккуратно исправляешь по одному месту — не переделывая всё заново и не приделывая лишних крыльев.",
+   "tech_ru": "Практика #06 (Bolt.new): «Prototype first, engineering second». Первый сгенерированный результат — прототип (v1, baseline для сравнения), а не финальная сдача. Предпочитать маленькие наблюдаемые изменения, а не повторяющиеся «make it better». Scope фиксирован, улучшаются корректность, юзабилити и сопровождаемость. Evidence log: prompt → observed result → decision → change → retest. Cleanup — evidence-driven: конкретная проблема → точечное изменение → ретест. Области: Correctness (сломанное поведение → исправить логику, добавить регрессионный тест), Usability (неясные метки/обратная связь → улучшить метки и сообщения), Code (дублирование, огромные компоненты → маленький рефакторинг без изменения поведения), Scope (незапрошенные функции → убрать, отклонить scope creep). Один issue на промпт. Отклонять предложение, если оно расширяет scope, ломает рабочее поведение или не обосновано. Правило: «AI changed it» — не доказательство корректности.",
+   "en": "The first generated result is a prototype, not the final submission; prefer small, observable changes over repeated 'make it better' prompts; keep the scope fixed.",
+   "asked_as": [
+    "Why should you avoid repeated 'make it better' prompts?",
+    "What is the status of the first AI-generated version (v1)?",
+    "Which cleanup action addresses unrequested features?"
+   ],
+   "trap_ru": "«AI changed it» ≠ evidence. Отклонить ненужное предложение ИИ — тоже полезный результат. Scope creep — убирать, а не принимать «бонусные» функции.",
+   "example_ru": "Bolt.new добавил страницу логина, хотя scope запрещает login — это scope creep, его нужно убрать."
+  },
+  {
+   "term": "Acceptance criteria and boundary testing",
+   "kid_ru": "Правила игры записаны заранее: нельзя начинать в прошлом, нельзя дольше 2 часов, нельзя в закрытой комнате, нельзя залезать на чужое время — но встать вплотную после другого можно.",
+   "tech_ru": "Smart Campus Room Availability Checker: AC1 — 0 ≤ start < end ≤ 1440 и start строго после now; AC2 — длительность ≤ 120 минут (ровно 120 допустимо); AC3 — отклонять, если комната заблокирована; AC4 — отклонять пересечение с любой существующей бронью, касание концов НЕ пересечение (интервал включает start, исключает end); AC5 — однозначный результат Available/Unavailable без изменения существующих данных; AC6 — понятная обратная связь и usable мобильная вёрстка. Тесты (now=540, existing=[(600,660)]): touching 660–720 → Available; overlap 630–690 → Unavailable; blocked → Unavailable; exactly 120 мин 720–840 → Available; 121 мин 720–841 → Unavailable; starts now 540–570 → Unavailable; плюс reversed times, границы дня, несколько броней, неизменность входов. После каждого принятого изменения: сначала повторить тест, выявивший проблему, затем все AC1–AC6 (регрессия). Критерии фиксированы — отклонять предложения ИИ, меняющие их смысл.",
+   "en": "Accept a candidate interval only when 0 ≤ start < end ≤ 1440 and start is after now; reject bookings longer than 120 minutes, blocked rooms, and overlaps; touching endpoints are allowed.",
+   "asked_as": [
+    "With an existing booking 600–660, should a request for 660–720 be available?",
+    "Is a booking of exactly 120 minutes allowed?",
+    "After an accepted change, which tests should be rerun?"
+   ],
+   "trap_ru": "Касание ≠ пересечение. Ровно 120 минут — можно, 121 — нельзя. start = now — нельзя (нужно строго после).",
+   "example_ru": "Ошибочная проверка «start <= b and end >= a» отклоняет допустимую бронь 660–720 — правильно «start < b and end > a»."
+  },
+  {
+   "term": "Human responsibility in AI-assisted development",
+   "kid_ru": "Даже если домашку помог сделать робот, подписываешь её ты — значит, ты должен её проверить и понимать.",
+   "tech_ru": "Assignment #03: ИИ и Bolt.new помогают, но code review, разрешения инструментов (tool permissions) и тесты остаются ответственностью человека. Нужно: объяснить хотя бы один safety checkpoint перед выполнением или принятием сгенерированных изменений; связать workflow с reliability, security и человеческой ответственностью; различать наблюдаемое поведение и предположения о внутренней реализации; никогда не утверждать, что тест прошёл, если он не запускался; записывать инструмент, модель и дату; сохранять v1 и исходные ответы ИИ отдельно от финальной работы; использовать только вымышленные данные. Workflow: Plan (одобрить план самому) → Generate (сохранить v1) → Critique (проверять каждое утверждение независимо) → Repair (маленькие точечные промпты) → Verify (перезапуск тестов, документировать ограничения).",
+   "en": "Code review, tool permissions and tests remain human responsibilities; never claim a test passed unless it was actually executed.",
+   "asked_as": [
+    "Which remain human responsibilities when using coding agents?",
+    "What is a safety checkpoint in an AI-assisted workflow?",
+    "Is it acceptable to report a test as passed based on the AI's claim?"
+   ],
+   "trap_ru": "ИИ может утверждать «все тесты прошли» — это не доказательство; нужен реальный прогон. Агент с широкими разрешениями (терминал, git push) без человеческого ревью — риск для security и reliability.",
+   "example_ru": "Перед принятием изменения от агента студент сам запускает python -m unittest -v и смотрит diff — это human checkpoint."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "The modern software developer",
+   "q": "According to the lecture, who will replace software engineers?",
+   "options": [
+    "AI models working alone, without any human engineers",
+    "Nobody, because nothing in the profession will change",
+    "A competent engineer who knows how to use AI",
+    "Low-code platforms operated by business users"
+   ],
+   "answer": 2,
+   "explain_ru": "Тезис лекции: «You won't be replaced by AI! You'll be replaced by a competent engineer who knows how to use AI!»"
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "The modern software developer",
+   "q": "What should developers focus on to become irreplaceable in the AI era, according to the lecture?",
+   "options": [
+    "Holistic systems-level thinking, architectures and abstractions, combined with AI-first practices",
+    "Memorizing the syntax and standard libraries of as many programming languages as possible",
+    "Avoiding AI tools completely in order to keep their own manual coding skills sharp",
+    "Mastering one specific AI coding tool and its prompts rather than general principles"
+   ],
+   "answer": 0,
+   "explain_ru": "Лекция: фокус на системном мышлении, архитектурах и абстракциях в сочетании с AI-first практиками. Курс — о принципах, а не о конкретных инструментах; заучивание синтаксиса и отказ от AI — не ответ."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "The modern software developer",
+   "q": "The lecture states that the class is about principles, not tools.",
+   "answer": true,
+   "explain_ru": "Да: «This class is about principles not tools». Инструменты меняются, принципы остаются."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "The modern software developer",
+   "q": "According to the lecture, wider AI adoption means the 'floor is lower', so less skill is required from new developers.",
+   "answer": false,
+   "explain_ru": "Наоборот: «the floor is higher» — минимальные требования к разработчикам выросли."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Three programming paradigms",
+   "q": "In which paradigm do developers describe requirements in natural language while AI generates complete modules or even entire projects?",
+   "options": [
+    "Traditional programming",
+    "Vibe coding",
+    "AI-assisted programming",
+    "Pair programming"
+   ],
+   "answer": 1,
+   "explain_ru": "Vibe coding: человек — режиссёр (направление и контроль качества), ИИ — реализация. В AI-assisted человек сам пишет код, ИИ подсказывает."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Three programming paradigms",
+   "q": "Early GitHub Copilot, which provides line-level or function-level suggestions while the developer leads, is an example of:",
+   "options": [
+    "Vibe coding",
+    "Multi-agent environment",
+    "Traditional programming",
+    "AI-assisted programming"
+   ],
+   "answer": 3,
+   "explain_ru": "AI-assisted programming: человек пишет код, ИИ — «copilot»."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Three programming paradigms",
+   "q": "Match each programming paradigm with its description.",
+   "pairs": [
+    [
+     "Traditional programming",
+     "Developers manually write every line of code with full control"
+    ],
+    [
+     "AI-assisted programming",
+     "The human writes code; AI acts as a copilot with suggestions"
+    ],
+    [
+     "Vibe coding",
+     "The human is the director; AI generates complete modules"
+    ]
+   ],
+   "explain_ru": "Три парадигмы программирования из лекции."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Three programming paradigms",
+   "q": "In vibe coding, the roles are reversed: the human is the director and AI is the screenwriter.",
+   "answer": true,
+   "explain_ru": "Да, это формулировка со слайда: человек даёт направление и контроль качества, ИИ занимается реализацией."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Three programming paradigms",
+   "q": "A student types a short product description into Bolt.new and receives a full working web page, then checks it against acceptance criteria. Which paradigm is this?",
+   "options": [
+    "Vibe coding",
+    "AI-assisted programming",
+    "Traditional programming",
+    "Formal methods"
+   ],
+   "answer": 0,
+   "explain_ru": "Целая страница сгенерирована по описанию на естественном языке, человек контролирует качество — vibe coding (Practice #06)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Large language model",
+   "q": "LLMs are best described as:",
+   "options": [
+    "Rule-based expert systems built from if/then rules",
+    "Compilers that translate natural language into code",
+    "Relational databases that store and look up facts",
+    "Autoregressive models for next-token prediction"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: «LLMs are autoregressive models for next-token prediction». Они вычисляют вероятности следующего токена, а не хранят факты как БД."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Large language model",
+   "q": "The word 'large' in Large Language Model refers to:",
+   "options": [
+    "The size and complexity of the chat user interface it is shown in",
+    "The number of users who send prompts to the model every day",
+    "The sheer scale of the network's adjustable variables (parameters)",
+    "The length of the source code of the application that runs it"
+   ],
+   "answer": 2,
+   "explain_ru": "«Large» — миллиарды или триллионы параметров."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Large language model",
+   "q": "According to the lecture, LLMs 'think' and possess factual consciousness like a human brain.",
+   "answer": false,
+   "explain_ru": "Нет: они разбивают текст на токены и вычисляют статистические вероятности следующих токенов, а не «думают» как человек."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Large language model",
+   "q": "LLMs break text down into small chunks called:",
+   "options": [
+    "Packets",
+    "Tokens",
+    "Frames",
+    "Threads"
+   ],
+   "answer": 1,
+   "explain_ru": "Токены — единицы текста, с которыми работает модель."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "How LLMs work",
+   "q": "Which mechanism does the Transformer architecture use to process entire sequences in parallel?",
+   "options": [
+    "Recursion",
+    "Garbage collection",
+    "Self-attention",
+    "Polymorphism"
+   ],
+   "answer": 2,
+   "explain_ru": "Transformer использует self-attention и обрабатывает последовательности параллельно, а не по одному слову."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "How LLMs work",
+   "q": "What is the final step of the LLM processing pipeline described in the lecture?",
+   "options": [
+    "Tokenize the input text into words and subword pieces",
+    "Convert tokens into vectors with thousands of dimensions",
+    "Pass the vectors through the stack of Transformer layers",
+    "Get a probability distribution over the most likely next token"
+   ],
+   "answer": 3,
+   "explain_ru": "Порядок: токенизация → векторы (~1–3K измерений) → слои Transformer (12–96+) → распределение вероятностей следующего токена."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "How LLMs work",
+   "q": "Choose THREE steps of the LLM processing pipeline.",
+   "options": [
+    "Tokenize inputs using a fixed vocabulary",
+    "Convert tokens into fixed-dimensional numerical vectors",
+    "Pass through Transformer layers using self-attention",
+    "Compile the input into machine code",
+    "Look up the answer in a SQL table"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Конвейер: токены → векторы → слои Transformer → вероятности следующего токена. Компиляции и SQL-запросов нет."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "LLM training process",
+   "q": "Match each training stage with its purpose.",
+   "pairs": [
+    [
+     "Self-supervised pretraining",
+     "Teach the model the notion of language on huge, often public data"
+    ],
+    [
+     "Supervised fine-tuning",
+     "Teach the model to follow instructions using curated prompt-response pairs"
+    ],
+    [
+     "Preference tuning",
+     "Align outputs with human preferences using a reward model"
+    ],
+    [
+     "Reasoning training",
+     "Extend training with chain-of-thought traces and tool use"
+    ]
+   ],
+   "explain_ru": "Stage 1 → Stage 2 → Stage 3 → reasoning models."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "LLM training process",
+   "q": "Which training stage uses high-quality curated prompt-response pairs such as 'What is the capital of Kazakhstan?' → 'Astana is the capital'?",
+   "options": [
+    "Supervised fine-tuning",
+    "Self-supervised pretraining",
+    "Preference tuning",
+    "Compaction"
+   ],
+   "answer": 0,
+   "explain_ru": "SFT учит следовать инструкциям на курируемых парах (десятки–сотни тысяч). Pretraining — огромные неразмеченные данные; preference tuning — сравнения пар ответов."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "LLM training process",
+   "q": "Collecting pairs of outputs for the same prompt and training a reward model to predict the preferred output is part of:",
+   "options": [
+    "Pretraining",
+    "Preference tuning (RLHF)",
+    "Supervised fine-tuning",
+    "Tokenization"
+   ],
+   "answer": 1,
+   "explain_ru": "Preference tuning / RLHF выравнивает модель с человеческими предпочтениями (helpfulness, correctness, readability)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "LLM training process",
+   "q": "Which data sources are listed for self-supervised pretraining?",
+   "options": [
+    "Private company emails and internal chat logs of employees",
+    "Common Crawl, Wikipedia, StackExchange, public GitHub repos",
+    "Human-labeled comparisons of pairs of model outputs",
+    "The user's local files and their personal browsing history"
+   ],
+   "answer": 1,
+   "explain_ru": "Pretraining идёт на разнообразных, часто публичных данных (Common Crawl, Wikipedia, StackExchange, GitHub): сотни миллиардов — триллион+ токенов. Сравнения пар ответов, размеченные людьми, — это данные для reward model на этапе дообучения, а не pretraining."
+  },
+  {
+   "type": "tf",
+   "level": 3,
+   "topic": "LLM training process",
+   "q": "Reasoning models extend training with chain-of-thought traces, tool-use integration, and reinforcement learning to evaluate reasoning and backtrack.",
+   "answer": true,
+   "explain_ru": "Да, это описание reasoning models со слайда."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "LLM strengths and limitations",
+   "q": "Generating non-existent or out-of-date APIs is an example of:",
+   "options": [
+    "Hallucination",
+    "Latency",
+    "Compaction",
+    "Fine-tuning"
+   ],
+   "answer": 0,
+   "explain_ru": "Галлюцинации — генерация несуществующих/устаревших API; смягчаются robust context engineering."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "LLM strengths and limitations",
+   "q": "Choose THREE limitations of LLMs listed in the lecture.",
+   "options": [
+    "Hallucinations",
+    "Context window limits",
+    "Latency",
+    "Expert-level code completion",
+    "Code understanding"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Ограничения: галлюцинации, лимиты контекстного окна, задержка, стоимость. Автодополнение и понимание кода — сильные стороны."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "LLM strengths and limitations",
+   "q": "According to the lecture, how can hallucinations be mitigated?",
+   "options": [
+    "By removing all tools from the agent",
+    "By increasing the model's temperature",
+    "By using robust context engineering",
+    "By turning off tests to reduce noise"
+   ],
+   "answer": 2,
+   "explain_ru": "Слайд: hallucinations «mitigated with robust context engineering» — давать модели правильный актуальный контекст."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "LLM strengths and limitations",
+   "q": "According to the lecture, all tokens in a ~100–200K context window are equally useful to the model.",
+   "answer": false,
+   "explain_ru": "Слайд: «~100–200K tokens but not all are created equal» — качество использования контекста неравномерно."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "LLM strengths and limitations",
+   "q": "A large refactoring request takes an agent several minutes per step. Which limitation is this, and what does the lecture advise?",
+   "options": [
+    "Cost; buy more hardware",
+    "Context window; delete the repository",
+    "Hallucination; rewrite prompts",
+    "Latency; plan and delegate accordingly"
+   ],
+   "answer": 3,
+   "explain_ru": "Latency — от секунд до минут на запрос; совет — планировать и делегировать с учётом этого."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Evolution of AI capabilities",
+   "q": "Match each AI capability with the lecture's metaphor.",
+   "pairs": [
+    [
+     "LLM",
+     "The Brain: thinks and writes, but only knows its training data"
+    ],
+    [
+     "RAG",
+     "Brain + Books: fetches external data on demand"
+    ],
+    [
+     "AI Agent",
+     "Brain + Hands: uses tools to complete tasks"
+    ],
+    [
+     "MCP",
+     "The Nervous System: connects everything"
+    ]
+   ],
+   "explain_ru": "Эволюция возможностей ИИ из лекции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Evolution of AI capabilities",
+   "q": "Which capability allows a model to fetch your external data on demand ('Brain + Books')?",
+   "options": [
+    "MCP",
+    "Fine-tuning",
+    "Tokenization",
+    "RAG"
+   ],
+   "answer": 3,
+   "explain_ru": "RAG — модель читает внешние данные по запросу. MCP — протокол, соединяющий всё; tokenization и fine-tuning — внутренние процессы модели."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Evolution of AI capabilities",
+   "q": "In the lecture, MCP (Model Context Protocol) is compared to:",
+   "options": [
+    "The brain (LLM) that thinks and writes",
+    "The nervous system that connects everything",
+    "The hands (agent) that act through tools",
+    "The books (RAG) that supply external data"
+   ],
+   "answer": 1,
+   "explain_ru": "MCP — «нервная система», позволяющая моделям бесшовно взаимодействовать с инструментами и данными. В той же метафоре мозг — это LLM, книги — RAG, руки — AI-агент с инструментами."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI agent",
+   "q": "An AI agent is best defined as a system that:",
+   "options": [
+    "Autonomously pursues goals, creates its own plans and executes multi-step tasks with tools",
+    "Follows rigid if/then rules to answer questions from a predefined FAQ menu",
+    "Answers one isolated question per prompt and waits for the next human prompt",
+    "Stores and retrieves conversation data in a relational database for later use"
+   ],
+   "answer": 0,
+   "explain_ru": "Определение со слайда. If/then — боты; один ответ на промпт — ассистенты."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "AI agent",
+   "q": "What is the key difference between an AI agent and a traditional AI assistant?",
+   "options": [
+    "The assistant plans multi-step tasks on its own, while the agent waits for each prompt",
+    "The agent cannot use external tools, while the assistant can call APIs and run code",
+    "The agent owns its own control flow and decides next actions based on observed outcomes",
+    "The agent simply uses a larger model, while its control flow stays exactly the same"
+   ],
+   "answer": 2,
+   "explain_ru": "Агент не ждёт промпта на каждом шаге — владеет своим control flow и решает следующий шаг по результатам. Ассистент полагается на постоянные промпты человека (вариант с переставленными ролями — ловушка); дело не в размере модели и не в отсутствии инструментов."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "AI agent",
+   "q": "Choose TWO statements that are correct according to the lecture.",
+   "options": [
+    "Bots that follow rigid if/then rules are not AI agents",
+    "AI assistants that rely on constant human prompting are not AI agents",
+    "Every chatbot is an AI agent",
+    "AI agents must wait for a new prompt at every turn"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Слайды: «Bots are not AI agent!», «AI Assistants are not AI agent!». Агенты как раз НЕ ждут промпта на каждом шаге."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "AI agent",
+   "q": "A user says: 'Find the cheapest flight, book it, and add it to my calendar.' The system splits this into micro-tasks, executes them with tools, and shows the final result for approval. This system is a(n):",
+   "options": [
+    "Rule-based bot",
+    "AI agent",
+    "AI assistant",
+    "Search engine"
+   ],
+   "answer": 1,
+   "explain_ru": "Это пример агента со слайда: высокоуровневая инструкция → самостоятельный план → инструменты → результат для человеческого контроля."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Core components of an AI agent",
+   "q": "Match each AI agent component with its role.",
+   "pairs": [
+    [
+     "The Brain (Model)",
+     "Evaluates the goal, reasons through context, and breaks it into a plan"
+    ],
+    [
+     "The Hands (Tools)",
+     "Applications, databases, sandboxes and APIs used to change the world"
+    ],
+    [
+     "Orchestrator & Loop",
+     "Continuous Reasoning-Acting-Observing loop that adapts the plan"
+    ],
+    [
+     "Memory",
+     "Context window short-term; vector databases long-term"
+    ]
+   ],
+   "explain_ru": "Четыре столпа AI-агента."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Core components of an AI agent",
+   "q": "Which provides LONG-TERM memory for an AI agent according to the lecture?",
+   "options": [
+    "Vector databases",
+    "The context window",
+    "The system prompt",
+    "The terminal"
+   ],
+   "answer": 0,
+   "explain_ru": "Context window — краткосрочная память; vector databases — долгосрочная, между задачами."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Core components of an AI agent",
+   "q": "The orchestrator executes an action, analyzes the interim result, and adapts its plan dynamically until the goal is met.",
+   "answer": true,
+   "explain_ru": "Да, это Reasoning-Acting-Observing loop — «центральная нервная система» агента."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI coding agent",
+   "q": "AI coding agents work using which loop?",
+   "options": [
+    "Plan-Do-Check-Act",
+    "Build-Measure-Learn",
+    "Red-Green-Refactor only",
+    "Reason-Act-Observe"
+   ],
+   "answer": 3,
+   "explain_ru": "Reason-Act-Observe loop, интегрированный в рабочее пространство разработчика."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "AI coding agent",
+   "q": "Choose THREE things an AI coding agent can do according to the lecture.",
+   "options": [
+    "Analyze entire repositories (context engineering)",
+    "Execute system tools in a sandboxed terminal",
+    "Self-correct and debug by re-running tests",
+    "Guarantee that its code never needs human review",
+    "Merge to production without any supervision"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Агент: анализ репозитория, запуск инструментов, самокоррекция, отправка PR — но под надзором человека; PR открывается для ревью."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "AI coding agent",
+   "q": "How do software engineering agents differ from first-generation code assistants such as early GitHub Copilot?",
+   "options": [
+    "They mainly offer inline, line-by-line autocompletion inside the developer's editor",
+    "They only suggest code snippets and cannot run tests or interact with the repository",
+    "They act as virtual junior developers that write, test, debug and submit code under human supervision",
+    "They replace human reviewers completely and merge code without any supervision"
+   ],
+   "answer": 2,
+   "explain_ru": "Первые ассистенты — построчное автодополнение; агенты — «virtual junior developers» под надзором человека."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "AI coding agent",
+   "q": "An agent writes a function, runs the unit tests, sees a failure, edits the code and re-runs the tests until they pass. Which capability is this?",
+   "options": [
+    "Self-correct & debug",
+    "Submit pull requests",
+    "Analyze entire repositories",
+    "Compaction"
+   ],
+   "answer": 0,
+   "explain_ru": "Self-correct & debug — наблюдать падение, рассуждать, править и перезапускать."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "AI coding agent",
+   "q": "According to the lecture, AI agents can offload around 70% of engineering time spent on boilerplate, debugging loops and context switching.",
+   "answer": true,
+   "explain_ru": "Да, слайд упоминает 70% времени, которое агенты позволяют разгрузить, чтобы сосредоточиться на архитектуре и продуктовой логике."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Developer workflows with agents",
+   "q": "Match each agent workflow with its example tools.",
+   "pairs": [
+    [
+     "IDE agents",
+     "Cursor, Windsurf"
+    ],
+    [
+     "CLI agents",
+     "Claude Code, Aider"
+    ],
+    [
+     "Multi-agent environments",
+     "Replit Agent"
+    ]
+   ],
+   "explain_ru": "Три workflow разработчиков с агентами."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Developer workflows with agents",
+   "q": "Headless tools that live inside the terminal and execute agentic tasks from the command line are:",
+   "options": [
+    "IDE agents",
+    "Multi-agent environments",
+    "CLI agents",
+    "Rule-based bots"
+   ],
+   "answer": 2,
+   "explain_ru": "CLI agents (Claude Code, Aider). IDE agents встроены в редактор; multi-agent — команда специализированных агентов."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Developer workflows with agents",
+   "q": "In which workflow do specialized agents such as a 'Product Manager agent', an 'Architect agent' and a 'QA agent' collaborate to build an application?",
+   "options": [
+    "IDE agents",
+    "CLI agents",
+    "AI-assisted programming",
+    "Multi-agent environments"
+   ],
+   "answer": 3,
+   "explain_ru": "Multi-agent environments — виртуальные команды агентов (например, Replit Agent)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Harness design",
+   "q": "Choose THREE components of harness design for coding agents mentioned in the lecture.",
+   "options": [
+    "System prompt",
+    "Tool list",
+    "Hooks",
+    "Transformer layers",
+    "Pretraining data"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Компоненты harness: system prompt, конфиг-файлы (AGENTS.md), tool list, plan mode, subagents, skills, hooks, compaction. Слои Transformer и данные pretraining — это внутренности модели, а не harness."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Harness design",
+   "q": "According to the lecture, harness design is one of the most important problems in coding agents.",
+   "answer": true,
+   "explain_ru": "Да, слайд прямо это утверждает: качество агента сильно зависит от окружения вокруг модели."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Harness design",
+   "q": "A file such as AGENTS.md in a repository is an example of which harness component?",
+   "options": [
+    "Compaction of context",
+    "Custom configuration files",
+    "Hooks and plan mode",
+    "Tokenizer vocabulary"
+   ],
+   "answer": 1,
+   "explain_ru": "AGENTS.md — custom configuration file, задающий агенту правила работы в проекте."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Vibe coding and prototype cleanup",
+   "q": "According to Practice #06, what is the first AI-generated version (v1)?",
+   "options": [
+    "The final submission, ready to be handed in as it is",
+    "A baseline prototype for comparison, not the final product",
+    "A draft to delete immediately once the next one is ready",
+    "A formal specification that later versions must follow"
+   ],
+   "answer": 1,
+   "explain_ru": "«The first generated result is a prototype, not the final submission». v1 сохраняют как baseline."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Vibe coding and prototype cleanup",
+   "q": "Which prompting approach does the practice recommend for cleanup?",
+   "options": [
+    "Repeated 'make it better' prompts until the result looks right",
+    "Asking the AI to redesign the whole application in one prompt",
+    "One issue per prompt with a small, focused, observable change",
+    "Adding one new feature in every prompt along with the fixes"
+   ],
+   "answer": 2,
+   "explain_ru": "Предпочтительны маленькие наблюдаемые изменения, один issue на промпт; «make it better» и редизайн расширяют scope."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Vibe coding and prototype cleanup",
+   "q": "Match each cleanup area with a possible cleanup action.",
+   "pairs": [
+    [
+     "Correctness",
+     "Fix logic and add a regression test"
+    ],
+    [
+     "Usability",
+     "Improve labels, states, and messages"
+    ],
+    [
+     "Code",
+     "Small refactor without changing behavior"
+    ],
+    [
+     "Scope",
+     "Remove or reject scope creep"
+    ]
+   ],
+   "explain_ru": "Таблица «What counts as cleanup?» из практики."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Vibe coding and prototype cleanup",
+   "q": "'AI changed it' is sufficient evidence that a change is correct.",
+   "answer": false,
+   "explain_ru": "Правило практики: «AI changed it» is not evidence. Нужно повторить тест и прогнать все AC."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Vibe coding and prototype cleanup",
+   "q": "Bolt.new adds a login page and analytics to a prototype whose scope excludes login and backend services. What should you do?",
+   "options": [
+    "Remove or reject them as scope creep",
+    "Accept them as free improvements",
+    "Add a database as well",
+    "Submit v1 immediately"
+   ],
+   "answer": 0,
+   "explain_ru": "Незапрошенные функции — scope creep; scope фиксирован, такие предложения нужно отклонять или удалять."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Acceptance criteria and boundary testing",
+   "q": "Existing booking is 600–660 and now=540. Which request should be reported as Available?",
+   "options": [
+    "630–690",
+    "540–570",
+    "720–841",
+    "660–720"
+   ],
+   "answer": 3,
+   "explain_ru": "660–720 только касается конца брони (касание не пересечение). 630–690 пересекается; 540–570 начинается ровно в now (нужно строго после); 720–841 длится 121 минуту."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Acceptance criteria and boundary testing",
+   "q": "A booking of exactly 120 minutes (720–840) is allowed by AC2.",
+   "answer": true,
+   "explain_ru": "AC2: длительность не должна превышать 120 минут; ровно 120 допустимо, 121 — нет."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Acceptance criteria and boundary testing",
+   "q": "After accepting a functional fix, what does the practice require?",
+   "options": [
+    "Check only that the UI colors and layout still match the original design mockups",
+    "Ask the AI whether the fix works and accept its answer if it reports no problems",
+    "Nothing more: once the fix is accepted, the issue is closed and no tests are needed",
+    "Repeat the test that exposed the issue first, then rerun all AC1–AC6 checks to detect regressions"
+   ],
+   "answer": 3,
+   "explain_ru": "Сначала тест, выявивший проблему, затем все AC1–AC6 — это регрессионное тестирование."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Human responsibility in AI-assisted development",
+   "q": "Choose THREE things that Assignment #03 says remain human responsibilities.",
+   "options": [
+    "Code review",
+    "Tool permissions",
+    "Tests",
+    "Token prediction",
+    "Generating the first draft"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Code review, tool permissions и тесты остаются ответственностью человека; генерацию черновика и предсказание токенов делает ИИ."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Human responsibility in AI-assisted development",
+   "q": "You may claim a test passed if the AI assistant says it passed, even if you did not execute it.",
+   "answer": false,
+   "explain_ru": "Правило Assignment #03: «Never claim a test passed unless it was actually executed»."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Human responsibility in AI-assisted development",
+   "q": "Which is the best example of a safety checkpoint before accepting AI-generated changes?",
+   "options": [
+    "Reviewing the diff and running the full test suite yourself before accepting",
+    "Letting the agent push its changes directly to production once its own checks pass",
+    "Increasing the agent's permissions so it can fix any failing tests without asking",
+    "Skipping the slow tests to save time and relying on the agent's summary of changes"
+   ],
+   "answer": 0,
+   "explain_ru": "Safety checkpoint — человеческий контроль перед принятием: ревью изменений и реальный прогон тестов. Расширение прав и пропуск тестов увеличивают риски."
+  }
+ ]
+}

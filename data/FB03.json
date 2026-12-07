@@ -1,0 +1,1046 @@
+{
+ "id": "FB03",
+ "subject": "FB",
+ "n": 3,
+ "title_ru": "Цепочка поставок и новые технологии",
+ "title_en": "Supply Chain Management and New Technology",
+ "source": "Lecture 3: SupplyChainNewTech (Ch.4 'New Technology Changes How Work Is Done') + supply chain part of Lecture 2 notes (Nike, bullwhip, push/pull, JIT)",
+ "summary_ru": "Основы цепочки поставок (upstream → company → downstream, пример Nike), bullwhip effect (P&G Pampers, ice-cream stand), push vs pull (Dell), just-in-time и safety stock, неопределённость lead time (Evergreen) и спроса (newsboy problem). Затем — четыре ключевых компонента ИТ: cloud computing (3 характеристики), передача данных EDI и XML, базы данных и аналитика, прикладные системы цепочки поставок (ERP, procurement, APS, transportation planning, demand planning, CRM/SFA, SCM, inventory management, MES, transportation scheduling, WMS). Семь новых технологий: industrial robots, drones/driverless vehicles, AI, IoT и big data, real-time product information (GS1, GTIN, EPC), 3D printing, simulation modeling (strategic/tactical/operational). Четыре измерения e-business (Lee & Whang) и кейс Microsoft Supply Chain (big data, Azure, PowerBI, LiveSite).",
+ "exam_focus_ru": [
+  "Bullwhip effect: искажение информации о спросе усиливается вверх по цепочке; лечение — обмен реальными данными о спросе",
+  "Push vs pull (Dell — build-to-order), JIT vs safety stock, неопределённость lead time и спроса",
+  "Три характеристики cloud computing: practically unlimited resources, no long-term commitments, pay-as-you-go (variable cost)",
+  "EDI (жёсткие стандартные наборы данных: 850 PO, 810 invoice, 856 ASN) vs XML (гибкий, extensible)",
+  "Аналитические (APS, demand planning, SCM) vs операционные системы (ERP, MES, WMS, transportation scheduling) — что для чего",
+  "Семь новых технологий, EPC (4 поля), горизонты планирования (strategic 1–5 лет, tactical 1 мес–1 год, operational 1 день–1 мес), 4 измерения e-business"
+ ],
+ "topics": [
+  {
+   "term": "Supply chain (upstream and downstream)",
+   "kid_ru": "Футболка Nike прошла путь: хлопок с поля → нитки → ткань → фабрика → склад → магазин → ты. Всё, что до фабрики Nike, — «вверх по реке» (upstream), всё, что после, — «вниз по реке» (downstream).",
+   "tech_ru": "Supply chain — сеть организаций и бизнес-процессов для закупки сырья, превращения его в продукт и доставки клиенту. Upstream — поставщики и поставщики поставщиков (tier 1, 2, 3), закупки и поставка сырья; downstream — дистрибьюторы, розница, клиенты, доставка готовой продукции. Пример в учебнике — цепочка Nike (upstream → company → downstream). Supply chain management (SCM) координирует планирование, производство и логистику с поставщиками.",
+   "en": "The supply chain is a network of organizations and business processes for procuring raw materials, transforming them into products, and distributing the products to customers. The upstream portion includes suppliers; the downstream portion includes distributors, retailers, and customers.",
+   "asked_as": [
+    "The upstream portion of the supply chain consists of ___",
+    "Distribution of products to retailers and customers is part of the ___ supply chain",
+    "In Nike’s supply chain, the company’s tier 1 suppliers are located ___"
+   ],
+   "trap_ru": "Upstream = к поставщикам (до компании), downstream = к клиентам (после). Не путай направление.",
+   "example_ru": "Для Magnum поставщики молока — upstream, покупатели в магазинах — downstream."
+  },
+  {
+   "term": "Bullwhip effect",
+   "kid_ru": "Играешь в «испорченный телефон»: первый шепнул «2 мороженых», а к концу цепочки уже «20 мороженых». Каждый немного «перестраховался», и маленькое колебание стало огромным, как взмах кнута.",
+   "tech_ru": "Bullwhip effect — информация о спросе искажается и усиливается по мере движения от клиента вверх по цепочке (розница → дистрибьютор → производитель → поставщик). Небольшие колебания розничного спроса превращаются в большие колебания заказов у производителя: избыточные запасы, затраты на производство, складирование, перевозку. Пример: P&G Pampers — потребление подгузников стабильно, а заказы дистрибьюторов сильно колебались. Причины: обновление прогнозов, пакетирование заказов (order batching), колебания цен/промо, перестраховка при дефиците. Пример лекции: ice-cream stand заинтересован ЗАВЫШАТЬ прогноз продаж, чтобы не остаться без товара, — искажение. Лечение: обмен точной информацией о спросе (POS-данные), сокращение неопределённости, общие прогнозы, VMI.",
+   "en": "The bullwhip effect: information about the demand for a product gets distorted as it passes from one entity to the next across the supply chain, so small changes in demand are magnified upstream. It can be reduced by sharing accurate demand information among all members of the supply chain.",
+   "asked_as": [
+    "Distortion of demand information that grows as it passes up the supply chain is called ___",
+    "Which is the most effective way to reduce the bullwhip effect?",
+    "P&G noticed that orders for Pampers fluctuated widely even though consumer demand was stable. This is an example of ___"
+   ],
+   "trap_ru": "Bullwhip — это не «реальный рост спроса», а искажение ИНФОРМАЦИИ о спросе. Решение — обмен информацией, а не «больше safety stock на каждом звене» (это его усиливает).",
+   "example_ru": "Кафе перед летом заказывает с запасом, дистрибьютор тоже добавляет запас, и фабрика мороженого думает, что спрос вырос вдвое."
+  },
+  {
+   "term": "Push-based vs pull-based model",
+   "kid_ru": "Push — мама готовит большую кастрюлю супа заранее, надеясь, что все захотят суп. Pull — ты сначала говоришь, что хочешь, и тебе готовят именно это.",
+   "tech_ru": "Push-based model (build-to-stock): производственные графики основаны на прогнозах спроса, товар «проталкивается» к клиентам; риск избыточных запасов. Pull-based model (demand-driven, build-to-order): реальные заказы клиентов запускают производство и поставку по цепочке назад. Пример: Dell — компьютер собирается только после заказа клиента. Интернет и ИС делают pull-модель возможной за счёт быстрой передачи заказов.",
+   "en": "In a push-based model, production master schedules are based on forecasts of demand, and products are pushed to customers. In a pull-based (demand-driven) model, actual customer orders or purchases trigger events in the supply chain (e.g., Dell builds computers to order).",
+   "asked_as": [
+    "In a pull-based model, production is triggered by ___",
+    "Dell’s build-to-order approach is an example of ___",
+    "A manufacturer produces based on annual sales forecasts and ships to stores. Which model is this?"
+   ],
+   "trap_ru": "Push = прогноз; pull = реальный заказ. Dell — pull. Модель ZARA тоже ближе к pull (реальные продажи определяют производство).",
+   "example_ru": "Мебельная фабрика делает кухню только после замера и заказа клиента — pull."
+  },
+  {
+   "term": "Just-in-time and safety stock (supply chain uncertainty)",
+   "kid_ru": "JIT — ты покупаешь хлеб ровно к ужину, ничего не хранится. Safety stock — у тебя в морозилке на всякий случай лежит запасная пицца, если магазин закроется. А newsboy — мальчик-газетчик: сколько газет купить утром, если вечером непроданные выбросят?",
+   "tech_ru": "Just-in-time (JIT): компоненты прибывают ровно тогда, когда нужны, а готовые товары отгружаются сразу после производства — минимум запасов. Safety stock — буферный запас на случай неопределённости (задержка поставки, всплеск спроса). Источники неопределённости: lead time (время поставки) — пример Evergreen: контейнеровоз Ever Given заблокировал Суэцкий канал, сорвав сроки поставок по всему миру; demand — newsboy problem: сколько заказать скоропортящегося товара при неизвестном спросе, балансируя потери от излишка (непроданное) и от нехватки (упущенные продажи). Inventory management systems рассчитывают economic order quantity и уровни safety stock.",
+   "en": "Just-in-time strategy: components arrive as they are needed and finished goods are shipped as soon as they leave the assembly line. Safety stock is a buffer inventory held to protect against uncertainty in demand or lead time.",
+   "asked_as": [
+    "Holding a buffer inventory to protect against uncertain demand is called ___",
+    "A just-in-time strategy aims to ___",
+    "The newsboy problem deals with which type of uncertainty?",
+    "A container ship blocking a major canal illustrates uncertainty of ___"
+   ],
+   "trap_ru": "JIT уменьшает запасы, но делает цепочку уязвимой к задержкам; safety stock защищает, но стоит денег. Newsboy = неопределённость СПРОСА, Evergreen = неопределённость LEAD TIME.",
+   "example_ru": "Цветочный магазин решает, сколько роз закупить к 8 марта: излишек завянет, нехватка — потерянные продажи (newsboy)."
+  },
+  {
+   "term": "Cloud computing",
+   "kid_ru": "Вместо того чтобы покупать свою электростанцию, ты просто включаешь розетку и платишь за киловатты. Облако — «розетка» для компьютерной мощности.",
+   "tech_ru": "Cloud computing — комбинация технологий (Интернет, веб-браузеры, server virtualization, open source software), позволяющая предоставлять вычислительные ресурсы по требованию почти в любой точке мира. Это и модель предоставления бизнес-сервисов, и способ управления инфраструктурой. Три общепринятые характеристики: 1) practically unlimited computing resources (agility, scalability); 2) no long-term commitments (помесячно или даже поминутно); 3) pay-as-you-go cost structure — затраты переменные (variable), а не фиксированные. Cloud — ключевой компонент, движущий развитие всех остальных компонентов ИТ, т.к. делает их доступными и недорогими.",
+   "en": "Cloud computing combines technologies such as the Internet, Web browsers, server virtualization, and open source software to deliver computing resources on demand. Characteristics: practically unlimited computing resources, no long-term commitments, and a pay-as-you-go cost structure (variable cost, not fixed).",
+   "asked_as": [
+    "Which of the following is one of the three accepted characteristics of cloud computing?",
+    "Under cloud computing, the cost of computing resources is a ___ cost",
+    "Which IT component is described as the key component driving the development of all other components?"
+   ],
+   "trap_ru": "Pay-as-you-go = ПЕРЕМЕННЫЕ затраты (не фиксированные). «Long-term contracts» — НЕ характеристика облака.",
+   "example_ru": "Интернет-магазин в «Чёрную пятницу» на день увеличивает серверные мощности в облаке и платит только за этот день."
+  },
+  {
+   "term": "Electronic data interchange (EDI) and XML",
+   "kid_ru": "EDI — это строгая анкета, где каждая клетка заранее определена: удобно, но ничего нового не напишешь. XML — как письмо с подписанными заголовками: можно добавлять новые разделы, и компьютер всё равно поймёт.",
+   "tech_ru": "EDI — технология передачи стандартных типов данных между компаниями (с 1980-х, производство, автопром, транспорт). Автоматизирует back-office транзакции: purchase order (850), invoice (810), advance shipment notice (856), backorder status (855). Изначально работала на мейнфреймах через value-added networks (VANs) — дорого; сейчас работает на любых компьютерах и через Интернет. EDI использует жёсткие, заранее определённые наборы данных. XML (eXtensible Markup Language) — гибкий, расширяемый формат; может передавать разные данные и инструкции между системами и между компьютером и человеком (управляет веб-интерфейсами); транзакции не нужно заранее определять. Сейчас — гибридные системы EDI+XML; в долгосрочной перспективе XML поглотит EDI.",
+   "en": "EDI transmits common types of data between companies using rigid, predefined datasets (e.g., purchase order 850, invoice 810, advance shipment notice 856). XML (eXtensible Markup Language) transmits data in flexible formats between computers and between computers and humans; exact transactions do not have to be predefined.",
+   "asked_as": [
+    "Which technology uses rigid, predefined datasets to exchange purchase orders and invoices?",
+    "In EDI, an ‘850’ transaction is a(n) ___",
+    "How does XML differ from EDI?",
+    "What is expected to happen to EDI in the long term?"
+   ],
+   "trap_ru": "850 = purchase order, 810 = invoice, 856 = advance shipment notice, 855 = backorder status. EDI — жёсткий; XML — гибкий. XML не заменит EDI сразу: сейчас гибриды, т.к. менять работающие EDI дорого.",
+   "example_ru": "Сеть супермаркетов автоматически отправляет поставщику электронный заказ (850), а тот отвечает уведомлением об отгрузке (856)."
+  },
+  {
+   "term": "Databases and business analytics",
+   "kid_ru": "База данных — большой шкаф с подписанными ящиками. Чем мельче ящики, тем точнее найдёшь вещь, но тем дороже шкаф. А «view» — это когда маме показывают одни ящики, а тебе — другие.",
+   "tech_ru": "Database — организованная группа данных в электронном виде; самая распространённая — relational database (данные в таблицах, запросы на SQL). База — модель бизнес-процессов; её data model задаёт уровень детализации (баланс между агрегированными и детальными данными с учётом стоимости сбора). Транзакции записываются в реальном времени (real-time updating) или пакетами периодически (batch updating). Views — разные комбинации данных для разных пользователей (customer view vs manufacturer view).",
+   "en": "A database is an organized grouping of data stored electronically; relational databases store data in tables and use SQL. The data model determines the level of detail. Transactions can be recorded in real time (real-time updating) or periodically (batch updating). Different combinations of data for different users are called views.",
+   "asked_as": [
+    "Recording transactions periodically in groups is called ___",
+    "Different combinations of data provided to different users are called ___",
+    "The level of detail a database can record is determined by its ___",
+    "Relational databases retrieve data using ___"
+   ],
+   "trap_ru": "База не может записать транзакции детальнее или агрегированнее, чем позволяет её data model. Real-time ≠ batch: batch — периодически пакетами.",
+   "example_ru": "Покупатель видит в личном кабинете свои покупки (customer view), а производитель — всех покупателей своего товара (manufacturer view)."
+  },
+  {
+   "term": "Planning (analytical) supply chain systems: APS, demand planning, SCM",
+   "kid_ru": "Это «мозг» цепочки: он думает наперёд — сколько сделать, где и когда, и сколько захотят купить. А руки (ERP, склад) потом выполняют.",
+   "tech_ru": "Advanced planning and scheduling (APS) — высокоаналитические системы: оценивают мощности заводов, наличие материалов и спрос и строят графики — что, на каком заводе и когда производить; используют transaction-level данные из ERP и linear programming. Demand planning — прогнозирует спрос по истории продаж, промо, сезонности, трендам; часто включает revenue management — подбор ценового микса для максимизации выручки (авиалинии, отели, аренда авто; surge pricing). Transportation planning — сколько материалов, куда и когда; сравнение видов транспорта, маршрутов, перевозчиков (данные дают content vendors: расстояния, топливо, тарифы). SCM systems — тесно интегрированные наборы таких приложений; опираются на данные ERP; поддерживают strategic и tactical решения.",
+   "en": "APS systems are highly analytical applications that assess plant capacity, material availability, and customer demand to produce schedules, using linear programming and data extracted from ERP. Demand planning forecasts demand from historical sales, promotions, seasonality, and trends, often with revenue management. SCM systems are integrated suites of supply chain applications with analytical capabilities for strategic and tactical decisions.",
+   "asked_as": [
+    "Which system uses linear programming to schedule what to make in which plant and when?",
+    "Revenue management, used by airlines and hotels, is a feature associated with ___",
+    "SCM systems rely on ___ to provide them with transaction data",
+    "Which system compares transportation modes, routes, and carriers to create plans?"
+   ],
+   "trap_ru": "APS — аналитическая и строит планы для НЕСКОЛЬКИХ заводов; MES — операционная, внутри ОДНОГО завода. SCM не заменяет ERP, а использует её данные.",
+   "example_ru": "Air Astana меняет цены по прогнозу спроса (revenue management); завод напитков решает через APS, какой линии что разливать."
+  },
+  {
+   "term": "Execution (operational) supply chain systems: procurement, inventory, MES, WMS, transportation scheduling",
+   "kid_ru": "Это «руки» цепочки: один покупает (закупки), другой следит за полками (запасы), третий командует станками на фабрике (MES), четвёртый — складом (WMS), пятый — грузовиками на завтра.",
+   "tech_ru": "Procurement systems — оптимизируют закупки: заменяют каталоги поставщиков базой продуктов, хранят номера деталей, цены, историю закупок, оценку поставщиков; позволяют сравнивать поставщиков и автоматизировать рутинные закупки. Inventory management — историю спроса, уровни запасов, economic order quantity и safety stock; баланс затрат на хранение и потерь от нехватки. MES (manufacturing execution system) — выполнение производства на ОДНОМ заводе: краткосрочные графики, распределение сырья и ресурсов; менее аналитична, чем APS, близка к ERP (часто от ERP-вендоров). Transportation scheduling — краткосрочные графики перевозок и доставки. WMS — ежедневные операции склада: уровни запасов, места хранения, pick, pack, ship. CRM и SFA — работа с клиентами и торговыми агентами (подробнее — лекция 4).",
+   "en": "Procurement systems streamline purchasing and track part numbers, prices, purchasing histories, and supplier performance. MES carries out production activities within a single factory with short-term schedules. Transportation scheduling produces short-term delivery schedules. WMS supports daily warehouse operations: inventory levels, stocking locations, pick, pack, and ship.",
+   "asked_as": [
+    "Which system supports picking, packing, and shipping inside a warehouse?",
+    "A system that produces short-term production schedules within a single factory is a(n) ___",
+    "Which system tracks supplier performance and purchasing histories?",
+    "Which systems are less analytical and focused on daily operations?"
+   ],
+   "trap_ru": "WMS = склад; MES = завод; TMS-scheduling = доставка на ближайшие дни. ERP, MES и transportation scheduling — операционные (менее аналитические), а APS/SCM/demand planning — аналитические.",
+   "example_ru": "Склад Wildberries: WMS говорит сотруднику, с какой полки взять товар и в какую коробку упаковать."
+  },
+  {
+   "term": "Industrial robots and drones / driverless vehicles",
+   "kid_ru": "Робот на заводе — неутомимый рабочий, который сваривает и закручивает весь день. Дрон — летающий (или едущий) курьер без водителя.",
+   "tech_ru": "Industrial robot — манипулятор для перемещения материалов, деталей, инструментов и выполнения запрограммированных задач на производстве; часто выполняет опасную или неподходящую для людей работу. Роботы существуют с 1960-х, но сейчас стали доступны компаниям любого размера; объединяются в cells, связаны с центральной системой, имеют локальный интеллект и сенсоры. Drone — по сути летающий робот (управляется дистанционно или автономно через ПО, сенсоры и GPS); шире — любой driverless vehicle (летает, ездит, плавает). Комбинация: большие беспилотные грузовики везут товар с заводов на склады, а дроны и беспилотные фургоны — до клиентов.",
+   "en": "An industrial robot is a manipulator designed to move materials, parts, and tools and perform programmed tasks in manufacturing and production, often doing work dangerous or unsuitable for humans. A drone is essentially a flying robot; more broadly, any driverless vehicle that is remotely controlled or operates autonomously.",
+   "asked_as": [
+    "An industrial robot is best defined as ___",
+    "According to the reading, a drone is essentially ___",
+    "Which of the following is true about robots in warehouses?"
+   ],
+   "trap_ru": "Дрон — не только летающий аппарат: по тексту, «a drone is a drone whether it flies, walks, drives, floats, or swims». Роботы — не только для больших компаний.",
+   "example_ru": "Склад Amazon: роботы привозят стеллажи к сборщику; в будущем последняя миля — дроны."
+  },
+  {
+   "term": "Artificial intelligence, IoT and big data",
+   "kid_ru": "IoT — это когда вещи «разговаривают»: холодильник сам говорит, что молоко кончилось. Big data — гора таких сообщений. AI — умный помощник, который в этой горе находит закономерности.",
+   "tech_ru": "AI — интеллект, проявляемый машинами; изучение intelligent agents — устройств, которые воспринимают среду и действуют, максимизируя шанс достичь цели; также называют machine learning (поиск паттернов, распознавание речи, самоуправляемые машины). IoT — соединение через Интернет вычислительных устройств, встроенных в повседневные объекты, для отправки и получения данных. Big data — очень большие массивы данных, анализируемые для выявления паттернов, трендов и связей. Эволюция маркировки: штрихкоды (1960-е) → RFID-метки (на рубеже веков, хранят и передают больше данных) → микрочипы в любых товарах (IoT). RFID — кейс лекции 2: метки позволяют отслеживать товары без прямой видимости.",
+   "en": "AI is intelligence exhibited by machines—the study of intelligent agents that perceive their environment and act to maximize their chance of success. IoT is the interconnection via the Internet of computing devices embedded in everyday objects, enabling them to send and receive data. Big data: extremely large datasets analyzed computationally to reveal patterns, trends, and associations.",
+   "asked_as": [
+    "The interconnection via the Internet of computing devices embedded in everyday objects is called ___",
+    "Which tagging technology replaced bar codes because it can contain and transmit more information?",
+    "Extremely large datasets analyzed to reveal patterns and trends are called ___"
+   ],
+   "trap_ru": "Порядок: bar codes (1960-е) → RFID (около 2000) → IoT-микрочипы. RFID хранит БОЛЬШЕ данных, чем штрихкод.",
+   "example_ru": "Датчики температуры в рефрижераторах Coca-Cola передают данные в облако, а AI предупреждает о поломке."
+  },
+  {
+   "term": "Real-time product information (GS1, GTIN, EPC)",
+   "kid_ru": "У каждого человека есть ИИН — уникальный номер. GTIN — «ИИН» для вида товара, а EPC — «ИИН» для каждой конкретной коробки.",
+   "tech_ru": "Чтобы big data были полезны, нужен единый мировой стандарт идентификации товаров. GS1 — глобальная организация стандартов, объединившая Uniform Code Council (создатель UPC) и EAN International (European Article Number). UPC и EAN объединены в 1997; с 2005 — общий формат: Global Trade Item Number (GTIN), единая 14-значная схема. Electronic Product Code (EPC) имеет 4 поля: 1) version code, 2) manager code (организация, создавшая номер), 3) object class (тип товара), 4) serial number (конкретный экземпляр). EPC ≈ GTIN + серийный номер. EPCglobal Network — система GS1 для получения информации о товаре (дата производства, история перемещения) в реальном времени; пока в разработке.",
+   "en": "GS1 sets global standards for product information. The Global Trade Item Number (GTIN) is a unified 14-digit numbering scheme combining UPC and EAN. The Electronic Product Code (EPC) has four fields: version code, manager code, object class, and serial number; it can be thought of as a GTIN with a serial number attached. The EPCglobal Network lets companies look up item information and movement history.",
+   "asked_as": [
+    "Which organization sets global standards for product identification?",
+    "Which EPC field identifies a specific individual instance of an item?",
+    "The EPC can be thought of as a GTIN plus ___",
+    "Which of the following is NOT one of the four EPC components?"
+   ],
+   "trap_ru": "GTIN идентифицирует ТИП товара (manager code + object class), EPC — КОНКРЕТНЫЙ экземпляр (+ serial number). GS1 = Uniform Code Council (UPC) + EAN International (EAN).",
+   "example_ru": "По EPC конкретной бутылки лекарства аптека видит, когда и где её произвели и через какие склады она прошла."
+  },
+  {
+   "term": "3D printing and additive manufacturing",
+   "kid_ru": "Это как строить фигуру из пластилина слой за слоем по чертежу из компьютера. Не надо держать на полке сто игрушек — можно напечатать нужную, когда попросят.",
+   "tech_ru": "3D printing (additive manufacturing, AM) — процессы создания трёхмерного объекта, в которых слои материала формируются под управлением компьютера. Позволяет производить товары по требованию из простого сырья (feedstock: пластиковые гранулы, металлический порошок) — от деталей автомобилей и самолётов до мебели. Выгоды для цепочки: не нужно прогнозировать спрос и держать много разных товаров, ниже затраты на хранение и перевозку запасов, выше уровень сервиса (реже out-of-stock).",
+   "en": "3D printing, also known as additive manufacturing, refers to processes used to create a three-dimensional object in which layers of material are formed under computer control. Products can be made on demand from common feedstock, improving inventory management and customer service levels.",
+   "asked_as": [
+    "Additive manufacturing is another name for ___",
+    "How can 3D printing improve inventory management?",
+    "A spare-parts distributor wants to avoid stocking thousands of rarely used parts. Which technology helps most?"
+   ],
+   "trap_ru": "Additive = добавление слоёв (в отличие от вытачивания/фрезерования — subtractive). Главная выгода для SCM — меньше запасов, производство on demand.",
+   "example_ru": "Авиакомпания печатает редкую пластиковую деталь салона прямо в ангаре вместо хранения запаса."
+  },
+  {
+   "term": "Simulation modeling (strategic, tactical, operational planning)",
+   "kid_ru": "Прежде чем строить настоящий домик на дереве, ты строишь модель из LEGO и проверяешь, не упадёт ли. Симуляция — это LEGO-модель завода или склада в компьютере.",
+   "tech_ru": "Simulation modeling — создание и анализ цифрового прототипа физической модели для предсказания её работы в реальном мире. Позволяет проверить решения (где строить завод/DC, планировка склада) быстрее и дешевле, чем в реальности. Горизонты: strategic — 1–5 лет (минимизация общей стоимости цепочки при ограничениях мощности; где DC, build-to-order vs build-to-stock, где держать safety stock); tactical — 1 месяц–1 год (неопределённость спроса, времени процессов, оборудования); operational — 1 день–1 месяц. Выводы: если каждое звено держит свой safety stock — запасов слишком много; симуляции показывают снижение safety stock на 30%+ при росте сервиса на 10–20% (меньше запасов в промежуточных звеньях, больше — в конечном). Кейс: контейнерный терминал в Турции (около Стамбула) — изменение планировки без новых инвестиций, экономия $4M. Склады: поиск зон заторов, 3D-симуляция конвейеров и сортеров.",
+   "en": "Simulation modeling is the process of creating and analyzing a digital prototype of a physical model to predict its performance in the real world. Planning levels: strategic (1 to 5 years), tactical (1 month to 1 year), operational (1 day to 1 month).",
+   "asked_as": [
+    "Creating and analyzing a digital prototype of a physical model to predict its performance is called ___",
+    "The tactical planning horizon in the reading is ___",
+    "Deciding where to build a new distribution center is which level of planning?",
+    "Simulation shows safety stock is best reduced in ___ stages and increased in the ___ stage"
+   ],
+   "trap_ru": "Strategic = 1–5 лет, tactical = 1 мес–1 год, operational = 1 день–1 мес. Safety stock: держать ближе к конечному клиенту дороже, но даёт выше сервис; уменьшать — в промежуточных звеньях.",
+   "example_ru": "Перед открытием нового склада в Астане компания моделирует потоки погрузчиков и находит «пробку» у ворот до начала стройки."
+  },
+  {
+   "term": "E-business and supply chain integration (four dimensions)",
+   "kid_ru": "Сначала соседи просто рассказывают друг другу, что у кого есть (информация), потом вместе планируют праздник (планирование), потом делят обязанности автоматически (рабочие процессы), а в итоге организуют общий клуб (новая бизнес-модель).",
+   "tech_ru": "E-business (Hau Lee & Seungjin Whang, Stanford) — «planning and execution of the front-end and back-end operations in a supply chain using the Internet». Четыре измерения влияния e-business на интеграцию (последовательность растущей интеграции): 1) information integration — обмен релевантной информацией (история продаж, прогнозы, запасы, графики производства, промо, графики перевозок) в реальном времени; 2) planning synchronization — совместное прогнозирование, планирование пополнения, совместная разработка новых продуктов; 3) workflow coordination — упрощение и автоматизация текущих процессов между компаниями (закупки, дизайн продукта); 4) new business models — перераспределение ролей, концентрация на core competencies, аутсорсинг непрофильного. Фундамент — information integration.",
+   "en": "E-business refers to the planning and execution of the front-end and back-end operations in a supply chain using the Internet. Four dimensions of supply chain integration: information integration, planning synchronization, workflow coordination, and new business models.",
+   "asked_as": [
+    "Joint demand forecasting and replenishment scheduling among supply chain partners is called ___",
+    "Which dimension of e-business integration is the foundation for the others?",
+    "Streamlining and automating purchasing activities across companies is ___"
+   ],
+   "trap_ru": "Порядок: information integration → planning synchronization → workflow coordination → new business models. Совместное ПЛАНИРОВАНИЕ = planning synchronization; автоматизация ПРОЦЕССОВ = workflow coordination.",
+   "example_ru": "Сеть супермаркетов делится с поставщиком данными о продажах (information integration), затем они вместе строят прогноз к Наурызу (planning synchronization)."
+  },
+  {
+   "term": "Microsoft supply chain big data case",
+   "kid_ru": "Microsoft собрала все записи о своих Xbox и ноутбуках в одну «облачную библиотеку», научила компьютер находить там поломки заранее и повесила большие экраны, чтобы все видели главное.",
+   "tech_ru": "Microsoft Supply Chain (MSC; CTO Robert Meshew) — производство, доставка и сервис Xbox, Surface и аксессуаров в 191 страну; генерирует 250+ GB данных в день. Три блока облачной инфраструктуры: 1) information management and storage — транзакции хранятся в облаке Azure, события в data lake, data catalog — стандартная таксономия; 2) machine learning и advanced analytics (R Server в Azure); 3) dashboards и визуализации (PowerBI). Переход от reactive к predictive. Три приложения: connected customer care (прогноз возвратов устройств), smart factories (predictive maintenance), supply chain responsiveness (fulfillment and logistics nerve center — автоматическое перенаправление отгрузок). LiveSite culture — качество данных и доступность систем — работа каждого, data — бизнес-актив. Менее 2% сотрудников имели опыт с big data; культура от «know it all» к «learn it all».",
+   "en": "Microsoft’s supply chain built a cloud-based big data infrastructure on Azure (information management and storage; machine learning and advanced analytics; dashboards with PowerBI) to move from reactive to predictive operations, and adopted a LiveSite culture in which data quality and system availability are everyone’s job.",
+   "asked_as": [
+    "Microsoft’s supply chain uses which tool as its primary visualization tool?",
+    "The concept that it is everyone’s job to ensure systems and business data are available and accurate is called ___",
+    "Which application predicts which devices are likely to be returned?"
+   ],
+   "trap_ru": "LiveSite — культура (данные — актив всего бизнеса, а не «проблема ИТ»), а не программа. Smart factories → predictive maintenance; connected customer care → возвраты.",
+   "example_ru": "Если в датчиках завода видно отклонение, станок останавливают на обслуживание до поломки, а не по календарю."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Supply chain (upstream and downstream)",
+   "q": "The upstream portion of a supply chain consists of:",
+   "options": [
+    "The company’s distributors, retail stores, and the processes for delivering to them",
+    "The end customers and the processes for selling and delivering products to them",
+    "The company’s suppliers, their suppliers, and the processes for managing relationships with them",
+    "The company’s internal marketing and sales departments and their planning processes"
+   ],
+   "answer": 2,
+   "explain_ru": "Upstream — поставщики и их поставщики. Дистрибьюторы, магазины и клиенты — downstream."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Bullwhip effect",
+   "q": "Distortion of demand information that becomes larger as it passes from one entity to the next up the supply chain is called:",
+   "options": [
+    "Just-in-time",
+    "Bullwhip effect",
+    "Safety stock",
+    "Push model"
+   ],
+   "answer": 1,
+   "explain_ru": "Bullwhip effect — усиление искажения информации о спросе вверх по цепочке."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Bullwhip effect",
+   "q": "Which is the most effective way to reduce the bullwhip effect?",
+   "options": [
+    "Having each member hold more safety stock against demand spikes",
+    "Ordering in larger batches to lower transport costs per unit",
+    "Running more price promotions to smooth out customer demand",
+    "Sharing accurate demand information among all supply chain members"
+   ],
+   "answer": 3,
+   "explain_ru": "Лечение bullwhip — обмен точной информацией о спросе. Больше запасов, крупные партии и промо, наоборот, усиливают колебания."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Bullwhip effect",
+   "q": "Consumers buy diapers at a steady rate, yet the manufacturer receives wildly fluctuating orders from distributors. Which phenomenon (P&G Pampers example) does this illustrate?",
+   "options": [
+    "Newsboy problem",
+    "Bullwhip effect",
+    "Pull-based model",
+    "Revenue management"
+   ],
+   "answer": 1,
+   "explain_ru": "Классический пример P&G Pampers — bullwhip effect: стабильный спрос, но усиленные колебания заказов выше по цепочке."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Bullwhip effect",
+   "q": "An ice-cream stand always overestimates its sales forecast when ordering from the distributor so it never runs out. What is the supply-chain consequence?",
+   "options": [
+    "The chain becomes pull-based, since orders now follow real demand",
+    "The distributor’s inventory becomes accurate because orders are larger",
+    "Lead-time uncertainty falls because the stand holds extra stock",
+    "Demand information becomes distorted upstream, feeding the bullwhip effect"
+   ],
+   "answer": 3,
+   "explain_ru": "Пример лекции: завышение прогноза искажает информацию о спросе для поставщиков — источник bullwhip. Решение — честный обмен данными."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Push-based vs pull-based model",
+   "q": "In a pull-based supply chain model, production is triggered by:",
+   "options": [
+    "Safety stock levels",
+    "Annual demand forecasts",
+    "Supplier promotions",
+    "Actual customer orders"
+   ],
+   "answer": 3,
+   "explain_ru": "Pull (demand-driven): реальные заказы клиентов запускают события в цепочке. Прогнозы — push."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Push-based vs pull-based model",
+   "q": "Dell assembles a computer only after the customer places an order. This is an example of:",
+   "options": [
+    "A push-based (build-to-stock) model",
+    "Batch updating of customer orders",
+    "A pull-based (build-to-order) model",
+    "The bullwhip effect in the supply chain"
+   ],
+   "answer": 2,
+   "explain_ru": "Dell — классический пример pull-модели (build-to-order)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Push-based vs pull-based model",
+   "q": "A toy maker produces large quantities based on last year’s forecast and ships them to stores before the holiday season. Which model is it using?",
+   "options": [
+    "Pull-based",
+    "Push-based",
+    "Just-in-time pull",
+    "Build-to-order"
+   ],
+   "answer": 1,
+   "explain_ru": "Производство по прогнозу и «проталкивание» товара в магазины — push-based (build-to-stock)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Just-in-time and safety stock (supply chain uncertainty)",
+   "q": "A buffer inventory held to protect against uncertainty in demand or delivery is called:",
+   "options": [
+    "Work-in-process",
+    "Just-in-time inventory",
+    "Consignment",
+    "Safety stock"
+   ],
+   "answer": 3,
+   "explain_ru": "Safety stock — буферный запас на случай неопределённости. JIT, наоборот, минимизирует запасы."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Just-in-time and safety stock (supply chain uncertainty)",
+   "q": "The newsboy (newsvendor) problem discussed in class mainly addresses:",
+   "options": [
+    "Uncertainty of lead time for shipments from overseas",
+    "Data transmission standards between supply chain partners",
+    "Uncertainty of demand when ordering a perishable product",
+    "Warehouse layout design for fast-moving products"
+   ],
+   "answer": 2,
+   "explain_ru": "Newsboy problem — сколько заказать при неизвестном спросе, если излишек пропадёт, а нехватка = упущенные продажи. Lead time — пример Evergreen."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Just-in-time and safety stock (supply chain uncertainty)",
+   "q": "A container ship operated by Evergreen blocks a major canal and delays deliveries worldwide. This illustrates uncertainty of:",
+   "options": [
+    "Lead time",
+    "Product design",
+    "Pricing",
+    "Demand"
+   ],
+   "answer": 0,
+   "explain_ru": "Пример лекции: Evergreen — неопределённость времени поставки (lead time)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Just-in-time and safety stock (supply chain uncertainty)",
+   "q": "A car plant receives parts only hours before they are installed and holds almost no inventory. What is the main risk of this strategy?",
+   "options": [
+    "Excessive inventory holding costs at the assembly plant",
+    "Vulnerability to supply disruptions and lead-time delays",
+    "Too much safety stock tied up in the warehouse",
+    "A stronger bullwhip effect from larger batch orders"
+   ],
+   "answer": 1,
+   "explain_ru": "JIT снижает запасы, но любая задержка поставки останавливает производство — поэтому важны надёжные поставщики и иногда safety stock."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Cloud computing",
+   "q": "Which of the following is one of the three characteristics everyone accepts for cloud computing?",
+   "options": [
+    "Long-term fixed contracts",
+    "Mandatory on-site hardware",
+    "Limited computing resources",
+    "Pay-as-you-go cost structure"
+   ],
+   "answer": 3,
+   "explain_ru": "Три характеристики: practically unlimited resources, no long-term commitments, pay-as-you-go."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Cloud computing",
+   "q": "According to the reading, which IT component is the key component driving the development of all the others?",
+   "options": [
+    "Cloud computing",
+    "Relational databases",
+    "Warehouse management systems",
+    "EDI"
+   ],
+   "answer": 0,
+   "explain_ru": "Cloud computing — среда, которая делает остальные компоненты доступными и недорогими."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Electronic data interchange (EDI) and XML",
+   "q": "In EDI, an ‘850’ transaction represents a:",
+   "options": [
+    "Purchase order",
+    "Invoice",
+    "Advance shipment notice",
+    "Backorder status"
+   ],
+   "answer": 0,
+   "explain_ru": "850 = purchase order, 810 = invoice, 856 = advance shipment notice, 855 = backorder status."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Electronic data interchange (EDI) and XML",
+   "q": "How does XML differ from EDI?",
+   "options": [
+    "XML uses rigid datasets that must be predefined for each transaction",
+    "XML is extensible and does not require exact transactions to be predefined",
+    "XML runs mainly on mainframes owned by large trading partners",
+    "XML can exchange data between machines but not with human users"
+   ],
+   "answer": 1,
+   "explain_ru": "EDI — жёсткие заранее определённые наборы; XML — гибкий, расширяемый, может работать с интерфейсами для людей."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Electronic data interchange (EDI) and XML",
+   "q": "What is the near-term situation of EDI and XML described in the reading?",
+   "options": [
+    "EDI is now used mainly by small companies that cannot afford XML",
+    "EDI has largely been replaced by XML across most supply chains",
+    "XML is being abandoned in favour of newer EDI transaction sets",
+    "They are merging into hybrid systems, with XML extensions grafted onto EDI"
+   ],
+   "answer": 3,
+   "explain_ru": "В ближайшей перспективе — гибриды (заменять работающие EDI сразу невыгодно); в долгосрочной — XML поглотит EDI."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Databases and business analytics",
+   "q": "Recording transactions periodically in groups rather than as they happen is called:",
+   "options": [
+    "Batch updating",
+    "Real-time updating",
+    "Data modeling",
+    "Views"
+   ],
+   "answer": 0,
+   "explain_ru": "Batch updating — периодически пакетами; real-time — сразу при событии."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Databases and business analytics",
+   "q": "Different combinations of data from a database prepared for people doing different jobs are called:",
+   "options": [
+    "Tables",
+    "Data models",
+    "Transactions",
+    "Views"
+   ],
+   "answer": 3,
+   "explain_ru": "Views — разные представления данных (customer view, manufacturer view)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Planning (analytical) supply chain systems: APS, demand planning, SCM",
+   "q": "Which system uses linear programming to produce schedules for what to make in which plant and when?",
+   "options": [
+    "Advanced planning and scheduling (APS)",
+    "Warehouse management system",
+    "Transportation scheduling system",
+    "Procurement system"
+   ],
+   "answer": 0,
+   "explain_ru": "APS — высокоаналитическая система, использует linear programming и данные из ERP."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Planning (analytical) supply chain systems: APS, demand planning, SCM",
+   "q": "Revenue management, used by airlines, hotels, and rental car agencies, is a feature often associated with:",
+   "options": [
+    "EDI",
+    "Demand planning systems",
+    "MES",
+    "Warehouse management systems"
+   ],
+   "answer": 1,
+   "explain_ru": "Revenue management — функция demand planning: подбор цен под прогноз спроса для максимизации выручки."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Planning (analytical) supply chain systems: APS, demand planning, SCM",
+   "q": "A beverage company wants to forecast summer demand using past sales, planned promotions, and seasonality. Which system should it use?",
+   "options": [
+    "Manufacturing execution system",
+    "Demand planning",
+    "Warehouse management system",
+    "Procurement system"
+   ],
+   "answer": 1,
+   "explain_ru": "Demand planning строит прогнозы по истории продаж, промо, сезонности и трендам."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Execution (operational) supply chain systems: procurement, inventory, MES, WMS, transportation scheduling",
+   "q": "Which system supports picking, packing, and shipping products in a warehouse?",
+   "options": [
+    "CRM",
+    "APS",
+    "Demand planning",
+    "WMS"
+   ],
+   "answer": 3,
+   "explain_ru": "WMS — ежедневные операции склада: уровни запасов, места хранения, pick/pack/ship."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Execution (operational) supply chain systems: procurement, inventory, MES, WMS, transportation scheduling",
+   "q": "A system that produces short-term production schedules and allocates materials within a single factory is a(n):",
+   "options": [
+    "Manufacturing execution system (MES)",
+    "Demand planning system (forecasting)",
+    "Supply chain management (SCM) suite",
+    "Advanced planning and scheduling (APS)"
+   ],
+   "answer": 0,
+   "explain_ru": "MES — производство внутри одного завода, менее аналитическая, чем APS."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Execution (operational) supply chain systems: procurement, inventory, MES, WMS, transportation scheduling",
+   "q": "A company wants to compare suppliers’ prices and performance, keep purchasing histories, and automate routine purchases. Which system fits?",
+   "options": [
+    "WMS",
+    "Transportation planning system",
+    "Procurement system",
+    "MES"
+   ],
+   "answer": 2,
+   "explain_ru": "Procurement systems хранят номера деталей, цены, историю закупок, оценку поставщиков и автоматизируют закупки."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Industrial robots and drones / driverless vehicles",
+   "q": "According to the reading, a drone is essentially:",
+   "options": [
+    "A flying camera used mainly to shoot marketing photos and videos",
+    "Any driverless vehicle that is remotely controlled or operates autonomously",
+    "A warehouse robot that moves pallets between fixed storage racks",
+    "A small aircraft that is flown by a pilot from inside its cabin"
+   ],
+   "answer": 1,
+   "explain_ru": "Дрон — летающий робот, а шире — любое беспилотное средство (летает, ездит, плавает)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Artificial intelligence, IoT and big data",
+   "q": "The interconnection via the Internet of computing devices embedded in everyday objects is called:",
+   "options": [
+    "Internet of Things (IoT)",
+    "Big data and analytics",
+    "Electronic data interchange (EDI)",
+    "Cloud computing services"
+   ],
+   "answer": 0,
+   "explain_ru": "Определение IoT из текста."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Artificial intelligence, IoT and big data",
+   "q": "Which tagging technology was introduced around the turn of the century because it can contain and transmit more information than bar codes?",
+   "options": [
+    "RFID tags",
+    "UPC labels",
+    "QR codes",
+    "EDI"
+   ],
+   "answer": 0,
+   "explain_ru": "Эволюция: bar codes (1960-е) → RFID (~2000) → IoT-микрочипы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Real-time product information (GS1, GTIN, EPC)",
+   "q": "Which organization sets global standards for product information?",
+   "options": [
+    "ISO",
+    "FIA",
+    "GS1",
+    "IDC"
+   ],
+   "answer": 2,
+   "explain_ru": "GS1 — объединение Uniform Code Council (UPC) и EAN International."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Real-time product information (GS1, GTIN, EPC)",
+   "q": "Which EPC field identifies a specific individual instance of an item?",
+   "options": [
+    "Version code",
+    "Serial number",
+    "Manager code",
+    "Object class"
+   ],
+   "answer": 1,
+   "explain_ru": "Serial number — конкретный экземпляр. Manager code — организация, object class — тип товара, version — версия EPC."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Real-time product information (GS1, GTIN, EPC)",
+   "q": "The Electronic Product Code (EPC) can be thought of as:",
+   "options": [
+    "A GTIN with a serial number attached",
+    "A bar code with no product number",
+    "An XML document describing the item",
+    "A purchase order sent through EDI"
+   ],
+   "answer": 0,
+   "explain_ru": "GTIN уже содержит manager code и object class; EPC = GTIN + serial number."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "3D printing and additive manufacturing",
+   "q": "A spare-parts supplier wants to stop holding thousands of rarely requested parts and instead make them on demand from plastic pellets. Which technology fits?",
+   "options": [
+    "Electronic data interchange (EDI)",
+    "Warehouse management system (WMS)",
+    "Additive manufacturing (3D printing)",
+    "Revenue management and pricing"
+   ],
+   "answer": 2,
+   "explain_ru": "3D printing производит товар по требованию из общего сырья — меньше запасов и выше сервис."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Simulation modeling (strategic, tactical, operational planning)",
+   "q": "Creating and analyzing a digital prototype of a physical model to predict its performance in the real world is called:",
+   "options": [
+    "Simulation modeling",
+    "Additive manufacturing",
+    "Data mining",
+    "Workflow coordination"
+   ],
+   "answer": 0,
+   "explain_ru": "Определение simulation modeling из текста."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Simulation modeling (strategic, tactical, operational planning)",
+   "q": "In the reading, the tactical planning horizon is defined as:",
+   "options": [
+    "1 day to 1 month",
+    "1 to 5 years",
+    "1 month to 1 year",
+    "10 years or more"
+   ],
+   "answer": 2,
+   "explain_ru": "Strategic 1–5 лет, tactical 1 мес–1 год, operational 1 день–1 мес."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Simulation modeling (strategic, tactical, operational planning)",
+   "q": "Simulations show companies can cut total safety stock while raising service levels. How?",
+   "options": [
+    "Increase safety stock evenly at each stage of the chain to protect service",
+    "Remove safety stock from the final stage and rely on faster replenishment from suppliers",
+    "Cut safety stock in intermediate stages and raise it in the final stage near the customer",
+    "Hold the safety stock at raw-material suppliers, far from the end customer"
+   ],
+   "answer": 2,
+   "explain_ru": "Текст: снижение safety stock на 30%+ при росте сервиса на 10–20% за счёт уменьшения запасов в промежуточных звеньях и увеличения в конечном."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "E-business and supply chain integration (four dimensions)",
+   "q": "Joint participation of supply chain companies in demand forecasting and replenishment scheduling is called:",
+   "options": [
+    "Information integration",
+    "Planning synchronization",
+    "Workflow coordination",
+    "New business models"
+   ],
+   "answer": 1,
+   "explain_ru": "Planning synchronization — совместное прогнозирование, пополнение и разработка продуктов."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "E-business and supply chain integration (four dimensions)",
+   "q": "Which dimension of e-business integration is the foundation that enables the other three?",
+   "options": [
+    "New business models",
+    "Workflow coordination",
+    "Information integration",
+    "Planning synchronization"
+   ],
+   "answer": 2,
+   "explain_ru": "Information sharing — фундамент; после него быстрее развиваются остальные три измерения."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Microsoft supply chain big data case",
+   "q": "In Microsoft’s supply chain, the concept that ensuring systems and business data are available and accurate is everyone’s job is called:",
+   "options": [
+    "Data lake strategy",
+    "Nerve center model",
+    "PowerBI dashboards",
+    "LiveSite culture"
+   ],
+   "answer": 3,
+   "explain_ru": "LiveSite — культура: качество данных и доступность систем — работа каждого; data — бизнес-актив."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Cloud computing",
+   "q": "Choose THREE characteristics that everyone accepts for cloud computing.",
+   "options": [
+    "Practically unlimited computing resources",
+    "No long-term commitments",
+    "Pay-as-you-go cost structure",
+    "Fixed annual licence fees",
+    "Mandatory company-owned data centers"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Три характеристики из текста. Фиксированные лицензии и собственные ЦОД — противоположность облака."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Planning (analytical) supply chain systems: APS, demand planning, SCM",
+   "q": "Choose TWO systems that the reading describes as less analytical and focused on daily operations.",
+   "options": [
+    "Manufacturing execution system (MES)",
+    "Advanced planning and scheduling (APS)",
+    "Transportation scheduling system",
+    "Demand planning",
+    "SCM suite"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "MES и transportation scheduling (как и ERP) — операционные. APS, demand planning, SCM — аналитические."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Real-time product information (GS1, GTIN, EPC)",
+   "q": "Choose THREE components of the Electronic Product Code (EPC).",
+   "options": [
+    "Version code",
+    "Manager code",
+    "Serial number",
+    "Price code",
+    "Warehouse code"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "EPC: version code, manager code, object class, serial number. Price/warehouse code — нет."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Bullwhip effect",
+   "q": "Choose TWO actions that help reduce the bullwhip effect.",
+   "options": [
+    "Share point-of-sale demand data with suppliers",
+    "Each partner inflates its forecast to be safe",
+    "Reduce uncertainty through joint forecasting",
+    "Order in large irregular batches",
+    "Run frequent deep price promotions"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Обмен данными и совместные прогнозы снижают bullwhip; завышение прогнозов, крупные партии и промо его вызывают."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Industrial robots and drones / driverless vehicles",
+   "q": "Choose THREE of the seven technologies driving new changes in supply chains.",
+   "options": [
+    "Industrial robots",
+    "3D printing and additive manufacturing",
+    "Simulation modeling",
+    "Fax machines",
+    "Paper catalogs"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Семь: industrial robots, drones/driverless vehicles, AI, IoT & big data, real-time product information, 3D printing, simulation modeling."
+  },
+  {
+   "type": "multi",
+   "level": 3,
+   "topic": "Microsoft supply chain big data case",
+   "q": "Choose THREE building blocks of Microsoft supply chain’s cloud infrastructure.",
+   "options": [
+    "Information management and storage (Azure, data lake)",
+    "Machine learning and advanced analytics",
+    "Dashboards and visualizations (PowerBI)",
+    "Value-added networks for EDI",
+    "Paper-based reporting"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Три блока из кейса MSC. VAN и бумажные отчёты к ним не относятся."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Electronic data interchange (EDI) and XML",
+   "q": "Choose TWO statements that are TRUE about EDI.",
+   "options": [
+    "It automates back-office transactions such as purchase orders and invoices",
+    "It uses flexible, free-form messages like human language",
+    "It can now run on any computer and use the Internet",
+    "It was first deployed in 2015",
+    "It cannot transmit invoices"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "EDI автоматизирует back-office транзакции и сейчас работает на любых компьютерах и через Интернет. Гибкость — свойство XML; EDI с 1980-х."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Cloud computing",
+   "q": "In cloud computing, the cost of computing resources is a fixed cost rather than a variable cost.",
+   "answer": false,
+   "explain_ru": "Неверно: pay-as-you-go → переменные затраты."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Electronic data interchange (EDI) and XML",
+   "q": "In the longer term, EDI is expected to be wholly consumed by XML as XML standards spread.",
+   "answer": true,
+   "explain_ru": "Верно: в долгосрочной перспективе XML поглотит EDI; сейчас — гибриды."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Industrial robots and drones / driverless vehicles",
+   "q": "The new supply chain technologies are designed to replace traditional supply chain systems entirely.",
+   "answer": false,
+   "explain_ru": "Неверно: они не заменяют традиционные системы, а требуют существующей инфраструктуры как фундамента."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Push-based vs pull-based model",
+   "q": "In a push-based model, production schedules are based on forecasts of demand.",
+   "answer": true,
+   "explain_ru": "Верно: push = прогноз; pull = реальные заказы."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Simulation modeling (strategic, tactical, operational planning)",
+   "q": "When every stage of the supply chain builds up its own safety stock, the overall inventory is optimal.",
+   "answer": false,
+   "explain_ru": "Неверно: такой подход не оптимален и создаёт слишком много запасов; симуляции позволяют снизить safety stock и повысить сервис."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Microsoft supply chain big data case",
+   "q": "According to the Microsoft case, data issues should be treated only as an IT problem.",
+   "answer": false,
+   "explain_ru": "Неверно: LiveSite culture — data — бизнес-актив, качество данных — работа каждого."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Electronic data interchange (EDI) and XML",
+   "q": "Match each EDI transaction code with its meaning.",
+   "pairs": [
+    [
+     "850",
+     "Purchase order"
+    ],
+    [
+     "810",
+     "Invoice"
+    ],
+    [
+     "856",
+     "Advance shipment notice"
+    ],
+    [
+     "855",
+     "Backorder status"
+    ]
+   ],
+   "explain_ru": "Коды EDI из текста — часто спрашивают напрямую."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Execution (operational) supply chain systems: procurement, inventory, MES, WMS, transportation scheduling",
+   "q": "Match each system with its main purpose.",
+   "pairs": [
+    [
+     "APS",
+     "Schedules production across plants using linear programming"
+    ],
+    [
+     "MES",
+     "Short-term production schedules within a single factory"
+    ],
+    [
+     "WMS",
+     "Pick, pack, and ship in a warehouse"
+    ],
+    [
+     "Demand planning",
+     "Forecasts demand from sales history, promotions, and seasonality"
+    ],
+    [
+     "Procurement system",
+     "Tracks supplier performance and purchasing histories"
+    ]
+   ],
+   "explain_ru": "Различай аналитические (APS, demand planning) и операционные (MES, WMS, procurement) системы."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Simulation modeling (strategic, tactical, operational planning)",
+   "q": "Match each planning level with its time horizon.",
+   "pairs": [
+    [
+     "Strategic",
+     "1 to 5 years"
+    ],
+    [
+     "Tactical",
+     "1 month to 1 year"
+    ],
+    [
+     "Operational",
+     "1 day to 1 month"
+    ]
+   ],
+   "explain_ru": "Горизонты из Executive Insight (Yanasik & Quiviger)."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "E-business and supply chain integration (four dimensions)",
+   "q": "Match each e-business dimension with its description.",
+   "pairs": [
+    [
+     "Information integration",
+     "Sharing sales history, inventory status, and schedules in real time"
+    ],
+    [
+     "Planning synchronization",
+     "Joint demand forecasting and replenishment scheduling"
+    ],
+    [
+     "Workflow coordination",
+     "Streamlining and automating activities such as purchasing across companies"
+    ],
+    [
+     "New business models",
+     "Redesigning roles so each firm focuses on core competencies"
+    ]
+   ],
+   "explain_ru": "Четыре измерения Lee & Whang в порядке роста интеграции."
+  }
+ ]
+}

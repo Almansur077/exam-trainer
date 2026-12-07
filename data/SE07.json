@@ -1,0 +1,1136 @@
+{
+ "id": "SE07",
+ "subject": "SE",
+ "n": 7,
+ "title_ru": "Продвинутая контекстная инженерия: агенты, инструменты, MCP; тестирование AI-кода",
+ "title_en": "Advanced Context Engineering (Agents, Tools, MCP) + Testing AI-Generated Code",
+ "source": "Lesson #07 Lecture + Practice",
+ "summary_ru": "Лекция объясняет, как LLM превращается в агента: цикл клиент–LLM–инструменты, архитектура агента (perception, memory, tools, planning, control), паттерны ReAct, Plan-and-Execute, single/multi-agent, Human-in-the-Loop, а также tools, permissions, checkpoints и разницу function calling vs tool use. Вторая половина — MCP (Model Context Protocol): зачем он нужен (статичные знания LLM, M×N → M+N), роли Host/Client/Server/Tool, поток tools/list, JSON-RPC, транспорт stdio и SSE. Практика #07 — тестирование AI-сгенерированного кода: уровни тестов, ожидаемые результаты из acceptance criteria, реальные доказательства запуска и мутационная проверка набора тестов. Для экзамена важнее всего определения паттернов и ролей MCP.",
+ "exam_focus_ru": [
+  "Определения паттернов: ReAct vs Plan-and-Execute vs Multi-Agent (Orchestrator-Worker) vs Human-in-the-Loop",
+  "Function calling (JSON-протокол) vs Tool use (макро-паттерн) — пример с заказом #12345",
+  "MCP: расшифровка, «USB-C для AI», создатель Anthropic, M×N → M+N, JSON-RPC, stdio/SSE, tools/list",
+  "Роли MCP: Host (Claude Desktop/Cursor), Client (1:1 с сервером), Server (обёртка), Tool (функция)",
+  "Agent tools / permissions / checkpoints — различать определения",
+  "Тестирование AI-кода: unit/integration/manual UI, ожидания из AC, «зелёные тесты ≠ нет багов», мутанты"
+ ],
+ "topics": [
+  {
+   "term": "Coding agent loop",
+   "kid_ru": "Ты (пользователь) говоришь с помощником-прорабом (Cursor, Claude Code). Прораб советуется с «мозгом» (LLM). Когда мозг говорит «нужен молоток», прораб сам идёт и берёт молоток, а результат приносит мозгу обратно. И так по кругу.",
+   "tech_ru": "Пользователь взаимодействует с клиентом кодингового агента (Windsurf, Cursor, Claude Code), который запускает цикл (loop) с нижележащей LLM. Иногда LLM выдаёт вызовы инструментов (tool calls), а выполняет их клиент — вне LLM (off-LLM). Результат возвращается в контекст модели, и цикл продолжается. Agent loop — это непрерывный итеративный цикл выполнения, позволяющий автономному агенту решать многошаговые задачи вместо одного «single-shot» ответа.",
+   "en": "User interacts with a coding agent client (Windsurf, Cursor, Claude Code) and runs a loop with an underlying LLM. Sometimes the LLM issues tool calls which the client executes (off-LLM).",
+   "asked_as": [
+    "Who executes the tool calls issued by the LLM in a coding agent?",
+    "In a coding agent setup, what does the client do when the LLM issues a tool call?",
+    "Which of the following are examples of coding agent clients?"
+   ],
+   "trap_ru": "Ловушка: думать, что LLM сама выполняет инструменты. Нет — LLM только ПРОСИТ (выдаёт tool call), а выполняет клиент, off-LLM.",
+   "example_ru": "Ты просишь Claude Code «запусти тесты»: модель выдаёт tool call «run npx vitest run», клиент реально запускает команду и отдаёт вывод модели."
+  },
+  {
+   "term": "AI agent architecture",
+   "kid_ru": "Голый LLM — это умная книжка, которая только отвечает. Если дать ей глаза (восприятие), блокнот (память), руки (инструменты), план и «тренера» (контроль), она становится роботом, который сам доводит дело до конца.",
+   "tech_ru": "Архитектура AI-агента — структурный дизайн, позволяющий системе воспринимать окружение (perceive), рассуждать о целях (reason), планировать многошаговые действия (plan) и автономно выполнять задачи (execute) с помощью инструментов и памяти. Она превращает статичную LLM в автономную целенаправленную систему, окружая её perception, memory, tools, planning и control structures.",
+   "en": "AI agent architecture transforms a static LLM into an autonomous, goal-directed system by surrounding it with perception, memory, tools, planning, and control structures.",
+   "asked_as": [
+    "What transforms a static LLM into an autonomous, goal-directed system?",
+    "Which components surround the LLM in an AI agent architecture?",
+    "AI agent architecture is the structural design that enables an AI system to ___"
+   ],
+   "trap_ru": "Ловушка: перечисление компонентов. В слайдах ровно: perception, memory, tools, planning, control structures. «Retraining»/«fine-tuning» туда НЕ входит.",
+   "example_ru": "Smart Campus-агент: читает файлы (perception), помнит прошлые шаги (memory), запускает тесты (tools), составляет план (planning), спрашивает разрешение (control)."
+  },
+  {
+   "term": "ReAct",
+   "kid_ru": "Как ребёнок ищет игрушку: посмотрел → подумал «наверное, под диваном» → заглянул → не нашёл → снова подумал → заглянул в шкаф. Шаг за шагом, подстраиваясь под то, что увидел.",
+   "tech_ru": "ReAct (Reason and Acting) — итеративный паттерн: агент наблюдает окружение (observe), рассуждает о следующем шаге (reason), вызывает инструмент (act/invoke a tool) и адаптируется по результату (adapt). План не строится целиком заранее — он уточняется после каждого действия.",
+   "en": "ReAct (Reason and Acting): an iterative loop where the agent observes the environment, reasons about the next step, invokes a tool, and adapts based on the result.",
+   "asked_as": [
+    "Which architecture pattern interleaves reasoning and tool use in an iterative loop?",
+    "What does ReAct stand for?",
+    "An agent observes, reasons about the next step, invokes a tool and adapts. Which pattern is this?"
+   ],
+   "trap_ru": "Ловушка: путать с Plan-and-Execute. ReAct — думает ПО ШАГАМ после каждого результата; Plan-and-Execute — весь план ЗАРАНЕЕ.",
+   "example_ru": "Агент запускает тест → видит ошибку → рассуждает о причине → открывает файл → правит → снова запускает тест."
+  },
+  {
+   "term": "Plan-and-Execute",
+   "kid_ru": "Как мама перед походом в магазин пишет весь список покупок дома, а потом просто идёт по списку, не думая заново у каждой полки.",
+   "tech_ru": "Plan-and-Execute разбивает сложную цель на полную последовательность подзадач ЗАРАНЕЕ (upfront), до выполнения инструментов. Это уменьшает количество токенов на повторное перепланирование (redundant re-planning tokens).",
+   "en": "Plan-and-Execute: splits complex goals into a full sequence of sub-tasks upfront before executing tools, reducing redundant re-planning tokens.",
+   "asked_as": [
+    "Which pattern creates the full sequence of sub-tasks before executing any tools?",
+    "What is the main benefit of the Plan-and-Execute pattern?",
+    "Plan-and-Execute reduces ___"
+   ],
+   "trap_ru": "Ловушка: выгода Plan-and-Execute — меньше токенов на ПЕРЕпланирование, а не «нет нужды в инструментах» и не «человек одобряет каждый шаг» (это HITL).",
+   "example_ru": "Агент сначала пишет план: 1) добавить каталог комнат 2) фильтр по вместимости 3) тесты — и потом выполняет пункты по порядку."
+  },
+  {
+   "term": "Single-Agent vs. Multi-Agent Systems",
+   "kid_ru": "Один повар готовит весь обед сам (single-agent). А в большом ресторане шеф-повар раздаёт задачи: один режет салат, другой жарит мясо (multi-agent, orchestrator-worker).",
+   "tech_ru": "Single-Agent: независимое, линейное или циклическое выполнение для ограниченных (bounded) задач. Multi-Agent (Orchestrator-Worker / Hierarchical): тонкий слой маршрутизации или центральный координатор делегирует работу специализированным доменным под-агентам (например, генерация кода, валидация схем).",
+   "en": "Single-Agent: independent, linear, or loop-based execution for bounded tasks. Multi-Agent (Orchestrator-Worker / Hierarchical): a thin routing layer or central coordinator delegates work to specialized domain sub-agents.",
+   "asked_as": [
+    "In which pattern does a central coordinator delegate work to specialized sub-agents?",
+    "Which pattern is suited for bounded tasks with linear or loop-based execution?",
+    "What is another name for the multi-agent hierarchical pattern?"
+   ],
+   "trap_ru": "Ловушка: Orchestrator-Worker = Multi-Agent (иерархический), а не Single-Agent. Single-Agent — для ограниченных (bounded) задач.",
+   "example_ru": "Оркестратор отдаёт одному под-агенту генерацию кода, другому — проверку схемы JSON."
+  },
+  {
+   "term": "Human-in-the-Loop (HITL)",
+   "kid_ru": "Ребёнок может сам рисовать, но прежде чем взять ножницы, он спрашивает у мамы разрешения.",
+   "tech_ru": "Human-in-the-Loop (HITL) — паттерн, в котором реализуются проверки безопасности (safety checks), «ворота одобрения» (approval gates) и пороги вмешательства (intervention thresholds) ПЕРЕД выполнением высокорисковых действий.",
+   "en": "Human-in-the-Loop (HITL): implements safety checks, approval gates, and intervention thresholds before executing high-risk actions.",
+   "asked_as": [
+    "Which pattern adds approval gates before high-risk actions?",
+    "What does HITL implement?",
+    "An agent must ask a human before deleting a production database. Which pattern is this?"
+   ],
+   "trap_ru": "Ловушка: HITL срабатывает ДО рискованного действия, а не после. И это не «человек пишет весь код».",
+   "example_ru": "Агент хочет сделать git push --force — появляется запрос на подтверждение человеком."
+  },
+  {
+   "term": "AI agent tools",
+   "kid_ru": "Инструменты — это руки робота: калькулятор, телефон, ключ от склада. Без них он может только говорить.",
+   "tech_ru": "AI agent tools — функции, API и системы, которые позволяют языковой модели взаимодействовать с внешним миром: запускать код, делать запросы к базам данных и выполнять действия за пределами статической генерации текста.",
+   "en": "AI agent tools are functions, APIs, and systems that allow a language model to interact with the external world, run code, query databases, and execute actions beyond static text generation.",
+   "asked_as": [
+    "What are AI agent tools?",
+    "Which of the following lets an LLM go beyond static text generation?"
+   ],
+   "trap_ru": "Ловушка: tools — это не «данные обучения» и не «веса модели», а внешние функции/API.",
+   "example_ru": "Инструменты агента: чтение файла, запуск терминала, веб-поиск, SQL-запрос."
+  },
+  {
+   "term": "AI agent permissions",
+   "kid_ru": "Пропуск в школе: одному ученику можно в библиотеку, но нельзя в учительскую. Разрешения решают, куда агент может зайти и что сделать.",
+   "tech_ru": "AI agent permissions — авторизации, определяющие, к каким ресурсам данных автономный агент имеет доступ и какие операции он может выполнять. Хорошая практика — минимальные права (read-only, без секретов).",
+   "en": "AI agent permissions are the authorizations that determine which data resources an autonomous AI agent can access and which operations it can execute.",
+   "asked_as": [
+    "What determines which resources an AI agent can access and which operations it can execute?",
+    "Agent permissions are ___"
+   ],
+   "trap_ru": "Ловушка: permissions ≠ checkpoints (снимки состояния) и ≠ tools (сами функции). Permissions — именно ДОСТУП.",
+   "example_ru": "Агенту дали только чтение репозитория Smart Campus, без права записи и без доступа к паролям."
+  },
+  {
+   "term": "AI agent checkpoints",
+   "kid_ru": "Как сохранение в компьютерной игре: если персонаж «умер», ты начинаешь не с начала, а с последнего сохранения.",
+   "tech_ru": "AI agent checkpoints — сохранённые снимки (snapshots) состояния выполнения агента в определённые моменты. Это архитектурная основа для долговечных (durable), stateful и отказоустойчивых (fault-tolerant) агентных процессов. Вместо того чтобы полагаться на «память» LLM, фреймворк фиксирует точный статус выполнения агента.",
+   "en": "AI agent checkpoints are saved snapshots of an agent's runtime state at specific intervals; the backbone for durable, stateful, and fault-tolerant agentic workflows.",
+   "asked_as": [
+    "What are AI agent checkpoints?",
+    "Which mechanism makes agentic workflows durable and fault-tolerant?",
+    "Instead of relying on the LLM to remember context, the framework captures the agent's exact execution status. This describes ___"
+   ],
+   "trap_ru": "Ловушка: checkpoint — это НЕ память LLM; наоборот, это способ НЕ полагаться на «память» модели. Также не путать с Git commit (хотя идея похожа).",
+   "example_ru": "Агент упал на 7-м шаге из 10 — возобновляем с чекпойнта после 6-го шага."
+  },
+  {
+   "term": "Function Calling vs. Tool Use",
+   "kid_ru": "Tool use — это умение «пользоваться инструментами вообще» (я умею звонить и считать). Function calling — конкретная записка-заявка по форме: «позвонить(номер=123)».",
+   "tech_ru": "Термины часто используют как синонимы, но есть разница. Function Calling — технический нижележащий протокол: модель распознаёт намерение и выдаёт структурированный payload (обычно по JSON schema) вместо разговорного текста, например {\"name\":\"fetch_order_status\",\"arguments\":{\"order_id\":12345}}. Tool Use — макро-возможность/паттерн проектирования: общая схема взаимодействия агента с окружением (например, «использовать веб-поиск»), включая рассуждение о том, какие инструменты нужны (база данных + email-клиент). Вместе они превращают чат-бота в активного агента, связывая статичные данные обучения с динамическим окружением.",
+   "en": "Function Calling: the technical, underlying protocol — the model outputs a structured data payload (typically a JSON schema) instead of conversational text. Tool Use: the macro capability or design pattern describing the agent's broader framework for interacting with its environment.",
+   "asked_as": [
+    "What is the difference between function calling and tool use?",
+    "Which term refers to the underlying protocol where the model outputs a structured JSON payload?",
+    "Which term describes the broader design pattern of an agent interacting with its environment?"
+   ],
+   "trap_ru": "Ловушка: function calling = низкий уровень (JSON-вызов), tool use = высокий уровень (паттерн/рассуждение). Часто меняют местами.",
+   "example_ru": "«Проверь статус заказа #12345 и напиши поставщику»: tool use — агент понимает, что нужны 2 инструмента (БД и email); function calling — он выдаёт JSON fetch_order_status с order_id 12345."
+  },
+  {
+   "term": "Why dynamic context (RAG and tool-calling)",
+   "kid_ru": "Модель — как энциклопедия, напечатанная год назад: она не знает сегодняшнюю погоду. Чтобы ответить, ей нужно «позвонить» и узнать свежие данные.",
+   "tech_ru": "У LLM обширные, но СТАТИЧНЫЕ знания о мире, которые обновляются только при переобучении. Чтобы строить автономные системы, нужны надёжные способы подавать динамические данные (погода сегодня, кто президент, цена Bitcoin). RAG и tool-calling — лучший ответ, который есть сегодня.",
+   "en": "LLMs have vast but static world knowledge that only updates when we retrain; RAG and tool-calling are the best answer we have today to feed dynamic data in.",
+   "asked_as": [
+    "Why do LLM-based systems need tool calling or RAG?",
+    "LLM world knowledge only updates when ___",
+    "What are the best current answers to feeding dynamic data into LLMs?"
+   ],
+   "trap_ru": "Ловушка: знания модели НЕ обновляются сами из интернета — только при переобучении (retrain).",
+   "example_ru": "Вопрос «какая сейчас цена Bitcoin?» модель не может знать из обучения — нужен инструмент/API."
+  },
+  {
+   "term": "MCP (Model Context Protocol)",
+   "kid_ru": "MCP — это как разъём USB-C: раньше у каждого телефона была своя зарядка, а теперь одна вилка подходит ко всему. Так и AI-приложение подключается к любым инструментам одним стандартом.",
+   "tech_ru": "MCP (Model Context Protocol) — открытый (open-source) стандартизированный протокол, связывающий LLM с внешними источниками данных, инструментами и корпоративными системами («USB-C для AI»). Простыми словами — стандартный формат предоставления инструментов LLM. Представлен Anthropic в конце 2024 г., затем передан в Agentic AI Foundation при Linux Foundation; широко принят в индустрии (OpenAI, Google DeepMind). Старый способ: уникальный кастомный код интеграции для каждого инструмента (проблемы: плохая документация, разные форматы данных, аутентификация, обработка ошибок). Способ MCP: AI-приложение реализует MCP Client, источник данных запускает MCP Server — они говорят на одном протоколе и соединяются без кастомного кода.",
+   "en": "MCP is an open-source, standardized framework created to bridge the gap between LLMs and external data sources, tools, and enterprise systems — the \"USB-C\" for AI; a standard format for exposing tools to LLMs.",
+   "asked_as": [
+    "What does MCP stand for in AI?",
+    "Which protocol is described as the \"USB-C for AI\"?",
+    "Who originally introduced MCP?",
+    "MCP acts as a universal adapter between ___"
+   ],
+   "trap_ru": "Ловушка: MCP = Model Context Protocol (не «Multi-Component Pipeline», не «Model Control Program»). Создан Anthropic, передан Linux Foundation (Agentic AI Foundation), а не создан OpenAI/Google.",
+   "example_ru": "Cursor подключается к GitHub MCP-серверу и сразу видит issues без отдельного кода интеграции."
+  },
+  {
+   "term": "M x N → M + N connectors",
+   "kid_ru": "Если у 3 детей по 4 разные игрушки и для каждой пары нужен свой переходник — 12 переходников. А если у всех один стандартный разъём — каждому достаточно одного: 3 + 4 = 7.",
+   "tech_ru": "Без стандарта интеграция многих LLM-приложений (M) со многими API/инструментами (N) даёт M×N коннекторов — «это бардак». MCP сводит это к M+N: каждое приложение реализует клиент один раз, каждый инструмент — сервер один раз. Не нужно заново реализовывать аутентификацию, обработку ошибок, rate-limiting; MCP навязывает единый формат вывода через JSON-RPC.",
+   "en": "MCP does away with the need to build M x N connectors from LLM host/agent to underlying tool; integrating with tools goes from M x N to M + N connectors.",
+   "asked_as": [
+    "How does MCP change the number of connectors needed?",
+    "Without a standard, integrating many LLM apps with many APIs requires ___ connectors",
+    "Which problem does MCP eliminate?"
+   ],
+   "trap_ru": "Ловушка: правильная формула — из M×N в M+N (не наоборот и не в «1»).",
+   "example_ru": "5 AI-приложений и 10 сервисов: без MCP — 50 интеграций, с MCP — 15 (5 клиентов + 10 серверов)."
+  },
+  {
+   "term": "MCP Host, Client, Server, Tool",
+   "kid_ru": "Host — это дом (приложение, где живёт «мозг»). Client — телефонная трубка в доме, у каждой трубки ровно один собеседник. Server — служба на том конце провода (например, библиотека). Tool — конкретная услуга этой службы («выдать книгу»).",
+   "tech_ru": "Топология MCP — клиент-серверная модель из трёх слоёв. MCP Host: основное пользовательское LLM-приложение/среда (Claude Desktop, IDE, Cursor), где находится «мозг» AI и координируется взаимодействие. MCP Client: лёгкий слой соединения/библиотека, встроенная в хост; держит строгое соединение 1:1 с одним сервером (stateful-сессия на сервер), выполняет трансляцию протокола и согласование возможностей (capability negotiation). MCP Server: отдельный внешний процесс/сервис, безопасно оборачивающий данные, API или локальное окружение и предоставляющий клиенту конкретные возможности (лёгкая обёртка перед инструментом). Tool: вызываемая функция (источник данных, API).",
+   "en": "MCP Host: the user-facing LLM application (Claude Desktop, IDE). MCP Client: a lightweight connection layer embedded in the host that maintains a strict 1:1 connection with an individual server. MCP Server: a standalone external process that wraps data, APIs, or local environments and exposes capabilities. Tool: a callable function.",
+   "asked_as": [
+    "Which MCP component maintains a strict 1:1 connection with an individual server?",
+    "In MCP terminology, Claude Desktop and Cursor are examples of ___",
+    "Which MCP component wraps data, APIs, or local environments and exposes capabilities?"
+   ],
+   "trap_ru": "Ловушка: Claude Desktop/Cursor — это HOST, а не client. Client — библиотека ВНУТРИ хоста, 1:1 с сервером. Server — отдельный процесс.",
+   "example_ru": "В Claude Desktop (host) есть два MCP-клиента: один связан с GitHub-сервером, другой — с файловым сервером."
+  },
+  {
+   "term": "MCP flow and transport",
+   "kid_ru": "Сначала ты спрашиваешь у мастерской: «Что вы умеете?» Она даёт меню. Ты кладёшь меню перед мозгом. Мозг выбирает пункт меню, мастерская выполняет, и разговор продолжается.",
+   "tech_ru": "Поток MCP: 1) клиент вызывает tools/list у MCP-сервера («что ты умеешь?»); 2) сервер возвращает JSON с описанием каждого инструмента (имя, краткое описание, JSON schema); 3) хост вставляет этот JSON в контекст модели; 4) промпт пользователя запускает модель, она выдаёт структурированный tool call; 5) MCP-сервер выполняет, разговор продолжается. Формат сообщений — JSON-RPC. Транспортные слои: stdio и SSE. MCP вырос из Language Server Protocol (LSP), но позволяет проактивные агентные процессы, а не чисто реактивные, как в LSP.",
+   "en": "Flow: client calls tools/list → server returns JSON describing each tool (name, summary, JSON schema) → host injects it into the model's context → model emits a structured tool call → MCP server executes. MCP provides stdio and SSE transport layers and uses JSON-RPC.",
+   "asked_as": [
+    "What is the first step when an MCP client connects to a server?",
+    "Which transport layers does MCP provide?",
+    "MCP enforces a consistent output format using ___",
+    "MCP extends from which earlier protocol?"
+   ],
+   "trap_ru": "Ловушка: транспорт — stdio и SSE (не FTP/SMTP); формат — JSON-RPC (не SOAP/XML). MCP вырос из LSP, но он проактивный, а LSP — реактивный.",
+   "example_ru": "Claude Code вызывает tools/list у Jira-сервера, получает инструмент create_issue с JSON-схемой, и модель потом вызывает его."
+  },
+  {
+   "term": "Test levels for AI-generated code",
+   "kid_ru": "Проверка велосипеда: unit — проверить одно колесо отдельно; integration — проверить, что колесо крутится вместе с цепью; manual UI — сесть и проехаться, удобно ли.",
+   "tech_ru": "В практике #07 три уровня тестов: Unit — одна функция изолированно (пример: запрос на 121 минуту возвращает false); Integration — части работают вместе (форма использует настоящую логику бронирования); Manual UI — видимое поведение и удобство (понятный отклик на узком экране). Правила бронирования и сохранность данных автоматизируются, видимое поведение страницы проверяется отдельно.",
+   "en": "Unit: one function in isolation. Integration: parts working together. Manual UI: visible behavior and usability.",
+   "asked_as": [
+    "Which test level checks one function in isolation?",
+    "Checking that the form uses the real booking logic is an example of which test level?",
+    "Clear feedback at a narrow width should be checked by which test level?"
+   ],
+   "trap_ru": "Ловушка: «форма использует реальную логику» — integration, а не unit. Адаптивность/понятность на мобильном — manual UI.",
+   "example_ru": "canBook({start:540,end:661,...}) → false: unit-тест на лимит 120 минут."
+  },
+  {
+   "term": "Expected results and test evidence",
+   "kid_ru": "Чтобы проверить ответ ученика, учитель сам должен заранее знать правильный ответ — нельзя спрашивать у того же ученика, правильно ли он решил.",
+   "tech_ru": "Ожидаемые результаты берутся из критериев приёмки (acceptance criteria), граничные случаи нужно посчитать самому ДО промпта к AI. AI может повторить одно и то же непонимание и в коде, и в тестах. Проходящий набор тестов — доказательство только для тех случаев и assertions, которые он реально проверяет. Сборка (build success) или сообщение AI — НЕ запуск тестов; нужен реальный вывод (команда, версия, счётчики, падения). Улучшая тесты, нельзя менять верные ожидания под багованное поведение; нужно разделять исправление тестов и исправление реализации. Используются фиксированное время и свежие фикстуры на каждый тест.",
+   "en": "Use the acceptance criteria to decide what should happen; calculate boundary cases yourself; AI can repeat the same misunderstanding in both code and tests; a passing suite gives evidence only for the cases and assertions it actually checks.",
+   "asked_as": [
+    "Where should expected test results come from?",
+    "Why should you calculate boundary cases yourself before prompting AI?",
+    "What does a passing test suite prove?",
+    "Which of the following counts as evidence of a test run?"
+   ],
+   "trap_ru": "Ловушка: «AI сказал, что тесты прошли» или «build success» — не доказательство. И зелёные тесты не доказывают отсутствие всех багов.",
+   "example_ru": "Тест ожидает true для 121 минуты, потому что AI так написал и код, и тест. Сверка с AC2 (максимум 120 минут) показывает ошибку в обоих."
+  },
+  {
+   "term": "Mutation challenge (deliberate defects)",
+   "kid_ru": "Чтобы проверить, хороший ли сторож, ты нарочно подкрадываешься к дому. Если сторож залаял — он работает. Если промолчал — сторож плохой.",
+   "tech_ru": "Сначала получают проверенный проходящий базовый набор тестов. Затем во временной копии вносят ОДИН маленький дефект (мутант), тесты не меняют. Запускают набор: если упал релевантный assertion — дефект обнаружен (записать ID теста). Ошибка синтаксиса или импорта НЕ считается обнаружением. После каждой попытки восстанавливают правильный код. Выживший мутант показывает слабое место набора тестов.",
+   "en": "Introduce one small defect in a temporary copy, keep the tests unchanged, run the suite; a relevant assertion failure means the defect was detected. A syntax or import error does not count as detection.",
+   "asked_as": [
+    "What counts as detecting a deliberately introduced defect?",
+    "Why are deliberate defects (mutants) introduced into code?",
+    "A mutant that causes no test to fail is said to ___"
+   ],
+   "trap_ru": "Ловушка: падение из-за синтаксической ошибки/импорта — НЕ обнаружение. И тесты во время мутации менять нельзя.",
+   "example_ru": "Меняем end <= b.start на end < b.start (касание стало конфликтом). Если тест «бронирование, касающееся концом, разрешено» упал — мутант пойман."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Coding agent loop",
+   "q": "In a coding agent such as Cursor or Claude Code, who actually executes the tool calls issued by the LLM?",
+   "options": [
+    "The client, off-LLM",
+    "The LLM itself, inside its weights",
+    "The end user, manually",
+    "The MCP host's training pipeline"
+   ],
+   "answer": 0,
+   "explain_ru": "По слайду: LLM выдаёт tool call, а клиент выполняет его вне LLM (off-LLM). Модель не умеет сама запускать код; пользователь не выполняет вызовы вручную; «training pipeline» к этому отношения не имеет."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Coding agent loop",
+   "q": "In a coding agent, the LLM directly executes shell commands itself without the client.",
+   "answer": false,
+   "explain_ru": "Неверно: LLM только выдаёт tool call, исполняет его клиент (off-LLM)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI agent architecture",
+   "q": "What transforms a static LLM into an autonomous, goal-directed system?",
+   "options": [
+    "Retraining it on a larger and more recent dataset every week",
+    "Increasing the number of model parameters and its context window",
+    "Surrounding it with perception, memory, tools, planning, and control structures",
+    "Replacing it with a rule-based expert system that follows fixed rules"
+   ],
+   "answer": 2,
+   "explain_ru": "Архитектура агента = LLM + perception, memory, tools, planning, control. Переобучение и рост параметров меняют саму модель, но не делают её агентом; rule-based система — вообще не LLM."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "AI agent architecture",
+   "q": "Which THREE are listed as components that surround the LLM in an AI agent architecture? (Choose THREE)",
+   "options": [
+    "Compilation",
+    "Memory",
+    "Data labeling",
+    "Fine-tuning",
+    "Tools",
+    "Planning"
+   ],
+   "answer": [
+    1,
+    4,
+    5
+   ],
+   "explain_ru": "В определении: perception, memory, tools, planning и control structures. Fine-tuning, компиляция и разметка данных к архитектуре агента не относятся."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "ReAct",
+   "q": "What does ReAct stand for in AI agent architecture patterns?",
+   "options": [
+    "Reactive Actions",
+    "Reason and Acting",
+    "Retrieve and Act",
+    "Review and Correct"
+   ],
+   "answer": 1,
+   "explain_ru": "ReAct = Reason and Acting: агент рассуждает и действует по очереди. Остальные расшифровки придуманы."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "ReAct",
+   "q": "An agent observes the environment, reasons about the next step, invokes a tool, and adapts based on the result, repeating this iteratively. Which pattern is this?",
+   "options": [
+    "Plan-and-Execute",
+    "Human-in-the-Loop",
+    "Single-shot prompting",
+    "ReAct"
+   ],
+   "answer": 3,
+   "explain_ru": "Наблюдение → рассуждение → инструмент → адаптация в цикле — это ReAct. Plan-and-Execute строит весь план заранее; HITL — про одобрение человеком; single-shot — один ответ без цикла."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Plan-and-Execute",
+   "q": "Which pattern splits a complex goal into a full sequence of sub-tasks upfront before executing tools?",
+   "options": [
+    "ReAct",
+    "Plan-and-Execute",
+    "Human-in-the-Loop",
+    "Orchestrator-Worker"
+   ],
+   "answer": 1,
+   "explain_ru": "Plan-and-Execute планирует всё заранее. ReAct планирует по шагу; HITL — про одобрение; Orchestrator-Worker — про делегирование под-агентам."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Plan-and-Execute",
+   "q": "What is the main advantage of Plan-and-Execute compared to step-by-step re-planning?",
+   "options": [
+    "It removes the need for any tools",
+    "It guarantees the plan never needs changes",
+    "It requires human approval before every tool call",
+    "It reduces redundant re-planning tokens"
+   ],
+   "answer": 3,
+   "explain_ru": "По слайду Plan-and-Execute уменьшает лишние токены на перепланирование. Инструменты нужны всё равно; гарантии идеального плана нет; одобрение человеком — HITL."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Single-Agent vs. Multi-Agent Systems",
+   "q": "In which architecture pattern does a thin routing layer or central coordinator delegate work to specialized domain sub-agents?",
+   "options": [
+    "Multi-Agent (Orchestrator-Worker)",
+    "Single-Agent with a tool router",
+    "ReAct (Reason-Act loop)",
+    "Plan-and-Execute (two-phase)"
+   ],
+   "answer": 0,
+   "explain_ru": "Это Multi-Agent (Orchestrator-Worker). Single-Agent работает один; ReAct и Plan-and-Execute — способы рассуждения, а не распределение работы между агентами."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Human-in-the-Loop (HITL)",
+   "q": "Which architecture pattern implements safety checks, approval gates, and intervention thresholds before high-risk actions?",
+   "options": [
+    "ReAct (Reason + Act)",
+    "Plan-and-Execute pattern",
+    "Human-in-the-Loop (HITL)",
+    "Single-Agent pattern"
+   ],
+   "answer": 2,
+   "explain_ru": "Это определение HITL. Остальные паттерны про то, как агент рассуждает/делит работу, а не про контроль человеком."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Human-in-the-Loop (HITL)",
+   "q": "A coding agent wants to run a database migration on production. The team requires a person to confirm before it runs. Which pattern does this implement?",
+   "options": [
+    "Plan-and-Execute pattern",
+    "Function (tool) calling",
+    "Agent state checkpoints",
+    "Human-in-the-Loop (HITL)"
+   ],
+   "answer": 3,
+   "explain_ru": "Подтверждение человеком перед рискованным действием — HITL. Function calling — формат вызова; checkpoints — снимки состояния; Plan-and-Execute — планирование."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Human-in-the-Loop (HITL)",
+   "q": "Human-in-the-Loop approval gates are applied before executing high-risk actions.",
+   "answer": true,
+   "explain_ru": "Верно: HITL ставит проверки ДО высокорисковых действий."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Coding agent loop",
+   "q": "What allows an autonomous AI agent to solve multi-step problems instead of giving a single-shot response?",
+   "options": [
+    "The tokenizer",
+    "The agent loop",
+    "The system prompt alone",
+    "The model's training data"
+   ],
+   "answer": 1,
+   "explain_ru": "Agent loop — непрерывный итеративный цикл. Токенизатор, системный промпт или данные обучения сами по себе не дают многошагового выполнения."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI agent tools",
+   "q": "Functions, APIs, and systems that allow a language model to interact with the external world, run code, and query databases are called:",
+   "options": [
+    "AI agent checkpoints",
+    "AI agent permissions",
+    "AI agent tools",
+    "Model weights"
+   ],
+   "answer": 2,
+   "explain_ru": "Это определение tools. Checkpoints — снимки состояния; permissions — права доступа; веса — внутренние параметры модели."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI agent permissions",
+   "q": "What are AI agent permissions?",
+   "options": [
+    "Authorizations that determine which data an agent can access and which operations it can execute",
+    "Saved snapshots of the agent's runtime state that allow it to resume after a failure",
+    "Functions with defined schemas that let the model call external APIs and services",
+    "Instructions that tell the agent step by step how to perform a specific workflow"
+   ],
+   "answer": 0,
+   "explain_ru": "Permissions — именно авторизации доступа. Снимки — checkpoints; функции — tools; инструкции по процессу — skills."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI agent checkpoints",
+   "q": "Saved snapshots of an agent's runtime state at specific intervals are called:",
+   "options": [
+    "AI agent checkpoints",
+    "AI agent permissions",
+    "Tool calls",
+    "Context windows"
+   ],
+   "answer": 0,
+   "explain_ru": "Checkpoints — снимки состояния, основа durable/fault-tolerant процессов. Остальное — другие понятия."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "AI agent checkpoints",
+   "q": "Why are checkpoints considered the backbone of fault-tolerant agentic workflows?",
+   "options": [
+    "They make the LLM permanently remember previous sessions, so context never has to be reloaded",
+    "They retrain the model after every failure, so the same mistake is not repeated in later runs",
+    "The framework saves the agent's exact execution state instead of relying on the LLM to remember context",
+    "They block the agent from using external tools, so failures cannot spread to other systems"
+   ],
+   "answer": 2,
+   "explain_ru": "Главная мысль слайда: не полагаться на «память» LLM, а сохранять точное состояние выполнения. LLM не запоминает сессии сама; переобучения нет; инструменты не блокируются."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "AI agent checkpoints",
+   "q": "Agent checkpoints rely on the LLM's own memory to restore the context after a failure.",
+   "answer": false,
+   "explain_ru": "Неверно: наоборот, checkpoints фиксируют состояние средствами фреймворка, ВМЕСТО того чтобы полагаться на «память» LLM."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Function Calling vs. Tool Use",
+   "q": "Which term refers to the technical, underlying protocol in which the model outputs a structured data payload (typically a JSON schema) instead of conversational text?",
+   "options": [
+    "Tool Use",
+    "Function Calling",
+    "Human-in-the-Loop",
+    "Retrieval-Augmented Generation"
+   ],
+   "answer": 1,
+   "explain_ru": "Function calling — низкоуровневый протокол с JSON payload. Tool use — более широкий паттерн; HITL и RAG — другие понятия."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Function Calling vs. Tool Use",
+   "q": "Which term describes the macro capability or design pattern of an agent interacting with its environment, e.g. \"using a web search tool\"?",
+   "options": [
+    "Function Calling",
+    "JSON-RPC",
+    "Checkpointing",
+    "Tool Use"
+   ],
+   "answer": 3,
+   "explain_ru": "Tool use — макро-уровень (паттерн проектирования). Function calling — его технический механизм; JSON-RPC — формат сообщений MCP; checkpointing — сохранение состояния."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Function Calling vs. Tool Use",
+   "q": "A user asks: \"Check the status of my order #12345 and email the supplier.\" The model outputs {\"name\": \"fetch_order_status\", \"arguments\": {\"order_id\": 12345}}. This output illustrates:",
+   "options": [
+    "The tool use paradigm of reasoning about which tools are needed",
+    "The function calling mechanism",
+    "Retraining on new order data",
+    "A checkpoint of the agent's state"
+   ],
+   "answer": 1,
+   "explain_ru": "Конкретный JSON-вызов с именем функции и аргументами — это function calling. Рассуждение «мне нужны БД и email» — это tool use paradigm."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Function Calling vs. Tool Use",
+   "q": "Function calling and tool use are often used interchangeably in industry, but function calling is the lower-level protocol and tool use is the broader design pattern.",
+   "answer": true,
+   "explain_ru": "Верно: в индустрии их часто смешивают, но есть тонкая разница — протокол vs макро-возможность."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Function Calling vs. Tool Use",
+   "q": "Match each concept with its description.",
+   "pairs": [
+    [
+     "Function Calling",
+     "Model outputs a structured JSON payload naming a function and its arguments"
+    ],
+    [
+     "Tool Use",
+     "Broader framework/pattern of an agent interacting with its environment"
+    ],
+    [
+     "Agent loop",
+     "Iterative execution cycle for multi-step problems"
+    ],
+    [
+     "Agent permissions",
+     "Which resources an agent may access and which operations it may run"
+    ]
+   ],
+   "explain_ru": "Function calling — технический JSON-вызов; tool use — паттерн; agent loop — цикл; permissions — права доступа."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Why dynamic context (RAG and tool-calling)",
+   "q": "Why do LLM-based systems need tool calling or RAG to answer \"What is the price of Bitcoin today?\"",
+   "options": [
+    "LLMs cannot process numbers, so prices must be calculated by a tool",
+    "LLMs browse the internet automatically, but too slowly for live prices",
+    "Bitcoin data is excluded from training sets for legal and safety reasons",
+    "LLM world knowledge is static and only updates when the model is retrained"
+   ],
+   "answer": 3,
+   "explain_ru": "Знания LLM статичны и обновляются только при переобучении, поэтому динамические данные надо подавать через RAG/инструменты. Остальные варианты неверны по сути."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Why dynamic context (RAG and tool-calling)",
+   "q": "According to the lecture, RAG and tool-calling are the best answer we have today for feeding dynamic data into LLMs.",
+   "answer": true,
+   "explain_ru": "Верно — дословно со слайда «Why»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "MCP (Model Context Protocol)",
+   "q": "In AI, what does MCP stand for?",
+   "options": [
+    "Model Context Protocol",
+    "Multi-Channel Pipeline",
+    "Model Control Program",
+    "Machine Communication Platform"
+   ],
+   "answer": 0,
+   "explain_ru": "MCP = Model Context Protocol. Остальные — выдуманные расшифровки."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "MCP (Model Context Protocol)",
+   "q": "Which protocol is often described as the \"USB-C for AI\"?",
+   "options": [
+    "HTTP",
+    "Language Server Protocol (LSP)",
+    "Model Context Protocol (MCP)",
+    "REST"
+   ],
+   "answer": 2,
+   "explain_ru": "Аналогию «USB-C для AI» используют для MCP: один стандартный разъём ко всем инструментам. LSP — предок MCP для IDE; HTTP/REST — общие веб-протоколы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "MCP (Model Context Protocol)",
+   "q": "Which company originally introduced MCP in late 2024?",
+   "options": [
+    "OpenAI",
+    "Google DeepMind",
+    "Microsoft",
+    "Anthropic"
+   ],
+   "answer": 3,
+   "explain_ru": "MCP представила Anthropic в конце 2024; затем он был передан в Agentic AI Foundation при Linux Foundation. OpenAI и Google DeepMind его приняли, но не создавали."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "MCP (Model Context Protocol)",
+   "q": "Before MCP (\"the old way\"), how did developers connect an AI assistant to a database, calendar, or GitHub repository?",
+   "options": [
+    "By retraining the model on each tool's data",
+    "By writing unique custom integration code for every single tool",
+    "By using one universal MCP server",
+    "By asking the user to copy data manually into each prompt only"
+   ],
+   "answer": 1,
+   "explain_ru": "Старый способ — уникальный кастомный код интеграции для каждого инструмента. Именно эту проблему решает MCP."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "MCP (Model Context Protocol)",
+   "q": "Which THREE challenges of integrating an LLM with a third-party API are listed in the lecture? (Choose THREE)",
+   "options": [
+    "Authentication",
+    "Too many GPU cores",
+    "Inconsistent data exchange formats",
+    "Slow keyboard input",
+    "Lack of a user interface",
+    "Poor documentation"
+   ],
+   "answer": [
+    0,
+    2,
+    5
+   ],
+   "explain_ru": "На слайде: poor documentation, inconsistent data exchange formats, authentication, error handling. Остальное к интеграции API не относится."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "M x N → M + N connectors",
+   "q": "How does MCP change the number of connectors needed between M LLM applications and N tools?",
+   "options": [
+    "From M + N to M x N",
+    "From M x N to 1",
+    "From M x N to M + N",
+    "From M + N to M - N"
+   ],
+   "answer": 2,
+   "explain_ru": "Без стандарта — M×N связей, с MCP — M+N (каждая сторона реализует протокол один раз)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "M x N → M + N connectors",
+   "q": "A company has 4 LLM apps and 10 internal tools. Without a shared protocol each app needs a custom connector to each tool. With MCP, roughly how many connectors (clients + servers) are needed?",
+   "options": [
+    "14",
+    "40",
+    "10",
+    "4"
+   ],
+   "answer": 0,
+   "explain_ru": "Без MCP: 4×10 = 40. С MCP: 4 клиента + 10 серверов = 14 (M+N)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "M x N → M + N connectors",
+   "q": "Which TWO things does MCP remove or standardize, according to the lecture? (Choose TWO)",
+   "options": [
+    "The need for the LLM to see tool descriptions",
+    "The need for any server-side code at all",
+    "The need to reimplement auth, error handling, and rate-limiting for each integration",
+    "A consistent output format using JSON-RPC",
+    "Model retraining for every new tool"
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explain_ru": "MCP: не нужно заново делать auth/error handling/rate-limiting; единый формат через JSON-RPC. Серверы всё ещё нужны; описания инструментов модель как раз видит; переобучение не требуется."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "MCP Host, Client, Server, Tool",
+   "q": "Which MCP component is a lightweight connection layer embedded inside the host that maintains a strict 1:1 connection with an individual server?",
+   "options": [
+    "MCP Client",
+    "MCP Host",
+    "MCP Server",
+    "Tool"
+   ],
+   "answer": 0,
+   "explain_ru": "Client — внутри хоста, 1:1 с сервером. Host — само приложение; Server — внешний процесс; Tool — функция."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "MCP Host, Client, Server, Tool",
+   "q": "In MCP terminology, Claude Desktop and Cursor are examples of:",
+   "options": [
+    "MCP Servers",
+    "MCP Tools",
+    "MCP Hosts",
+    "Transport layers"
+   ],
+   "answer": 2,
+   "explain_ru": "Claude Desktop, Cursor, IDE — это хосты (пользовательские LLM-приложения)."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "MCP Host, Client, Server, Tool",
+   "q": "Match each MCP term with its description.",
+   "pairs": [
+    [
+     "Host",
+     "User-facing LLM application such as Claude Desktop or an IDE"
+    ],
+    [
+     "MCP Client",
+     "Library embedded in the host with a stateful 1:1 session per server"
+    ],
+    [
+     "MCP Server",
+     "Lightweight wrapper in front of a tool or data source"
+    ],
+    [
+     "Tool",
+     "Callable function such as a data source or API"
+    ]
+   ],
+   "explain_ru": "Host — приложение; Client — библиотека внутри хоста; Server — обёртка; Tool — вызываемая функция."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "MCP Host, Client, Server, Tool",
+   "q": "A single MCP client can maintain connections with many MCP servers at the same time.",
+   "answer": false,
+   "explain_ru": "Неверно: клиент держит строгое соединение 1:1 с ОДНИМ сервером. Для нескольких серверов хост создаёт несколько клиентов."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "MCP flow and transport",
+   "q": "What is the first step in the MCP flow described in the lecture?",
+   "options": [
+    "The model emits a structured tool call with the required arguments",
+    "The client calls tools/list on the MCP server to ask what it can do",
+    "The server executes the tool and returns its result to the host",
+    "The host retrains the model on the tool descriptions it received"
+   ],
+   "answer": 1,
+   "explain_ru": "Порядок: tools/list → сервер отдаёт JSON → хост вставляет в контекст → модель выдаёт tool call → сервер выполняет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "MCP flow and transport",
+   "q": "Which transport layers does MCP provide?",
+   "options": [
+    "FTP and SMTP",
+    "SOAP and XML-RPC",
+    "TCP and UDP only",
+    "stdio and SSE"
+   ],
+   "answer": 3,
+   "explain_ru": "По слайду: MCP provides stdio and SSE transport layer. Остальное — посторонние протоколы."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "MCP flow and transport",
+   "q": "MCP extends from which earlier protocol, while allowing proactive agentic workflows rather than purely reactive ones?",
+   "options": [
+    "Hypertext Transfer Protocol (HTTP)",
+    "Language Server Protocol (LSP)",
+    "Open Authorization (OAuth 2.0)",
+    "Remote Desktop Protocol (RDP)"
+   ],
+   "answer": 1,
+   "explain_ru": "MCP вырос из LSP; отличие — проактивные агентные процессы вместо реактивных."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "MCP flow and transport",
+   "q": "Put the MCP flow in order: match each step number with the action.",
+   "pairs": [
+    [
+     "Step 1",
+     "Client calls tools/list on the MCP server"
+    ],
+    [
+     "Step 2",
+     "Server returns JSON describing each tool (name, summary, JSON schema)"
+    ],
+    [
+     "Step 3",
+     "Host injects that JSON into the model's context"
+    ],
+    [
+     "Step 4",
+     "User prompt triggers the model to emit a structured tool call"
+    ],
+    [
+     "Step 5",
+     "MCP server executes and the conversation resumes"
+    ]
+   ],
+   "explain_ru": "Порядок со слайда «MCP A Bit Deeper»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Test levels for AI-generated code",
+   "q": "Which test level checks one function in isolation, e.g. \"a 121-minute request returns false\"?",
+   "options": [
+    "Integration",
+    "Manual UI",
+    "Mutation",
+    "Unit"
+   ],
+   "answer": 3,
+   "explain_ru": "Одна функция в изоляции — unit-тест. Integration — части вместе; manual UI — видимое поведение."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Test levels for AI-generated code",
+   "q": "In Practice #07, how should \"clear feedback at a narrow/mobile width\" be verified?",
+   "options": [
+    "With a manual UI check",
+    "With a unit test of canBook",
+    "With a mutation of the overlap rule",
+    "It does not need verification"
+   ],
+   "answer": 0,
+   "explain_ru": "Видимое поведение и удобство на узком экране проверяются вручную (manual UI). Unit проверяет только функцию."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Test levels for AI-generated code",
+   "q": "Match each test level with what it checks.",
+   "pairs": [
+    [
+     "Unit",
+     "One function in isolation"
+    ],
+    [
+     "Integration",
+     "Parts working together"
+    ],
+    [
+     "Manual UI",
+     "Visible behavior and usability"
+    ]
+   ],
+   "explain_ru": "Таблица уровней тестирования из практики #07."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Expected results and test evidence",
+   "q": "According to Practice #07, where should the expected results of tests come from?",
+   "options": [
+    "Whatever the current implementation returns when you run it",
+    "The AI assistant's opinion of what the code should return",
+    "The acceptance criteria and boundary cases you calculate yourself",
+    "Snapshots of earlier test runs recorded from the current code"
+   ],
+   "answer": 2,
+   "explain_ru": "Ожидания берутся из AC и самостоятельно посчитанных границ. Если брать их из текущего кода (в т.ч. через снимки его вывода) или у AI, тесты «закрепят» баг."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Expected results and test evidence",
+   "q": "Why is it risky to let the same AI generate both the code and its tests without your own expected values?",
+   "options": [
+    "AI-generated tests usually fail to compile without manual fixes",
+    "AI cannot produce tests in the format required by the test runner",
+    "Tests written by AI always run too slowly to be used in CI",
+    "The AI can repeat the same misunderstanding in both code and tests"
+   ],
+   "answer": 3,
+   "explain_ru": "Ключевая мысль: AI может повторить одну и ту же ошибку и в коде, и в тесте — тогда тест проходит, а поведение неверно."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Expected results and test evidence",
+   "q": "A passing test suite proves that the code has no defects at all.",
+   "answer": false,
+   "explain_ru": "Неверно: проходящий набор даёт доказательства только для тех случаев и assertions, которые он реально проверяет."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Expected results and test evidence",
+   "q": "A successful build or an AI message saying \"tests passed\" counts as a real test run.",
+   "answer": false,
+   "explain_ru": "Неверно: нужно сохранить реальный вывод запуска тестов (команда, версия, счётчики, падения)."
+  },
+  {
+   "type": "multi",
+   "level": 3,
+   "topic": "Expected results and test evidence",
+   "q": "When asking AI to improve a test suite, which TWO instructions follow Practice #07 guidance? (Choose TWO)",
+   "options": [
+    "Separate test repairs from implementation fixes",
+    "Delete failing tests so the suite becomes green",
+    "Do not change correct expectations to match buggy behavior",
+    "Change the booking function while generating tests",
+    "Let the AI decide expected values without checking acceptance criteria"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Промпт практики: не подгонять верные ожидания под баг и разделять починку тестов и кода. Удалять падающие тесты и доверять AI ожидания — плохие практики; функцию при генерации тестов менять нельзя."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Expected results and test evidence",
+   "q": "Which TWO practices make tests repeatable according to Practice #07? (Choose TWO)",
+   "options": [
+    "Use fresh fixture data per test",
+    "Use the real system clock",
+    "Run tests only in the browser preview",
+    "Share one mutable bookings array across all tests",
+    "Use a fixed time (now)"
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explain_ru": "Фиксированное время и свежие фикстуры делают тесты детерминированными. Реальные часы и общий изменяемый массив дают нестабильность."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Mutation challenge (deliberate defects)",
+   "q": "In the mutation challenge, what counts as successfully detecting a deliberately introduced defect?",
+   "options": [
+    "A syntax error raised when the test suite is executed",
+    "A relevant assertion failure in the unchanged test suite",
+    "An import error raised while loading the test module",
+    "The AI assistant reporting that the changed code looks wrong"
+   ],
+   "answer": 1,
+   "explain_ru": "Обнаружение — падение релевантного assertion. Синтаксические и импорт-ошибки не считаются; мнение AI — не доказательство."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Mutation challenge (deliberate defects)",
+   "q": "A student introduces a defect, and every test still passes. What does this tell them?",
+   "options": [
+    "The defect is harmless and can be kept in the final code",
+    "The test runner is broken and is not executing the suite",
+    "The mutant survived, revealing a gap in the test suite",
+    "The acceptance criteria are wrong and must be rewritten"
+   ],
+   "answer": 2,
+   "explain_ru": "Выживший мутант показывает, что тесты не проверяют это поведение — нужно добавить тест. Оставлять дефект нельзя."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Mutation challenge (deliberate defects)",
+   "q": "Which TWO rules apply to the deliberate-defect (mutation) task? (Choose TWO)",
+   "options": [
+    "Edit the tests until they pass with the defect",
+    "Do it directly in the only copy of the project without saving",
+    "Introduce all defects at once",
+    "Keep the tests unchanged while running the mutant",
+    "Restore correct code after each trial"
+   ],
+   "answer": [
+    3,
+    4
+   ],
+   "explain_ru": "Правила: один небольшой дефект во временной копии, тесты не менять, после каждой попытки восстановить код."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Mutation challenge (deliberate defects)",
+   "q": "Before introducing deliberate defects, you should first obtain a reviewed, passing baseline suite.",
+   "answer": true,
+   "explain_ru": "Верно: мутационный тест имеет смысл только относительно проверенного, проходящего базового набора."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Coding agent loop",
+   "q": "Which TWO of the following are examples of coding agent clients mentioned in the lecture? (Choose TWO)",
+   "options": [
+    "SSE",
+    "JSON-RPC",
+    "Linux Foundation",
+    "Claude Code",
+    "Windsurf"
+   ],
+   "answer": [
+    3,
+    4
+   ],
+   "explain_ru": "Клиенты кодинговых агентов на слайде: Windsurf, Cursor, Claude Code. JSON-RPC — формат сообщений, SSE — транспорт MCP, Linux Foundation — организация."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Human-in-the-Loop (HITL)",
+   "q": "Which THREE are listed in the lecture as common AI agent architecture patterns? (Choose THREE)",
+   "options": [
+    "Waterfall",
+    "ReAct",
+    "Singleton",
+    "Plan-and-Execute",
+    "Model-View-Controller",
+    "Human-in-the-Loop"
+   ],
+   "answer": [
+    1,
+    3,
+    5
+   ],
+   "explain_ru": "Common Architecture Patterns: ReAct, Plan-and-Execute, Single-/Multi-Agent, Human-in-the-Loop. MVC и Singleton — паттерны проектирования кода, Waterfall — модель процесса разработки."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "MCP Host, Client, Server, Tool",
+   "q": "Which TWO statements about the MCP Client are correct? (Choose TWO)",
+   "options": [
+    "It maintains a strict 1:1 connection with an individual server",
+    "It is embedded inside the host",
+    "It is the user-facing application such as Claude Desktop",
+    "It is a standalone external process that wraps data and APIs",
+    "It stores the LLM's weights"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Client — лёгкий слой внутри хоста, 1:1 с сервером, делает трансляцию протокола и capability negotiation. Внешний процесс — это Server, пользовательское приложение — Host."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "ReAct",
+   "q": "Match each architecture pattern with its description.",
+   "pairs": [
+    [
+     "ReAct",
+     "Observe, reason, invoke a tool, adapt — iteratively"
+    ],
+    [
+     "Plan-and-Execute",
+     "Full sequence of sub-tasks planned upfront before tool execution"
+    ],
+    [
+     "Multi-Agent (Orchestrator-Worker)",
+     "Central coordinator delegates to specialized sub-agents"
+    ],
+    [
+     "Human-in-the-Loop",
+     "Approval gates before high-risk actions"
+    ]
+   ],
+   "explain_ru": "Четыре паттерна со слайдов Common Architecture Patterns."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "AI agent checkpoints",
+   "q": "Match each agent concept with its definition.",
+   "pairs": [
+    [
+     "Tools",
+     "Functions/APIs that let the model act in the external world"
+    ],
+    [
+     "Permissions",
+     "Authorizations defining accessible resources and allowed operations"
+    ],
+    [
+     "Checkpoints",
+     "Saved snapshots of the agent's runtime state"
+    ],
+    [
+     "Agent loop",
+     "Continuous iterative cycle instead of a single-shot response"
+    ]
+   ],
+   "explain_ru": "Tools — что агент может вызвать; permissions — что ему разрешено; checkpoints — сохранения состояния; agent loop — цикл."
+  }
+ ]
+}

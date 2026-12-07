@@ -1,0 +1,1072 @@
+{
+ "id": "SE09",
+ "subject": "SE",
+ "n": 9,
+ "title_ru": "Кастомизация агента и репозитория; Agent Manager; паттерны по необходимости",
+ "title_en": "Customizing Your Agent and Repository + Apply a Small Number of Useful Patterns",
+ "source": "Lesson #09 Lecture + Practice",
+ "summary_ru": "Лекция показывает, как настраивать кодингового агента: файлы поведения CLAUDE.md и AGENTS.md (постоянный контекст для stateless-моделей, правила оформления AGENTS.md), hooks (детерминированные скрипты на событиях PreToolUse, PostToolUse, UserPromptSubmit, PreCompact), skills и subagents (делегирование, divide and conquer, hub-and-spoke vs peer-to-peer), примеры MCP-серверов. Вторая часть — переход от «пишу код» к «управляю агентами» (Agent Manager). Практика #09: применять 1–2 паттерна только при реальной проблеме (Adapter, Strategy, module boundary; избегать Singleton/Factory) и явно передавать AGENTS.md в Bolt.new.",
+ "exam_focus_ru": [
+  "CLAUDE.md vs AGENTS.md: зачем (модели stateless), «prompt = request, CLAUDE.md = standing configuration», «README для машин»",
+  "Рекомендации к AGENTS.md: структура, без code snippets, <300 строк, корневой файл как роутер",
+  "Hooks: детерминированные vs вероятностная LLM; события PreToolUse/PostToolUse/UserPromptSubmit/PreCompact и use-cases",
+  "Subagents: оркестратор, возвращают summary и завершаются; hub-and-spoke vs peer-to-peer; примеры MCP-серверов (Context7, Sentry, Jira...)",
+  "Agent Manager: Plan → Configure context → Manage agents → Review → Optimize; «liberation, not replacement»",
+  "Паттерны: Adapter (разные форматы данных), Strategy (только при нескольких политиках), избегать Singleton/Factory"
+ ],
+ "topics": [
+  {
+   "term": "Customizing Your Agent Setup",
+   "kid_ru": "Новый помощник на кухне работает лучше, если ты повесил на стену правила кухни, поставил датчик дыма, дал ему книгу рецептов и разрешил звать младших помощников.",
+   "tech_ru": "Максимальная продуктивность с кодинговыми агентами требует взять под контроль свой стек; для этого есть много механизмов кастомизации. Техники кастомизации агентов: файлы поведения агента (CLAUDE.md/AGENTS.md), Hooks, Skills, Subagents. В разделе «Agent Manager» техники управления агентами: agent behavior files (Claude.md/Cursorrules/agents.md), Hooks, Commands, Subagents. Плюс MCP-серверы для подключения внешних систем.",
+   "en": "Techniques for customizing agents: agent behavior files (CLAUDE.md/AGENTS.md), hooks, skills, and subagents.",
+   "asked_as": [
+    "Which of the following is NOT one of the techniques for customizing agents listed in the lecture?",
+    "Name the four techniques for customizing your agent setup.",
+    "Achieving maximum productivity with coding agents requires ___"
+   ],
+   "trap_ru": "Ловушка: fine-tuning модели или смена LLM — НЕ в списке техник. Список: behavior files, hooks, skills, subagents.",
+   "example_ru": "Для Smart Campus: AGENTS.md с правилами, hook для запуска линтера, skill для ревью, subagent для исследования кода."
+  },
+  {
+   "term": "Agent behavior files",
+   "kid_ru": "Каждое утро помощник просыпается и всё забывает. Поэтому на двери кухни висит записка: «Мы готовим так-то, посуда здесь, ножом не размахивать». Он читает её первым делом.",
+   "tech_ru": "CLAUDE.md и AGENTS.md — простые текстовые Markdown-файлы с инструкциями в репозитории, которые дают AI-ассистенту постоянный (persistent) контекст, правила и рекомендации с самого первого промпта. Так как модели начинают каждую сессию с чистой памятью (stateless), эти файлы избавляют от повторения специфики проекта: команд сборки, процедур тестирования, стиля кода, архитектуры.",
+   "en": "CLAUDE.md and AGENTS.md are plain-text Markdown instruction files placed in a project's repository to give AI coding assistants persistent context, rules, and guidelines from the very first prompt.",
+   "asked_as": [
+    "Why are agent behavior files needed?",
+    "What problem do CLAUDE.md and AGENTS.md solve?",
+    "AI models start every session with ___"
+   ],
+   "trap_ru": "Ловушка: агент НЕ помнит прошлые сессии сам — он stateless. Поэтому и нужны такие файлы.",
+   "example_ru": "В AGENTS.md записано «тесты: npx vitest run» — агент не спрашивает каждый раз."
+  },
+  {
+   "term": "CLAUDE.md",
+   "kid_ru": "Обычная просьба — это «принеси воды» один раз. А CLAUDE.md — это правило дома, которое действует всегда: «в обуви по ковру не ходим».",
+   "tech_ru": "CLAUDE.md — простой Markdown-документ, который Claude Code (CLI-инструмент и кодинговый агент Anthropic) использует как постоянный системный промпт и onboarding-скрипт. Каждая новая сессия Claude Code начинается с нуля: агент не помнит прошлую неделю, конвенции, структуру проекта, что ты не хочешь точек с запятой — если нет claude.md. Это отличается от разового промпта: промпт — это запрос, а claude.md — постоянная конфигурация (standing configuration), формирующая все последующие промпты. Содержимое: фон проекта и обзор архитектуры; стек технологий и конвенции; правила стиля и форматирования; что агент должен и не должен делать; заметки о структуре файлов; ссылки на другие файлы или skills.",
+   "en": "CLAUDE.md is a plain text markdown document used by Claude Code to act as a persistent system prompt and onboarding script for an AI coding agent. A prompt is a request; the claude.md file is a standing configuration that shapes all prompts that follow.",
+   "asked_as": [
+    "What is the difference between a one-off prompt and CLAUDE.md?",
+    "CLAUDE.md acts as a persistent ___ for Claude Code",
+    "Which of the following can a CLAUDE.md file contain?"
+   ],
+   "trap_ru": "Ловушка: CLAUDE.md — не «одноразовый запрос», а standing configuration. И это не скрипт, исполняющийся детерминированно (это hooks).",
+   "example_ru": "CLAUDE.md: «Stack: React + Vite. Never commit .env. Run npm test before finishing.»"
+  },
+  {
+   "term": "AGENTS.md",
+   "kid_ru": "Обычный README пишут для людей. AGENTS.md — это README для роботов: одна записка, которую понимают разные роботы разных фирм.",
+   "tech_ru": "AGENTS.md — лёгкий open-source Markdown-файл в корне репозитория для руководства AI-агентами (Cursor, Claude Code, GitHub Copilot, Aider, Windsurf). «README для машин, а не людей»; единый стандарт, который читают разные AI-инструменты (agents.md). Автоматически загружается в начале сессии и сразу даёт агенту правила проекта; уменьшает галлюцинации и повторяющиеся промпты — значения по умолчанию, шаги сборки, команды тестов и стиль пишутся один раз.",
+   "en": "AGENTS.md is a lightweight, open-source Markdown file placed at the root of a repository to guide AI coding agents — a README written for machines instead of humans; a single unified standard multiple AI tools can read.",
+   "asked_as": [
+    "AGENTS.md is often described as a ___ for machines.",
+    "Where is AGENTS.md placed?",
+    "What is the main benefit of AGENTS.md over a tool-specific file?"
+   ],
+   "trap_ru": "Ловушка: AGENTS.md — кросс-инструментальный стандарт; CLAUDE.md — специфичен для Claude Code. AGENTS.md кладут в КОРЕНЬ репозитория.",
+   "example_ru": "Один AGENTS.md в репозитории Smart Campus читают и Cursor, и Copilot."
+  },
+  {
+   "term": "Designing an optimal AGENTS.md",
+   "kid_ru": "Хорошая записка на двери — короткая, понятная, без устаревших мелочей. Если дом огромный — на главной двери пишут «про кухню читай на двери кухни».",
+   "tech_ru": "Структура: обзор проекта (карта кодовой базы); команды сборки и тестов (например, «use maven instead of gradle»); гайдлайны стиля кода; инструкции по тестированию; соображения безопасности; специфичные «подводные камни» языка/стека («React 18 with TypeScript, Vite NOT React»). Делать инструкции максимально универсальными; избегать фрагментов кода — они быстро устаревают; следить за длиной (<300 строк); большие репозитории — вложенные конфиг-файлы, а корневой AGENTS.md служит роутером («подробнее про API gateway — docs/API-GATEWAY.md»).",
+   "en": "Structure: project overview, build and test commands, code style guidelines, testing instructions, security considerations, stack-specific gotchas. Avoid code snippets; be mindful of length (<300 lines); large repos should use nested configuration files with the root AGENTS.md as a router.",
+   "asked_as": [
+    "What is the recommended maximum length of AGENTS.md?",
+    "Why should code snippets be avoided in AGENTS.md?",
+    "How should large repositories organize AGENTS.md?"
+   ],
+   "trap_ru": "Ловушка: код-сниппеты НЕ рекомендуются (устаревают). Длина — меньше 300 строк. Корневой файл — роутер, а не огромный монолит.",
+   "example_ru": "Корневой AGENTS.md: «Для деталей API gateway см. docs/API-GATEWAY.md»."
+  },
+  {
+   "term": "Hooks",
+   "kid_ru": "Робот иногда забывает правила. Поэтому на двери стоит автоматический турникет: он всегда проверяет, не несёт ли робот что-то опасное, — робот его не может пропустить или уговорить.",
+   "tech_ru": "Hooks в агентном AI — автоматизированные детерминированные скрипты или callback-функции, которые перехватывают выполнение агента в определённых точках жизненного цикла (старт сессии, до/после вызова инструмента, отправка промпта). Так как LLM вероятностны (непредсказуемы, могут ошибаться или пропускать инструкции), hooks работают как непропускаемые жёстко закодированные «охранники»: применяют политики, запускают сканы безопасности или логируют, не полагаясь на усмотрение AI.",
+   "en": "Hooks are automated, deterministic scripts or callback functions that intercept an AI agent's execution at specific points in its lifecycle (session start, before/after a tool is called, when a prompt is submitted).",
+   "asked_as": [
+    "What are hooks in agentic AI?",
+    "Why are hooks needed if the agent already has instructions in CLAUDE.md?",
+    "Hooks function as ___ security guards."
+   ],
+   "trap_ru": "Ловушка: hooks детерминированы, а LLM — вероятностна. Инструкции в CLAUDE.md агент может пропустить, hook — нет.",
+   "example_ru": "Hook PreToolUse блокирует команду rm -rf, даже если модель решила её выполнить."
+  },
+  {
+   "term": "Hook events and use-cases",
+   "kid_ru": "Турникеты стоят в разных местах: на входе (когда ты что-то просишь), перед тем как взять инструмент, после работы инструмента и перед тем как убрать лишние бумаги со стола.",
+   "tech_ru": "Типы событий: PreToolUse (до вызова инструмента), PostToolUse (после), UserPromptSubmit (при отправке промпта), PreCompact (перед сжатием контекста) и др. Use-cases: санитизация промпта пользователя; блокировка чувствительных действий; запуск линтера/форматтера на сгенерированном коде; запуск тестов после завершения задачи.",
+   "en": "Hook events: PreToolUse, PostToolUse, UserPromptSubmit, PreCompact. Use-cases: sanitize user prompt, block sensitive actions, run linter/formatter on generated code, run tests post completion of task.",
+   "asked_as": [
+    "Which hook event would you use to block a dangerous command before it runs?",
+    "Which of the following is a typical use-case for hooks?",
+    "Which hook event fires when the user submits a prompt?"
+   ],
+   "trap_ru": "Ловушка: блокировать действие можно только ДО его выполнения — PreToolUse, а не PostToolUse. Форматтер на сгенерированном коде — PostToolUse.",
+   "example_ru": "PostToolUse: после каждой записи файла запускается prettier."
+  },
+  {
+   "term": "Skills (recap)",
+   "kid_ru": "Skill — это записанный рецепт частого дела: «как проверить уроки», «как составить план», который робот достаёт, когда нужно.",
+   "tech_ru": "Skills предоставляют часто используемые промпты в виде файлов, которые агент может выполнять. Use cases: запуск тестов, создание плана, исследование (research), ревью кода, проверка результатов. В практике: skills — переиспользуемые процедуры, а hooks — специфичная для инструмента детерминированная автоматизация.",
+   "en": "Skills provide frequently-used prompts as files that the agent can execute. Use cases: running tests, creating a plan, doing research, reviewing code, verifying outputs.",
+   "asked_as": [
+    "What is the difference between skills and hooks?",
+    "Which of the following is a use case for skills?"
+   ],
+   "trap_ru": "Ловушка: skill — процедура, которую агент выбирает использовать; hook — срабатывает автоматически и детерминированно.",
+   "example_ru": "Skill «review-code» запускается, когда просишь «проверь мой PR»."
+  },
+  {
+   "term": "Subagents",
+   "kid_ru": "Главный повар (оркестратор) говорит младшему: «почисти картошку». Тот уходит, чистит, приносит готовую миску и говорит «готово» — и уходит домой. Главный не видит всех очистков, только результат.",
+   "tech_ru": "Subagents — меньшие специализированные AI-единицы, порождаемые главным агентом-«оркестратором» для выполнения конкретных изолированных подзадач. Вместо того чтобы одна LLM решала огромную задачу последовательно, главный агент работает как менеджер проекта, делегируя микрозадачи. Когда subagent завершает узкую задачу, он передаёт родителю синтезированное резюме (summary) и сразу завершается. Это делегирование во время выполнения (runtime delegation).",
+   "en": "Subagents are smaller, specialized AI units spawned by a main \"orchestrator\" agent to execute specific, isolated subtasks; once done, a subagent passes a synthesized summary back to the parent agent and is immediately shut down.",
+   "asked_as": [
+    "What happens when a subagent completes its task?",
+    "What role does the main agent play when using subagents?",
+    "Subagents are spawned by ___"
+   ],
+   "trap_ru": "Ловушка: subagent возвращает только итоговое сообщение/резюме, а не весь свой контекст; и не живёт постоянно — сразу завершается.",
+   "example_ru": "Главный агент запускает subagent «исследуй, где проверяется пересечение броней» и получает краткий ответ с путями файлов."
+  },
+  {
+   "term": "Divide and Conquer",
+   "kid_ru": "Большой пазл собирают по кусочкам: сначала углы, потом края, каждый раз проверяя, что кусочек подошёл.",
+   "tech_ru": "Subagents используют стратегию «разделяй и властвуй»: большая задача разбивается на маленькие, у каждой подзадачи чёткие вход, выход и критерии приёмки. Маленькие шаги с проверкой на каждом шаге уменьшают вероятность ошибок и облегчают поиск и локализацию проблем.",
+   "en": "Break big tasks into small ones; each subtask has clear input, output, and acceptance criteria. Small steps forward, verified at each step, reduce errors and make problems easier to locate.",
+   "asked_as": [
+    "What should each subtask have in the divide-and-conquer approach?",
+    "Why are small verified steps preferred?"
+   ],
+   "trap_ru": "Ловушка: смысл не в скорости любой ценой, а в снижении ошибок и лёгкой локализации проблем.",
+   "example_ru": "Подзадача: «вход — массив броней, выход — boolean, критерий — касание концами разрешено»."
+  },
+  {
+   "term": "Sub-agents vs. Multi-agents",
+   "kid_ru": "Sub-agents — как учитель и ученики: все докладывают учителю (звезда). Multi-agents — как друзья в чате: каждый может написать каждому (сеть).",
+   "tech_ru": "Главное различие — в структуре, коммуникации и контроле. Sub-agents — иерархия / hub-and-spoke (звезда): центральный оркестратор управляет, под-агенты отчитываются ему. Multi-agents — peer-to-peer / сеть: агенты взаимодействуют друг с другом как равные.",
+   "en": "Sub-agents (Hierarchical / Hub-and-Spoke) vs Multi-agents (Peer-to-Peer / Network); the main difference comes down to structure, communication, and control.",
+   "asked_as": [
+    "Which topology describes sub-agents?",
+    "Which topology describes multi-agent systems in the comparison?",
+    "The main difference between sub-agents and multi-agent systems comes down to ___"
+   ],
+   "trap_ru": "Ловушка: hub-and-spoke = sub-agents (иерархия), peer-to-peer = multi-agents. Легко перепутать.",
+   "example_ru": "Claude Code с subagent'ами — hub-and-spoke; несколько равноправных агентов, обсуждающих решение, — peer-to-peer."
+  },
+  {
+   "term": "Subagent purposes and use-cases",
+   "kid_ru": "Помощника посылают за отдельным делом, чтобы на главном столе не было беспорядка: «сходи разведай», «прибери после меня», «проверь, всё ли работает».",
+   "tech_ru": "Назначение: чисто разделять контексты разных потоков работы; возвращается только финальное сообщение; имя, описание и список инструментов загружаются при старте сессии; вызываются неявно или явно; автоматизируют самые частые процессы. Use cases: исследовать/понять кодовую базу; упростить код после изменения; протестировать приложение end-to-end; идеальны для побочных задач (side tasks).",
+   "en": "Purposes: cleanly separate contexts, only the final message is returned, name/description/tool list loaded at session start, implicitly or explicitly invoked. Use-cases: explore codebase, simplify code after a change, test end-to-end, side tasks.",
+   "asked_as": [
+    "Which of the following is a purpose of a subagent?",
+    "Which is a typical use-case for subagents?",
+    "What is loaded for subagents at session start?"
+   ],
+   "trap_ru": "Ловушка: родитель получает ТОЛЬКО финальное сообщение subagent'а, а не всю его историю.",
+   "example_ru": "Subagent «e2e-tester» прогоняет сценарий бронирования в браузере и сообщает: «3 из 3 прошло»."
+  },
+  {
+   "term": "MCP server use-cases",
+   "kid_ru": "MCP-серверы — это телефоны в разные отделы: в отдел задач, в библиотеку документов, в службу мониторинга, на склад данных, в справочную по библиотекам кода, в лабораторию экспериментов.",
+   "tech_ru": "Примеры MCP-серверов: Product management — Jira/Linear (создавать и обновлять issues, получать информацию о задаче и запускать работу); Documentation — Notion/Confluence (создавать issues из feature specs); Observability — Datadog/Sentry (отладка в продакшене в реальном времени); Database — Redshift (отлаживать проблемы с данными, изучать организацию данных); Technical documentation — Context7 (никогда не использовать устаревшие определения библиотек, снижает вероятность галлюцинаций); Experiment tracking — Arize (по результатам тестового прогона предлагать новые эксперименты).",
+   "en": "MCP server use-cases: Jira/Linear (issues), Notion/Confluence (issues from feature specs), Datadog/Sentry (real-time production debugging), Redshift (debug data issues), Context7 (never use stale library definitions), Arize (experiment tracking).",
+   "asked_as": [
+    "Which MCP server helps avoid stale library definitions?",
+    "Datadog and Sentry MCP servers are used for ___",
+    "Which category do Jira and Linear belong to?"
+   ],
+   "trap_ru": "Ловушка: Context7 — техническая документация библиотек (против галлюцинаций), а не observability. Sentry/Datadog — observability.",
+   "example_ru": "Агент через Sentry MCP видит ошибку в продакшене и сразу находит строку кода."
+  },
+  {
+   "term": "Development evolution",
+   "kid_ru": "Раньше один мастер сам делал один стул. Потом бригадир управлял многими мастерами. Теперь один мастер управляет многими роботами, которые делают стулья.",
+   "tech_ru": "Эволюция разработки: один разработчик управляет своим результатом → лид управляет результатом многих разработчиков → лид управляет результатом многих разработчиков с помощью AI-системы → один разработчик управляет работой многих AI-агентов.",
+   "en": "Single developer managing single developer's output → lead managing many developers' output → lead managing many developers' output (AI-assisted) → single developer managing many AI agents' worth of work.",
+   "asked_as": [
+    "What is the final stage of the development evolution described in the lecture?",
+    "Which stage comes after \"lead managing many developers worth of output\"?"
+   ],
+   "trap_ru": "Ловушка: финальная стадия — ОДИН разработчик управляет МНОГИМИ агентами, а не «AI полностью заменяет разработчиков».",
+   "example_ru": "Один студент запускает трёх агентов: один пишет фильтры, второй тесты, третий документацию."
+  },
+  {
+   "term": "Agent Manager",
+   "kid_ru": "Раньше ты сам строил домик из кубиков. Теперь ты архитектор: рисуешь план, объясняешь роботам задание, проверяешь их работу и улучшаешь процесс.",
+   "tech_ru": "«Writing Code» → «Managing Agents». Традиционный разработчик: написать код → ревью → деплой. AI-assisted разработчик: направить AI писать код → ревью AI-кода → деплой. Agent Manager: спланировать задачи → настроить контекст → управлять несколькими агентами → ревью результатов → постоянно оптимизировать. Шаги задачи: высокоуровневые требования, дизайн-документ, реализация по документу, тесты, прохождение CI (continuous integration), code review, обновление документации (на слайде шаги помечены цветом: высокоуровневые требования — 🟩, дизайн-документ — 🟩/🟦, реализация, тесты, CI, ревью и доки — 🟦; по смыслу человек задаёт требования, а исполнение можно поручать агентам). Это не «замена», а «освобождение»: когда агенты делают 80% исполнительской работы, у человека больше сил на то, что может только он — понимание бизнес-требований, архитектурные решения, охрана базовой планки качества, предвидение технических направлений. Видение Boris Cherney (Claude Code): не быстрее редактор, а агент, самостоятельно решающий инженерные задачи, чтобы инженеры поднялись до Agent Managers.",
+   "en": "Agent Manager: Plan tasks → Configure context → Manage multiple Agents → Review results → Continuously optimize. When agents handle 80% of execution work, humans focus on business requirements, architectural decisions, quality baselines, and technical direction.",
+   "asked_as": [
+    "What is the workflow of an Agent Manager?",
+    "According to the lecture, the shift to managing agents is not \"replacement\" but ___",
+    "What remains the human's job when agents handle 80% of execution work?"
+   ],
+   "trap_ru": "Ловушка: лекция говорит «liberation», а не «replacement». И у Agent Manager есть шаг «Configure context» — его часто забывают.",
+   "example_ru": "Студент пишет AGENTS.md (configure context), раздаёт задачи агентам, проверяет PR и улучшает AGENTS.md."
+  },
+  {
+   "term": "Design patterns only when justified",
+   "kid_ru": "Не надо покупать большой ящик с инструментами, чтобы забить один гвоздь. Берёшь инструмент только тогда, когда видишь реальную проблему.",
+   "tech_ru": "Практика #09: сначала диагностировать конкретную проблему сопровождаемости, потом выбирать паттерн; максимум 1–2 полезных паттерна. Strategy — выделять взаимозаменяемые политики доступности ТОЛЬКО если есть несколько реальных политик (если одна — простая функция лучше). Adapter — нормализовать две несовместимые формы данных бронирования на входной границе (например, {start, end} и {startTime, endTime} → одна функция нормализации; тест на каждую форму; явно отклонять некорректный вход; если формат один — пропустить Adapter и объяснить). Small module boundary — отделить чистые правила бронирования от UI и фикстур (предпочтительное минимальное решение: вынести чистую функцию доступности в отдельный модуль). Избегать Singleton, Factory и лишних иерархий классов без конкретной нужды. Обоснование: problem → pattern → expected benefit.",
+   "en": "Strategy: separate interchangeable policies ONLY if there are multiple real policies. Adapter: normalize two inconsistent data shapes at the input boundary. Small module boundary: separate pure booking rules from UI and fixtures. Avoid Singleton, Factory or unnecessary class hierarchies without a concrete need.",
+   "asked_as": [
+    "Which pattern normalizes two inconsistent booking-data shapes at the input boundary?",
+    "When is the Strategy pattern justified in Practice #09?",
+    "Which patterns should be avoided without a concrete need?"
+   ],
+   "trap_ru": "Ловушка: «чем больше паттернов, тем лучше» — неверно. Adapter = разные ФОРМАТЫ данных; Strategy = разные ПОЛИТИКИ/алгоритмы.",
+   "example_ru": "Одна фикстура {start,end}, другая {startTime,endTime} → normalizeBooking() — это Adapter."
+  },
+  {
+   "term": "AGENTS.md in Bolt.new practice",
+   "kid_ru": "Ты повесил записку с правилами, но не уверен, что новый помощник её заметит. Поэтому прямо говоришь: «Прочитай записку, перескажи и выполняй».",
+   "tech_ru": "В практике #09 AGENTS.md создают в корне проекта Bolt.new: цель проекта, структура, правила, команды, запрещённые изменения scope (пример: Project; Constraints — сохранить AC1–AC6, без backend/login/создания броней; Engineering rules — чистые функции, минимальные изменения, ≤2 обоснованных паттерна, не мутировать фикстуры; Verification — запустить тесты, добавить регрессионные, отчёт об изменённых файлах). НЕ предполагать, что Bolt загружает AGENTS.md автоматически — явно попросить прочитать, пересказать ограничения и следовать им. Эксперимент: A — рекомендация без AGENTS.md; B — в отдельном разговоре/чекпойнте с явными ограничениями; сравнить контроль scope, лишние паттерны, качество тестов, ясность; различия не доказывают автоматическую поддержку AGENTS.md. Возможности лекции в Bolt: AGENTS.md — как документация, явно передаваемая; skills — можно вставить чек-лист в чат (нативный SKILL.md не предполагается); hooks — ручные команды тестов/скрипты проекта; subagents/MCP — только обсуждение. Сначала попросить Bolt ИНСПЕКТИРОВАТЬ, не редактировать.",
+   "en": "Create AGENTS.md at project root; do NOT assume Bolt automatically loads AGENTS.md; explicitly ask Bolt to read the file, summarize its constraints, and follow them.",
+   "asked_as": [
+    "In Practice #09, how should AGENTS.md be used with Bolt.new?",
+    "What does the with/without AGENTS.md experiment compare?",
+    "How are hooks handled in the Bolt.new practice?"
+   ],
+   "trap_ru": "Ловушка: не считать, что Bolt сам читает AGENTS.md, и не делать вывод «Bolt поддерживает AGENTS.md» только из разницы ответов.",
+   "example_ru": "Промпт: «Read AGENTS.md, summarize its constraints, then propose the smallest refactoring. Do not edit yet.»"
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Customizing Your Agent Setup",
+   "q": "Which of the following is NOT one of the four techniques for customizing agents listed in Lecture #09?",
+   "options": [
+    "Fine-tuning the model weights",
+    "Agent behavior files (CLAUDE.md/AGENTS.md)",
+    "Hooks",
+    "Subagents"
+   ],
+   "answer": 0,
+   "explain_ru": "Четыре техники: behavior files, hooks, skills, subagents. Fine-tuning весов модели в списке нет."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Customizing Your Agent Setup",
+   "q": "Which THREE of the following are techniques for customizing agents listed in the lecture? (Choose THREE)",
+   "options": [
+    "Pair programming",
+    "Hooks",
+    "Skills",
+    "Subagents",
+    "Changing the GPU",
+    "Model distillation"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explain_ru": "Список: agent behavior files, hooks, skills, subagents. Дистилляция, GPU и парное программирование — не техники кастомизации агента из лекции."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent behavior files",
+   "q": "Why are agent behavior files like CLAUDE.md and AGENTS.md needed?",
+   "options": [
+    "They make the model automatically remember all past chats, so earlier decisions are recalled in every session",
+    "They replace the need for automated tests, because the agent follows the written rules on every change",
+    "AI models start every session with a blank memory, so the files give persistent context and rules from the first prompt",
+    "They are compiled into the application binary, so the rules are enforced at runtime for every user"
+   ],
+   "answer": 2,
+   "explain_ru": "Модели stateless, поэтому нужен постоянный контекст. Они не дают автоматической памяти о чатах, не заменяют тесты и не компилируются."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Agent behavior files",
+   "q": "AI coding models are fundamentally stateless and start each session with zero context.",
+   "answer": true,
+   "explain_ru": "Верно — именно поэтому нужны CLAUDE.md/AGENTS.md."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "CLAUDE.md",
+   "q": "According to the lecture, what is the difference between a one-off prompt and CLAUDE.md?",
+   "options": [
+    "A prompt is a standing configuration; CLAUDE.md is a one-off request that is used only once",
+    "A prompt is a request; CLAUDE.md is a standing configuration that shapes all prompts that follow",
+    "CLAUDE.md is executed as a deterministic script at every tool call, unlike a normal prompt",
+    "There is no real difference; CLAUDE.md is simply a longer prompt that is typed less often"
+   ],
+   "answer": 1,
+   "explain_ru": "Слайд: «A prompt is a request. The claude.md file is a standing configuration.» Детерминированные скрипты — это hooks."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "CLAUDE.md",
+   "q": "CLAUDE.md is used by Claude Code to act as a persistent ___ and onboarding script for the agent.",
+   "options": [
+    "database schema",
+    "test runner",
+    "package manager",
+    "system prompt"
+   ],
+   "answer": 3,
+   "explain_ru": "CLAUDE.md — постоянный системный промпт и onboarding-скрипт."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "CLAUDE.md",
+   "q": "Which THREE items are listed as content a CLAUDE.md file can contain? (Choose THREE)",
+   "options": [
+    "Compiled binaries of the project",
+    "The LLM's model weights",
+    "The user's passwords and API keys",
+    "What the agent should and shouldn't do",
+    "Project background and architecture overview",
+    "Technology stack and conventions"
+   ],
+   "answer": [
+    3,
+    4,
+    5
+   ],
+   "explain_ru": "Содержимое: фон/архитектура, стек и конвенции, стиль, что делать/не делать, структура файлов, ссылки на файлы/skills. Секреты, бинарники и веса — нет."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "CLAUDE.md",
+   "q": "A developer keeps telling Claude Code every session \"never use semicolons\" and \"tests run with npm test\". What is the best fix?",
+   "options": [
+    "Write them into a longer one-off prompt at the start of each session",
+    "Put these rules in CLAUDE.md so they apply to every session",
+    "Create a PostToolUse hook that prints the rules after each tool call",
+    "Spawn a subagent whose only job is to remember these rules"
+   ],
+   "answer": 1,
+   "explain_ru": "Повторяющиеся правила — в standing configuration (CLAUDE.md). Subagent завершается после задачи и ничего не «помнит»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AGENTS.md",
+   "q": "AGENTS.md is often described as:",
+   "options": [
+    "A changelog that lists release notes for end users",
+    "A license file that sets usage terms for AI models",
+    "A config file that stores the agents' passwords and keys",
+    "A README file written for machines instead of humans"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: think of it as a README written for machines instead of humans."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "AGENTS.md",
+   "q": "What is a key advantage of AGENTS.md compared to tool-specific instruction files?",
+   "options": [
+    "It is a single open standard that many AI tools (Cursor, Copilot, Claude Code, Aider, Windsurf) can read",
+    "It is tied to a single IDE, which lets that vendor enforce every rule with its own parser",
+    "It runs as a deterministic hook, so the agent cannot skip its rules at any point in the lifecycle",
+    "It is compiled before use, so syntax errors in the rules are caught before the agent starts"
+   ],
+   "answer": 0,
+   "explain_ru": "AGENTS.md — единый стандарт для многих инструментов. Он не hook и не компилируется."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "AGENTS.md",
+   "q": "AGENTS.md is placed at the root of a software repository.",
+   "answer": true,
+   "explain_ru": "Верно: lightweight Markdown file placed at the root of a repository."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "AGENTS.md",
+   "q": "Which TWO benefits of AGENTS.md are listed in the lecture? (Choose TWO)",
+   "options": [
+    "It guarantees the agent never makes mistakes",
+    "It replaces the need for code review",
+    "It is automatically loaded at the start of an AI coding session",
+    "It reduces hallucinations and repetitive prompting",
+    "It encrypts the repository"
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explain_ru": "Лекция: автоматически загружается в начале сессии и уменьшает галлюцинации и повторы. Гарантий безошибочности нет."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "AGENTS.md",
+   "q": "Match each file with its description.",
+   "pairs": [
+    [
+     "CLAUDE.md",
+     "Persistent system prompt used by Claude Code"
+    ],
+    [
+     "AGENTS.md",
+     "Open, cross-tool README for machines at the repo root"
+    ],
+    [
+     "SKILL.md",
+     "Entry file of a reusable skill folder with YAML frontmatter"
+    ]
+   ],
+   "explain_ru": "CLAUDE.md — для Claude Code; AGENTS.md — общий стандарт; SKILL.md — файл skill (лекция #08)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Designing an optimal AGENTS.md",
+   "q": "What is the recommended length limit for an AGENTS.md file?",
+   "options": [
+    "Exactly 1000 lines",
+    "At least 500 lines",
+    "Less than 300 lines",
+    "No more than 10 lines"
+   ],
+   "answer": 2,
+   "explain_ru": "Рекомендация: be mindful of length (<300 lines)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Designing an optimal AGENTS.md",
+   "q": "Why does the lecture recommend avoiding code snippets in AGENTS.md?",
+   "options": [
+    "Agents cannot read code",
+    "They make the file run slower",
+    "Markdown does not support code",
+    "They become outdated quickly"
+   ],
+   "answer": 3,
+   "explain_ru": "Сниппеты кода быстро устаревают и начинают вводить агента в заблуждение."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Designing an optimal AGENTS.md",
+   "q": "A large monorepo has many services with their own rules. How should AGENTS.md be organized?",
+   "options": [
+    "Put the rules of every service into one large root file so the agent sees them all at once",
+    "Use nested configuration files, with the root AGENTS.md acting as a router to them",
+    "Avoid AGENTS.md entirely and rely on code comments inside each service",
+    "Copy the same root AGENTS.md unchanged into every service folder for consistency"
+   ],
+   "answer": 1,
+   "explain_ru": "Большие репо: вложенные файлы, корневой — роутер («подробнее — docs/API-GATEWAY.md»)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Designing an optimal AGENTS.md",
+   "q": "Which THREE sections are part of the recommended AGENTS.md structure? (Choose THREE)",
+   "options": [
+    "Project overview (map of your codebase)",
+    "Personal API tokens",
+    "Security considerations",
+    "Build and test commands",
+    "Full copies of source files",
+    "Marketing slogans"
+   ],
+   "answer": [
+    0,
+    2,
+    3
+   ],
+   "explain_ru": "Структура: overview, build/test commands, code style, testing instructions, security considerations."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Designing an optimal AGENTS.md",
+   "q": "Stack-specific gotchas such as \"React 18 with TypeScript, Vite NOT React\" are appropriate content for AGENTS.md.",
+   "answer": true,
+   "explain_ru": "Верно: language or stack-specific gotchas — часть рекомендаций."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Hooks",
+   "q": "In agentic AI, what are hooks?",
+   "options": [
+    "Probabilistic suggestions in the prompt that the model may follow or ignore at its discretion",
+    "Reusable markdown procedures that the agent loads on demand when a matching task appears",
+    "Deterministic scripts or callbacks that automatically execute at predefined points in an agent's lifecycle",
+    "Smaller specialized agents that the main agent spawns to handle isolated subtasks in parallel"
+   ],
+   "answer": 2,
+   "explain_ru": "Hooks — детерминированные скрипты. Markdown-процедуры — skills; маленькие агенты — subagents."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Hooks",
+   "q": "Why are hooks described as \"unskippable, hardcoded security guards\"?",
+   "options": [
+    "LLMs are probabilistic and may skip instructions, while hooks run deterministically regardless of the AI's discretion",
+    "Hooks retrain the LLM after each mistake, so the same unsafe action cannot be repeated later in the session",
+    "Hooks are generated by the LLM itself during the session, so they match its current plan and intentions",
+    "Hooks run only when the model decides to call them, which keeps unnecessary checks out of the agent loop"
+   ],
+   "answer": 0,
+   "explain_ru": "LLM вероятностна, hooks — нет; они не зависят от «желания» модели."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Hooks",
+   "q": "Hooks rely on the AI's own discretion to decide whether to enforce a policy.",
+   "answer": false,
+   "explain_ru": "Неверно: hooks применяют политики БЕЗ опоры на усмотрение AI."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Hook events and use-cases",
+   "q": "Which hook event should be used to block a sensitive command before the agent runs it?",
+   "options": [
+    "PreToolUse",
+    "PostToolUse",
+    "PreCompact",
+    "UserPromptSubmit"
+   ],
+   "answer": 0,
+   "explain_ru": "Блокировать нужно ДО вызова инструмента — PreToolUse. PostToolUse — уже после."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Hook events and use-cases",
+   "q": "A team wants a formatter to run automatically on every file the agent writes. Which hook event fits best?",
+   "options": [
+    "PreCompact",
+    "UserPromptSubmit",
+    "PostToolUse",
+    "PreToolUse"
+   ],
+   "answer": 2,
+   "explain_ru": "После того как инструмент записал файл — PostToolUse запускает линтер/форматтер."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Hook events and use-cases",
+   "q": "Which hook event fires when the user submits a prompt, e.g. to sanitize it?",
+   "options": [
+    "PreToolUse",
+    "UserPromptSubmit",
+    "PreCompact",
+    "PermissionRequest"
+   ],
+   "answer": 1,
+   "explain_ru": "UserPromptSubmit — момент отправки промпта; подходит для санитизации."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Hook events and use-cases",
+   "q": "Which THREE are listed use-cases for hooks? (Choose THREE)",
+   "options": [
+    "Generate a design document from scratch",
+    "Run tests post completion of task",
+    "Sanitize user prompt",
+    "Block sensitive actions",
+    "Train a new LLM",
+    "Replace the MCP server"
+   ],
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "explain_ru": "Use-cases: sanitize prompt, block sensitive actions, run linter/formatter, run tests after task."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Hook events and use-cases",
+   "q": "Match each hook event with when it runs.",
+   "pairs": [
+    [
+     "PreToolUse",
+     "Before the agent calls a tool"
+    ],
+    [
+     "PostToolUse",
+     "After a tool call completes"
+    ],
+    [
+     "UserPromptSubmit",
+     "When the user submits a prompt"
+    ],
+    [
+     "PreCompact",
+     "Before the context is compacted"
+    ]
+   ],
+   "explain_ru": "События hooks со слайда."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Skills (recap)",
+   "q": "In Practice #09, how are skills and hooks contrasted?",
+   "options": [
+    "Skills are deterministic scripts; hooks are reusable markdown procedures",
+    "Both are just sections of AGENTS.md that every tool reads in the same way",
+    "Hooks are reusable prompts loaded on demand; skills run automatically at PreToolUse",
+    "Skills are reusable procedures; hooks are tool-specific deterministic automation"
+   ],
+   "answer": 3,
+   "explain_ru": "Связь с лекцией: skills — переиспользуемые процедуры, hooks — детерминированная автоматизация."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Skills (recap)",
+   "q": "Which THREE are listed use cases for skills? (Choose THREE)",
+   "options": [
+    "Blocking every tool call deterministically",
+    "Storing API keys",
+    "Reviewing code",
+    "Creating a plan",
+    "Compacting the context window",
+    "Running tests"
+   ],
+   "answer": [
+    2,
+    3,
+    5
+   ],
+   "explain_ru": "Use cases skills: running tests, creating a plan, doing research, reviewing code, verifying outputs. Детерминированная блокировка — hooks."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Subagents",
+   "q": "What are subagents?",
+   "options": [
+    "Deterministic scripts that run automatically at PreToolUse and other lifecycle events",
+    "Smaller, specialized AI units spawned by a main orchestrator agent to execute specific, isolated subtasks",
+    "Markdown instruction files at the repository root that give agents persistent context",
+    "External servers that expose tools and live data to the main agent through JSON-RPC"
+   ],
+   "answer": 1,
+   "explain_ru": "Subagents — специализированные помощники оркестратора. Скрипты — hooks; файлы в корне — AGENTS.md; внешние серверы — MCP."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Subagents",
+   "q": "What happens when a subagent completes its narrow task?",
+   "options": [
+    "It keeps running in the background, waiting for the next subtask from the parent",
+    "It merges its full conversation history into the parent's context window",
+    "It replaces the parent and becomes the new orchestrator for the remaining tasks",
+    "It passes a synthesized summary back to the parent agent and is immediately shut down"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: passes a synthesized summary back and is immediately shut down."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Subagents",
+   "q": "With subagents, the main agent acts like a project manager delegating micro-tasks to specialized workers.",
+   "answer": true,
+   "explain_ru": "Верно: главный агент — как менеджер проекта."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Divide and Conquer",
+   "q": "In the divide-and-conquer approach for subagents, each subtask should have:",
+   "options": [
+    "Clear input, output, and acceptance criteria",
+    "No defined output so the agent can be creative",
+    "Access to all production credentials",
+    "The entire codebase pasted into its prompt"
+   ],
+   "answer": 0,
+   "explain_ru": "Каждая подзадача — чёткие вход, выход и критерии приёмки."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Divide and Conquer",
+   "q": "Small steps forward, verified at each step, reduce the probability of errors and make problems easier to locate.",
+   "answer": true,
+   "explain_ru": "Верно, дословно со слайда Divide and Conquer."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Sub-agents vs. Multi-agents",
+   "q": "Which topology describes sub-agents in the comparison with multi-agent systems?",
+   "options": [
+    "Peer-to-Peer / Network",
+    "Ring",
+    "Hierarchical / Hub-and-Spoke",
+    "Fully decentralized blockchain"
+   ],
+   "answer": 2,
+   "explain_ru": "Sub-agents — иерархия, hub-and-spoke. Peer-to-peer/network — multi-agents."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Sub-agents vs. Multi-agents",
+   "q": "According to the lecture, the main difference between sub-agents and multi-agent systems comes down to:",
+   "options": [
+    "Programming language, IDE, and tooling",
+    "Price, licensing, and vendor support",
+    "Model size, training data, and speed",
+    "Structure, communication, and control"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: structure, communication, and control."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Sub-agents vs. Multi-agents",
+   "q": "Match each system type with its topology.",
+   "pairs": [
+    [
+     "Sub-agents",
+     "Hierarchical / Hub-and-Spoke"
+    ],
+    [
+     "Multi-agents",
+     "Peer-to-Peer / Network"
+    ]
+   ],
+   "explain_ru": "Hub-and-spoke — sub-agents; peer-to-peer — multi-agents."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Subagent purposes and use-cases",
+   "q": "Which is a stated purpose of subagents?",
+   "options": [
+    "Return their entire conversation history to the parent",
+    "Cleanly separate contexts for different work streams",
+    "Replace the need for AGENTS.md",
+    "Store long-term memory between sessions"
+   ],
+   "answer": 1,
+   "explain_ru": "Purposes: separate contexts; only final message returned; name/description/tools loaded at start; invoked implicitly or explicitly."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Subagent purposes and use-cases",
+   "q": "Which TWO are listed use-cases for subagents? (Choose TWO)",
+   "options": [
+    "Store user passwords",
+    "Act as the MCP host",
+    "Test your app end-to-end",
+    "Explore/understand your codebase",
+    "Retrain the base model"
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explain_ru": "Use-cases: explore codebase, simplify code after a change, test end-to-end, side tasks."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Subagent purposes and use-cases",
+   "q": "For subagents, the name, description, and tool list are loaded at session start, and only the final message is returned to the parent.",
+   "answer": true,
+   "explain_ru": "Верно, оба пункта есть на слайде Purposes of a subagent."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "MCP server use-cases",
+   "q": "Which MCP server is used so the agent never uses stale library definitions, reducing hallucinations?",
+   "options": [
+    "Sentry",
+    "Jira",
+    "Context7",
+    "Redshift"
+   ],
+   "answer": 2,
+   "explain_ru": "Context7 — техническая документация. Sentry — observability; Jira — задачи; Redshift — БД."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "MCP server use-cases",
+   "q": "Datadog and Sentry MCP servers are mainly used for:",
+   "options": [
+    "Real-time production debugging (observability)",
+    "Creating issues from feature specs",
+    "Experiment tracking",
+    "Exploring how data is organized in a warehouse"
+   ],
+   "answer": 0,
+   "explain_ru": "Datadog/Sentry — observability. Feature specs → Notion/Confluence; эксперименты → Arize; данные → Redshift."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "MCP server use-cases",
+   "q": "Match each MCP server with its use-case category.",
+   "pairs": [
+    [
+     "Jira / Linear",
+     "Product management: create and update issues"
+    ],
+    [
+     "Notion / Confluence",
+     "Documentation: create issues from feature specs"
+    ],
+    [
+     "Redshift",
+     "Database: debug data issues"
+    ],
+    [
+     "Arize",
+     "Experiment tracking: suggest new experimental runs"
+    ]
+   ],
+   "explain_ru": "Примеры MCP-серверов из лекции #09."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "MCP server use-cases",
+   "q": "An agent must pull an issue's details from the team's tracker and kick off the task automatically. Which MCP server category fits?",
+   "options": [
+    "Product management (Jira / Linear)",
+    "Observability (Datadog / Sentry)",
+    "Technical documentation (Context7)",
+    "Experiment tracking (Arize)"
+   ],
+   "answer": 0,
+   "explain_ru": "Получение информации о задаче и старт работы — Jira/Linear."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Development evolution",
+   "q": "What is the final stage of the development evolution described in Lecture #09?",
+   "options": [
+    "A single developer managing a single developer's output",
+    "AI fully replacing all developers",
+    "A single developer managing many AI agents' worth of work",
+    "A lead managing many developers without any tools"
+   ],
+   "answer": 2,
+   "explain_ru": "Финальная стадия — один разработчик управляет многими агентами. Лекция не говорит о полной замене."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Development evolution",
+   "q": "In the development evolution, the stage \"lead managing many developers' output assisted by an AI system\" comes before \"single developer managing many AI agents\".",
+   "answer": true,
+   "explain_ru": "Верно — это предпоследняя стадия."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent Manager",
+   "q": "Which sequence describes the Agent Manager workflow?",
+   "options": [
+    "Plan tasks → Write code → Review code → Deploy code → Monitor production",
+    "Plan tasks → Configure context → Manage multiple Agents → Review results → Continuously optimize",
+    "Configure context → Guide AI to write code → Review AI code → Deploy code",
+    "Plan tasks → Manage multiple Agents → Configure context → Deploy code → Review results"
+   ],
+   "answer": 1,
+   "explain_ru": "Верный ответ — Plan tasks → Configure context → Manage multiple Agents → Review results → Continuously optimize. Write → Review → Deploy — путь традиционного разработчика, Guide AI → Review AI code → Deploy — AI-assisted; остальные варианты смешивают шаги или меняют их порядок."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Agent Manager",
+   "q": "Match each developer type with its workflow.",
+   "pairs": [
+    [
+     "Traditional developer",
+     "Write code → Review code → Deploy code"
+    ],
+    [
+     "AI-assisted developer",
+     "Guide AI to write code → Review AI code → Deploy code"
+    ],
+    [
+     "Agent Manager",
+     "Plan tasks → Configure context → Manage multiple agents → Review results → Continuously optimize"
+    ]
+   ],
+   "explain_ru": "Три стадии «Writing Code → Managing Agents»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agent Manager",
+   "q": "According to the lecture, the shift from writing code to managing agents is described as:",
+   "options": [
+    "Replacement of human engineers",
+    "A temporary trend with no impact",
+    "A return to manual coding",
+    "Liberation, not replacement"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: This isn't \"replacement\" — it's \"liberation\"."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Agent Manager",
+   "q": "When agents handle 80% of execution work, which THREE activities are left for what only humans can do? (Choose THREE)",
+   "options": [
+    "Safeguarding quality baselines",
+    "Manually formatting every file",
+    "Understanding business requirements",
+    "Typing boilerplate code by hand",
+    "Making architectural decisions",
+    "Memorizing library APIs"
+   ],
+   "answer": [
+    0,
+    2,
+    4
+   ],
+   "explain_ru": "Лекция: business requirements, architectural decisions, quality baselines, anticipating technical directions. Рутина — как раз работа агентов."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Agent Manager",
+   "q": "Boris Cherney's original vision for Claude Code was to build a faster code editor.",
+   "answer": false,
+   "explain_ru": "Неверно: видение — не более быстрый редактор, а агент, самостоятельно решающий задачи, чтобы инженеры стали Agent Managers."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Design patterns only when justified",
+   "q": "Which pattern is recommended in Practice #09 to normalize two inconsistent booking-data shapes (e.g. {start, end} and {startTime, endTime}) at the input boundary?",
+   "options": [
+    "Strategy",
+    "Adapter",
+    "Singleton",
+    "Factory"
+   ],
+   "answer": 1,
+   "explain_ru": "Нормализация разных форматов на границе — Adapter. Strategy — для разных политик; Singleton/Factory — избегать без нужды."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Design patterns only when justified",
+   "q": "The Smart Campus checker has only ONE booking availability policy. A student wants to add the Strategy pattern \"for flexibility\". What does Practice #09 recommend?",
+   "options": [
+    "Add Strategy together with a Factory so new policies can be plugged in later",
+    "Add a Singleton that holds the single policy and exposes it to the UI",
+    "Rewrite the checker as a class hierarchy with one subclass per room type",
+    "Skip Strategy — a simple function is better when there is only one policy"
+   ],
+   "answer": 3,
+   "explain_ru": "Strategy — только при двух реально нужных политиках. Иначе простая функция лучше."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Design patterns only when justified",
+   "q": "What is the preferred minimal solution when UI and validation are tightly coupled in the Smart Campus checker?",
+   "options": [
+    "Extract a pure availability function into its own module",
+    "Introduce a Singleton that owns both the UI and validation",
+    "Add a Factory that creates bookings and validates them",
+    "Merge UI and validation into one file to simplify imports"
+   ],
+   "answer": 0,
+   "explain_ru": "Small module boundary: вынести чистую функцию доступности отдельно от UI и фикстур."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Design patterns only when justified",
+   "q": "Which TWO should be avoided in Practice #09 unless there is a concrete need? (Choose TWO)",
+   "options": [
+    "Singleton",
+    "Pure functions",
+    "Small module boundaries",
+    "Regression tests",
+    "Factory"
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explain_ru": "Слайд: avoid Singleton, Factory or unnecessary class hierarchies without a concrete need."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Design patterns only when justified",
+   "q": "Practice #09 recommends applying at most one or two useful patterns, chosen only after diagnosing a concrete maintainability problem.",
+   "answer": true,
+   "explain_ru": "Верно: сначала проблема, потом паттерн; максимум 1–2."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "AGENTS.md in Bolt.new practice",
+   "q": "In Practice #09, how should AGENTS.md be used with Bolt.new?",
+   "options": [
+    "Assume Bolt loads AGENTS.md automatically at the start of every project",
+    "Rename it to SKILL.md so Bolt discovers it as a skill and applies it",
+    "Explicitly ask Bolt to read the file, summarize its constraints, and follow them",
+    "Upload it as a PreToolUse hook so its rules run before each Bolt action"
+   ],
+   "answer": 2,
+   "explain_ru": "Практика: do NOT assume Bolt automatically loads AGENTS.md — попросить явно."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "AGENTS.md in Bolt.new practice",
+   "q": "If Bolt gives a better answer when AGENTS.md is supplied explicitly, this proves Bolt automatically supports AGENTS.md.",
+   "answer": false,
+   "explain_ru": "Неверно: «Do not treat differences as proof of automatic AGENTS.md support.»"
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "AGENTS.md in Bolt.new practice",
+   "q": "In the Bolt.new practice, how are hooks from Lecture #09 handled?",
+   "options": [
+    "By installing PreToolUse and PostToolUse hooks in Bolt's project settings",
+    "By asking a subagent to act as a hook and watch every file change in Bolt",
+    "By skipping tests in Bolt and relying on the AGENTS.md rules instead",
+    "By using manual test commands or supported project scripts, not assumed lifecycle hooks"
+   ],
+   "answer": 3,
+   "explain_ru": "Bolt не обязательно поддерживает lifecycle hooks — используются ручные команды/скрипты проекта."
+  }
+ ]
+}

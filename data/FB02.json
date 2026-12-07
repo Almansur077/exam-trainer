@@ -1,0 +1,1037 @@
+{
+ "id": "FB02",
+ "subject": "FB",
+ "n": 2,
+ "title_ru": "ERP: системы планирования ресурсов предприятия",
+ "title_en": "Enterprise Resource Planning (ERP) and Enterprise Applications",
+ "source": "Lecture 2: Class_002 (Laudon Ch.9 Enterprise Applications), ERP Overview & Real-World Applications slides, Lecture 2 notes",
+ "summary_ru": "Лекция о enterprise systems (ERP): набор интегрированных программных модулей с общей центральной базой данных — «one company, one database», single source of truth. Разбираются модули (finance/accounting, HR, manufacturing/production, sales/marketing, supply chain), то, что ERP построена на тысячах predefined business processes — best practices, и как её внедряют (выбрать функции, сопоставить процессы, настроить configuration tables, минимум кастомизации). Бизнес-ценность ERP, модели развёртывания (on-premise vs cloud), тренды (UX, mobile, AI). Кейсы: Ronin Gallery (NetSuite), Discover Financial (Oracle Fusion Cloud), Asteelflash (QAD Cloud, 17 сайтов), Mission Produce (провал), Nvidia (SAP APO), Coca-Cola (SAP, 200 стран), Alcoa (requisition-to-pay). На экзамене: определение ERP, центральная БД, best practices vs customization, on-premise vs cloud, риски и факторы успеха.",
+ "exam_focus_ru": [
+  "Определение ERP: suite of integrated software modules + common central database; данные, введённые в одном процессе, сразу доступны другим",
+  "Модули и примеры процессов: finance/accounting (general ledger, accounts payable), HR (payroll), manufacturing (purchasing, shipping), sales/marketing (order processing, billing)",
+  "Внедрение: select functions → map business processes to software processes → configuration tables; лучше менять процессы фирмы, чем сильно кастомизировать ПО",
+  "On-premise vs cloud ERP: контроль и высокие начальные затраты vs масштабируемость, низкие начальные затраты, постоянные обновления",
+  "Риски (over-customisation, плохое планирование, недооценка изменений — Mission Produce) и факторы успеха (clear vision, tailored solutions, seamless integration, change management)",
+  "Кейсы: Ronin Gallery → NetSuite, Discover → Oracle Fusion Cloud (7 систем → 1), Asteelflash → QAD Cloud (17 сайтов), Nvidia → SAP APO (ошибка прогноза 5%→3%, $25M)"
+ ],
+ "topics": [
+  {
+   "term": "Enterprise resource planning (ERP) system",
+   "kid_ru": "Представь семью, где у каждого своя тетрадка с расходами — никто не знает, сколько всего денег. ERP — это одна общая большая тетрадь, куда все пишут, и каждый сразу видит одно и то же.",
+   "tech_ru": "Enterprise systems (ERP) — набор (suite) интегрированных программных модулей и общая центральная база данных. Система собирает данные из многих подразделений фирмы для использования почти во всех внутренних бизнес-процессах; информация, введённая в одном процессе, немедленно доступна другим процессам. Объединяет финансы, HR, цепочку поставок, производство, работу с клиентами. Основные вендоры: SAP, Oracle, Microsoft Dynamics, NetSuite, QAD.",
+   "en": "Enterprise systems, also called enterprise resource planning (ERP) systems, are a suite of integrated software modules and a common central database that collects data from many divisions of the firm for use in nearly all of the firm’s internal business activities. Information entered in one process is immediately available for other processes.",
+   "asked_as": [
+    "Enterprise systems are also called ___",
+    "Which of the following best describes an ERP system?",
+    "A suite of integrated software modules and a common central database is called ___",
+    "In an enterprise system, information entered in one process is ___"
+   ],
+   "trap_ru": "ERP — это ВНУТРЕННЯЯ интеграция фирмы (internal business activities). Связь с внешними поставщиками — SCM, с клиентами — CRM. Также ERP ≠ «набор отдельных программ»: ключевое слово — integrated + common central database.",
+   "example_ru": "В Magnum кассир продал товар — склад, бухгалтерия и закупки сразу видят изменение остатков без пересылки Excel-файлов."
+  },
+  {
+   "term": "Single source of truth (one company, one database)",
+   "kid_ru": "Если у тебя расписание и в бумажном дневнике, и в телефоне, рано или поздно они разойдутся. Single source of truth — одно расписание на всех, и спорить не о чем.",
+   "tech_ru": "ERP централизует данные, обеспечивая одинаковую и точную информацию во всех подразделениях — single source of truth. Ключевая идея: «one company, one database», а не набор разрозненных баз. ERP навязывает общие стандартизованные определения и форматы данных для всей организации, что даёт доступ к данным в реальном времени (real-time insights) и гибкое принятие решений.",
+   "en": "ERP centralises data for consistent and accurate information across departments—a single source of truth. One of the key ideas of enterprise solutions is ‘one company, one database’ and not a collection of disconnected databases.",
+   "asked_as": [
+    "The idea of ‘one company, one database’ refers to ___",
+    "What does ‘single source of truth’ mean in an ERP context?",
+    "Which problem does a common central database solve?"
+   ],
+   "trap_ru": "Single source of truth не означает «одна программа на одном компьютере» — это одна согласованная база данных, общая для всех модулей и отделов (может быть в облаке).",
+   "example_ru": "В школе раньше бухгалтерия и учебная часть вели разные списки учеников; после ERP число активных учеников везде одинаковое."
+  },
+  {
+   "term": "Core ERP modules (applications)",
+   "kid_ru": "ERP похожа на конструктор LEGO: есть блок «деньги», блок «люди», блок «склад», блок «фабрика». Можно собрать нужные, и они идеально стыкуются.",
+   "tech_ru": "Enterprise software включает модули: Finance/accounting — general ledger, accounts payable/receivable, бюджеты, отчётность; Human resources — personnel administration, payroll, данные сотрудников, compliance; Manufacturing/production — purchasing, shipping, производственные графики, качество, распределение ресурсов; Sales/marketing — order processing, billing, sales planning; Supply chain & inventory — прогнозирование, контроль запасов, отношения с поставщиками. Модули можно устанавливать по отдельности или в комбинации.",
+   "en": "Core ERP applications: Financial management (automates accounting, budgeting, and reporting); Supply chain & inventory (optimises forecasting, control, and vendor relations); Human resources (centralises employee data, payroll, and compliance); Manufacturing & operations (manages production schedules, quality, and resource allocation). Sales/marketing: order processing, billing, sales planning.",
+   "asked_as": [
+    "Payroll and personnel administration are handled by which ERP module?",
+    "General ledger and accounts payable belong to which business process area?",
+    "Order processing, billing, and sales planning are ___ processes",
+    "Which ERP module manages production schedules, quality, and resource allocation?"
+   ],
+   "trap_ru": "В Laudon purchasing и shipping отнесены к manufacturing/production, а billing — к sales/marketing, а не к finance. Это любимая ловушка.",
+   "example_ru": "Ресторанная сеть ставит сначала модуль finance, потом добавляет inventory для учёта продуктов и HR для смен поваров."
+  },
+  {
+   "term": "Best practices (predefined business processes)",
+   "kid_ru": "Это как рецепт от шеф-повара, проверенный тысячами кухонь. Лучше готовить по нему, чем придумывать всё заново.",
+   "tech_ru": "Enterprise software построена вокруг тысяч predefined business processes, отражающих best practices — наиболее успешные решения для стабильного достижения бизнес-целей. Покупая ERP, фирма фактически покупает и стандартные процессы, поэтому обычно эффективнее изменить работу фирмы под процессы ПО, чем сильно переделывать ПО.",
+   "en": "Enterprise software is built around thousands of predefined business processes that reflect best practices.",
+   "asked_as": [
+    "Enterprise software is built around thousands of predefined business processes that reflect ___",
+    "Why is it usually best to make minimal changes to enterprise software?",
+    "What are ‘best practices’ in enterprise software?"
+   ],
+   "trap_ru": "Best practices — это не «лучшая практика программирования», а лучшие БИЗНЕС-процессы, заложенные в ERP.",
+   "example_ru": "Процесс закупки в SAP уже содержит шаги заявка → утверждение → заказ → приёмка → счёт → оплата."
+  },
+  {
+   "term": "ERP implementation and configuration tables",
+   "kid_ru": "Ты купил новый телефон. Ты не перепаиваешь его плату, а заходишь в «Настройки» и выбираешь язык, обои, звук. Configuration tables — это «Настройки» ERP.",
+   "tech_ru": "Чтобы внедрить ERP, фирма: 1) выбирает функции системы, которые хочет использовать; 2) сопоставляет (maps) свои бизнес-процессы с процессами ПО; 3) использует configuration tables ПО для настройки под себя. Если процессы фирмы сильно отличаются, она может переписать (customize) ПО, но это дорого, рискованно и усложняет обновления, поэтому рекомендуется минимум изменений и перестройка процессов фирмы под ПО.",
+   "en": "To implement enterprise software, firms select functions of the system they wish to use, map business processes to software processes, and use the software’s configuration tables for customizing.",
+   "asked_as": [
+    "Which of the following is a step in implementing enterprise software?",
+    "Firms use the software’s ___ to tailor an enterprise system to the way they do business",
+    "A company’s processes differ from the ERP’s processes. What is generally recommended?"
+   ],
+   "trap_ru": "Configuration tables ≠ customization (переписывание кода). Конфигурация — штатная настройка; кастомизация — изменение кода, которое ведёт к over-customisation (главный риск).",
+   "example_ru": "Компания выбирает в настройках валюту KZT, налоговую ставку и схему утверждения заказов — без изменения кода."
+  },
+  {
+   "term": "Business value of enterprise systems",
+   "kid_ru": "Когда вся семья пишет в одну тетрадь, ты быстрее понимаешь, хватит ли денег на подарок, и можешь сразу ответить другу, едешь ли ты на каникулы.",
+   "tech_ru": "Бизнес-ценность ERP: 1) повышение операционной эффективности; 2) информация в масштабах всей фирмы для поддержки решений; 3) быстрый ответ на запросы клиентов об информации или продуктах; 4) аналитические инструменты для оценки общей эффективности организации. Также ERP стандартизирует определения и форматы данных (пример Coca-Cola).",
+   "en": "Business value of enterprise systems: increase operational efficiency; provide firm-wide information to support decision making; enable rapid responses to customer requests for information or products; include analytical tools to evaluate overall organizational performance.",
+   "asked_as": [
+    "Which of the following is a business value of enterprise systems?",
+    "Enterprise systems provide ___ information to support decision making",
+    "Which is NOT a business value of enterprise systems?"
+   ],
+   "trap_ru": "ERP НЕ гарантирует снижение затрат на ИТ и не устраняет необходимость менять процессы; внедрение дорогое. В списке ценности нет «eliminate the need for employees».",
+   "example_ru": "Менеджер интернет-магазина может сразу ответить клиенту, есть ли товар на складе и когда его доставят."
+  },
+  {
+   "term": "Deployment models: on-premise vs cloud-based ERP",
+   "kid_ru": "On-premise — это свой собственный бассейн во дворе: всё под контролем, но дорого строить и чистить. Cloud — абонемент в аквапарк: платишь помесячно, а за ремонт отвечает аквапарк.",
+   "tech_ru": "On-premise ERP — установка на собственных серверах компании: больше контроля, но высокие начальные затраты (лицензии, железо, ИТ-персонал). Cloud-based ERP — размещается у вендора (vendor-hosted): масштабируемость, низкие начальные инвестиции, непрерывные обновления (обычно модель подписки, SaaS). Тренд — доминирование cloud ERP (кейсы Discover, Asteelflash).",
+   "en": "On-premise ERP: local installation offers control but higher upfront costs. Cloud-based ERP: vendor-hosted for scalability, lower initial investment, and continuous updates.",
+   "asked_as": [
+    "Which deployment model offers more control but higher upfront costs?",
+    "A start-up with limited capital wants scalable ERP with continuous updates. Which model should it choose?",
+    "Which is an advantage of cloud-based ERP?"
+   ],
+   "trap_ru": "«Control» — это преимущество ON-PREMISE, а «lower initial investment, scalability, continuous updates» — CLOUD. Не перепутай: у cloud начальные затраты НИЖЕ.",
+   "example_ru": "Небольшой онлайн-магазин подключает облачную ERP по подписке; крупный банк с жёсткими требованиями к данным держит часть систем on-premise."
+  },
+  {
+   "term": "Emerging ERP trends and the future of ERP",
+   "kid_ru": "Раньше игры были только на большом компьютере, теперь — на телефоне, красивые и с умными ботами. ERP тоже становится удобной, мобильной и «умной».",
+   "tech_ru": "Тренды: enhanced user experience (интуитивные интерфейсы), mobile accessibility (доступ в любое время и в любом месте), AI-driven analytics (умная автоматизация и инсайты). Будущее ERP: встроенные AI & machine learning для predictive analytics и автоматизации; доминирование cloud ERP для совместной работы и быстрого масштабирования; ERP как strategic enabler цифровой трансформации и конкурентного преимущества. Следующий шаг: оценить потребности бизнеса, выбрать правильного ERP-партнёра, спланировать трансформацию.",
+   "en": "Emerging trends: enhanced user experience, mobile accessibility, AI-driven analytics. The future of ERP: AI & machine learning embedded for predictive analytics and automation; cloud ERP dominance; ERP as a strategic enabler of digital transformation and competitive advantage.",
+   "asked_as": [
+    "Which of the following is an emerging ERP trend?",
+    "AI and machine learning are embedded in future ERP systems mainly for ___",
+    "Why is ERP described as a strategic enabler?"
+   ],
+   "trap_ru": "В трендах — «AI-driven analytics», а не «полная замена менеджеров AI». И тренд — cloud dominance, а не возврат к on-premise.",
+   "example_ru": "Руководитель утверждает заявку на закупку с телефона, а ERP с AI сама предупреждает: «через 5 дней закончится сырьё»."
+  },
+  {
+   "term": "Business processes as pillars of an enterprise",
+   "kid_ru": "Дом стоит на четырёх столбах: деньги, люди, производство, продажи. Если один столб шатается, шатается весь дом.",
+   "tech_ru": "Из заметок лекции — четыре «столпа» предприятия: 1) finance and accounting — управление денежными средствами (cash management), связь продаж и денег: consignment (товар на реализации), selling on credit; 2) human resources — прогнозирование потребности в персонале; 3) manufacturing and production — управление запасами и пополнение (replenishment); 4) sales and marketing — ценообразование (пример авиабилетов — цена зависит от спроса и времени) и планирование промо-акций (пример бесплатной Coca-Cola). ERP связывает эти процессы общими данными.",
+   "en": "Business processes, the pillars of an enterprise: finance and accounting (cash management, consignment, selling on credit), human resources (workforce forecasting), manufacturing and production (inventory management, replenishment), and sales and marketing (pricing, planning promotions).",
+   "asked_as": [
+    "Dynamic pricing of air tickets is an example of which business process area?",
+    "Consignment and selling on credit relate to which pillar of the enterprise?",
+    "Predicting your future workforce needs belongs to ___"
+   ],
+   "trap_ru": "Consignment и продажа в кредит — это finance & accounting (движение денег), хотя звучит как «продажи». Ценообразование и промо — sales & marketing.",
+   "example_ru": "Air Astana меняет цену билета в зависимости от даты и заполненности рейса — sales & marketing процесс pricing."
+  },
+  {
+   "term": "Ronin Gallery case (NetSuite ERP)",
+   "kid_ru": "Галерея считала картины в бумажной тетрадке, а деньги — в простой программе. Когда картин стало много, всё запуталось. Они поставили одну общую систему — и люди стали успевать вдвое больше.",
+   "tech_ru": "Ronin Gallery — ведущая арт-галерея. Проблема: бумажный учёт запасов (inventory) и бухгалтерия в QuickBooks ограничивали рост и эффективность. Решение: NetSuite ERP, адаптированная под галерею и e-commerce. Результат: производительность сотрудников удвоилась, упорядочены запасы и продажи, стали возможны масштабируемые онлайн- и офлайн-операции.",
+   "en": "Ronin Gallery: paper-based inventory and QuickBooks accounting limited growth and efficiency. Implemented NetSuite ERP tailored for art gallery and e-commerce needs. Impact: doubled employee productivity, streamlined inventory and sales, enabling scalable online and physical operations.",
+   "asked_as": [
+    "Which ERP did Ronin Gallery implement?",
+    "What was Ronin Gallery’s main challenge before ERP?",
+    "What impact did ERP have at Ronin Gallery?"
+   ],
+   "trap_ru": "QuickBooks — это СТАРАЯ бухгалтерия Ronin (проблема), а NetSuite — новое решение. Не путай с Discover (Oracle) и Asteelflash (QAD).",
+   "example_ru": "Небольшой магазин сувениров в Алматы с Excel-учётом переходит на облачную ERP, чтобы продавать и в офлайне, и через Instagram."
+  },
+  {
+   "term": "Discover Financial Services case (Oracle Fusion Cloud ERP)",
+   "kid_ru": "У компании было семь разных тетрадок с деньгами, и, чтобы посчитать итог, надо было складывать все семь — долго. Они сделали одну облачную тетрадь, и отчёты стали быстрыми.",
+   "tech_ru": "Discover Financial Services: семь фрагментированных on-premise ERP-систем вызывали медленную отчётность и проблемы масштабирования. Решение: миграция на Oracle Fusion Cloud ERP с интегрированным управлением эффективностью (performance management). Результат: более быстрые финансовые инсайты, стандартизированные процессы, улучшенное принятие решений во всей компании — даже в период удалённой работы.",
+   "en": "Discover Financial Services: seven fragmented on-premises ERP systems caused slow reporting and scalability issues. Migrated to Oracle Fusion Cloud ERP with integrated performance management. Achieved faster financial insights, standardised processes, and improved enterprise-wide decision-making, even during remote work.",
+   "asked_as": [
+    "Discover Financial Services migrated from seven on-premises ERP systems to ___",
+    "What problem did Discover’s fragmented systems cause?",
+    "Which benefit of cloud ERP was especially visible at Discover during remote work?"
+   ],
+   "trap_ru": "Число «семь» — это количество СТАРЫХ разрозненных on-premise систем, а не модулей нового ERP.",
+   "example_ru": "Холдинг с отдельными 1С в каждой дочерней компании объединяет всё в одну облачную систему для быстрого консолидированного отчёта."
+  },
+  {
+   "term": "Asteelflash case (QAD Cloud ERP, global rollout)",
+   "kid_ru": "Если у сети пиццерий в 17 городах каждая готовит по своему рецепту, пицца везде разная. Общая система — один рецепт для всех, но с учётом местных правил.",
+   "tech_ru": "Asteelflash — глобальный провайдер услуг по производству электроники (electronics manufacturing service). Децентрализованные операции на 17 площадках создавали сложности управления. Решение: QAD Cloud ERP для единых, масштабируемых операций, обеспечивающих согласованность и соответствие требованиям (compliance). Выгоды: быстрее подключение новых площадок (site onboarding), видимость данных в реальном времени, гибкая адаптация к местным регуляциям.",
+   "en": "Asteelflash, a global electronics manufacturing service with decentralised operations across 17 sites, migrated to QAD Cloud ERP for unified, scalable operations. Benefits: faster site onboarding, real-time data visibility, flexible adaptation to local regulations.",
+   "asked_as": [
+    "Which ERP did Asteelflash adopt for its 17 global sites?",
+    "Which benefit is associated with Asteelflash’s global ERP rollout?",
+    "A manufacturer with plants in many countries needs consistency but must follow local laws. Which case is most relevant?"
+   ],
+   "trap_ru": "Asteelflash = 17 сайтов + QAD; Discover = 7 систем + Oracle; Ronin = NetSuite. Классическая match-задача.",
+   "example_ru": "Сеть заводов в Казахстане, Узбекистане и Грузии использует одну облачную ERP, но с местными налоговыми настройками."
+  },
+  {
+   "term": "Lessons from ERP success stories (success factors)",
+   "kid_ru": "Чтобы школьный спектакль удался, нужно: режиссёр знает, чего хочет (видение), костюмы по размеру (подходящее решение), декорации стыкуются со сценой (интеграция), и актёров научили роли (обучение).",
+   "tech_ru": "Общие стратегические опоры успешного внедрения ERP: 1) Clear vision — согласованность руководства критична для гладкого внедрения; 2) Tailored solutions — партнёрство с вендором улучшает принятие системы и ROI; 3) Seamless integration — совместимость с существующими системами и партнёрами; 4) Change management — обучение и коммуникация вовлекают пользователей и повышают продуктивность.",
+   "en": "Successful ERP implementations share common strategic pillars: clear vision (leadership alignment), tailored solutions (vendor partnerships improve adoption and ROI), seamless integration (capability with existing systems and partners), and change management (training and communication drive user engagement).",
+   "asked_as": [
+    "Which of the following is a strategic pillar of successful ERP implementation?",
+    "Training and communication that drive user engagement are part of ___",
+    "Leadership alignment is critical for ERP success. This pillar is called ___"
+   ],
+   "trap_ru": "Change management — это про ЛЮДЕЙ (обучение, коммуникация), а не про «управление изменениями в коде». Tailored solutions ≠ over-customisation: речь о партнёрстве с вендором и подходящем решении.",
+   "example_ru": "Перед запуском новой системы учёта в IQRA руководитель объясняет учителям зачем, проводит обучение и назначает «чемпионов» в каждом отделе."
+  },
+  {
+   "term": "ERP risks and mitigation (Mission Produce)",
+   "kid_ru": "Если перед походом не посмотреть прогноз погоды и не взять запасную одежду, поход может провалиться. С ERP то же: без подготовки — дорогой провал.",
+   "tech_ru": "Типичные ловушки: over-customisation (чрезмерная переделка ПО), poor planning and execution, недооценка влияния изменений на людей и процессы. Пример: дорогостоящий провал ERP у Mission Produce показывает важность тщательной подготовки и плана на случай непредвиденных ситуаций (contingency planning). Меры: сильные проектные команды, реалистичные сроки, тщательная оценка рисков, постоянная коммуникация. Проактивное планирование — ключ. Также из учебника: ERP дорогие, сложны во внедрении, требуют серьёзных организационных изменений; затраты переключения высоки.",
+   "en": "Common pitfalls: over-customisation, poor planning and execution, underestimating change impact. Example: Mission Produce’s costly ERP failure highlights the importance of thorough preparation and contingency planning. Mitigation: form strong project teams, set realistic timelines, conduct thorough risk assessments, maintain continuous communication.",
+   "asked_as": [
+    "Which of the following is a common ERP implementation pitfall?",
+    "Mission Produce’s ERP experience is an example of ___",
+    "Which action helps mitigate ERP implementation risk?",
+    "Which is NOT a recommended ERP risk-mitigation measure?"
+   ],
+   "trap_ru": "Mission Produce — пример ПРОВАЛА, а не успеха. «Aggressive short timeline» или «heavy customisation» — это риски, а не меры.",
+   "example_ru": "Компания запускает ERP за месяц без тестов перед высоким сезоном — склады не могут отгружать заказы."
+  },
+  {
+   "term": "Textbook ERP examples: Nvidia, Coca-Cola, Alcoa",
+   "kid_ru": "Nvidia стала точнее угадывать, сколько чипов нужно, и сэкономила кучу денег. Coca-Cola научила все свои страны покупать сахар «одним голосом». Alcoa автоматически сверяет, что пришло, со счётом.",
+   "tech_ru": "Nvidia: ERP на базе SAP с модулем advanced planning and optimization (APO) — ошибка прогноза снизилась с 5% до 3%, экономия около $25 млн, сократилось время планирования. Coca-Cola: внедрила SAP, чтобы стандартизировать и координировать ключевые бизнес-процессы в 200 странах; без стандартных процессов компания не могла использовать свою мировую покупательскую силу для снижения цен на сырьё и быстро реагировать на рынок. Alcoa: процесс requisition-to-pay с автоматической сверкой поступления товаров (receipts) — сократилось время цикла; централизованы закупки и финансовые операции (в заметках лекции: «20 % of worldwide costs»).",
+   "en": "Nvidia used SAP-based advanced planning and optimization to improve forecast accuracy (error 5% to 3%) and save about $25M. Coca-Cola implemented SAP to standardize and coordinate business processes in 200 countries. Alcoa’s ERP automated the requisition-to-pay process, verifying receipts of goods automatically and reducing cycle time.",
+   "asked_as": [
+    "Coca-Cola implemented an SAP enterprise system mainly to ___",
+    "Nvidia’s SAP advanced planning implementation improved ___",
+    "Alcoa’s ERP automated which process?"
+   ],
+   "trap_ru": "Coca-Cola — стандартизация процессов и использование покупательской силы (200 стран); Nvidia — точность прогноза (5%→3%, $25M); Alcoa — requisition-to-pay. Не путай цифры.",
+   "example_ru": "Сеть аптек объединяет закупки всех филиалов в одной ERP и получает скидку у поставщика за общий объём."
+  },
+  {
+   "term": "ERP limitations: transactional focus vs analytical systems",
+   "kid_ru": "ERP — отличный кассир и бухгалтер: всё точно записывает. Но он не стратег: чтобы придумать лучший план, нужен отдельный «умный» помощник.",
+   "tech_ru": "ERP собирает данные из многих функций, отслеживает заказы, производственные графики, закупки сырья и запасы готовой продукции; поддерживает процессный (cross-functional) взгляд — например, весь order fulfillment от закупки материалов до доставки. Модули: finance, procurement, manufacturing, order fulfillment, HR, logistics. Фокус — выполнение и мониторинг ежедневных транзакций; ERP часто не хватает аналитических возможностей для оптимизации, поэтому её данные используют аналитические системы (APS, SCM).",
+   "en": "ERP systems gather data from across multiple functions and support a process-oriented view of business that cuts across functional departments. The focus of ERP modules is primarily on carrying out and monitoring daily transactions; ERP systems often lack the analytical capabilities needed to optimize those transactions.",
+   "asked_as": [
+    "The focus of ERP modules is primarily on ___",
+    "Which is a commonly cited limitation of ERP systems?",
+    "ERP supports a process-oriented view that cuts across ___"
+   ],
+   "trap_ru": "ERP — транзакционная (operational) система; глубокая оптимизация и планирование — это APS/SCM, которые берут данные из ERP.",
+   "example_ru": "ERP фиксирует каждый заказ, но решить, на каком из трёх заводов выгоднее его произвести, помогает отдельная система планирования."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Enterprise resource planning (ERP) system",
+   "q": "Enterprise systems are also known as:",
+   "options": [
+    "Customer relationship management systems",
+    "Enterprise resource planning (ERP) systems",
+    "Decision support systems",
+    "Knowledge management systems"
+   ],
+   "answer": 1,
+   "explain_ru": "Laudon: enterprise systems also called ERP. CRM, DSS и KMS — другие типы систем."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Enterprise resource planning (ERP) system",
+   "q": "Which of the following best describes an enterprise system?",
+   "options": [
+    "A standalone spreadsheet used by the finance department",
+    "A website that sells products to consumers",
+    "A suite of integrated software modules and a common central database",
+    "A private network linking a firm to its suppliers"
+   ],
+   "answer": 2,
+   "explain_ru": "Определение: suite of integrated software modules + common central database. Остальное — отдельные инструменты, e-commerce или extranet."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Enterprise resource planning (ERP) system",
+   "q": "In an enterprise system, information entered in one process is:",
+   "options": [
+    "Stored locally in the department that entered it",
+    "Sent to other departments once a month",
+    "Deleted after the transaction is completed",
+    "Immediately available for other processes"
+   ],
+   "answer": 3,
+   "explain_ru": "Ключевое свойство ERP: данные, введённые в одном процессе, сразу доступны другим, благодаря общей БД."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Enterprise resource planning (ERP) system",
+   "q": "Enterprise systems collect data from many divisions of the firm for use in nearly all of the firm’s:",
+   "options": [
+    "Government compliance reports",
+    "External marketing campaigns",
+    "Internal business activities",
+    "Supplier-owned processes"
+   ],
+   "answer": 2,
+   "explain_ru": "ERP фокусируется на ВНУТРЕННИХ бизнес-активностях фирмы. Внешние связи с поставщиками — SCM, с клиентами — CRM."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Single source of truth (one company, one database)",
+   "q": "The phrase ‘one company, one database’ describes:",
+   "options": [
+    "A collection of disconnected departmental databases",
+    "The key idea of enterprise systems: shared central data",
+    "A private database reserved for top executives",
+    "A disaster-recovery backup strategy"
+   ],
+   "answer": 1,
+   "explain_ru": "Заметки к слайду: ключевая идея ERP — «one company, one database», а не набор разрозненных баз."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Single source of truth (one company, one database)",
+   "q": "A company’s sales department and warehouse report different inventory numbers for the same product. Which ERP feature would solve this problem?",
+   "options": [
+    "More detailed spreadsheets kept by each department",
+    "Monthly paper reports reconciled by the finance team",
+    "Separate local databases for each office and warehouse",
+    "Single source of truth through a centralized database"
+   ],
+   "answer": 3,
+   "explain_ru": "Single source of truth: централизованные данные дают согласованную информацию во всех отделах. Больше таблиц только усилит расхождения."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Core ERP modules (applications)",
+   "q": "Payroll and personnel administration are processes supported by which ERP module?",
+   "options": [
+    "Human resources",
+    "Sales and marketing",
+    "Manufacturing and production",
+    "Finance and accounting"
+   ],
+   "answer": 0,
+   "explain_ru": "Laudon: Human resources — personnel administration, payroll. Хотя payroll связан с деньгами, это HR-процесс."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Core ERP modules (applications)",
+   "q": "According to the textbook, purchasing and shipping are business processes in which area?",
+   "options": [
+    "Finance and accounting",
+    "Sales and marketing",
+    "Human resources management",
+    "Manufacturing and production"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: Manufacturing/production — purchasing, shipping. Ловушка: purchasing кажется финансами."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Core ERP modules (applications)",
+   "q": "Order processing, billing, and sales planning are processes supported by which module?",
+   "options": [
+    "Sales and marketing",
+    "Human resources",
+    "Manufacturing and production",
+    "General ledger"
+   ],
+   "answer": 0,
+   "explain_ru": "Laudon: Sales/marketing — order processing, billing, sales planning."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Core ERP modules (applications)",
+   "q": "General ledger and accounts payable belong to which business process area?",
+   "options": [
+    "Manufacturing and production",
+    "Sales and marketing",
+    "Finance and accounting",
+    "Human resources"
+   ],
+   "answer": 2,
+   "explain_ru": "General ledger и accounts payable — классические процессы finance/accounting."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Core ERP modules (applications)",
+   "q": "Which ERP application ‘optimises forecasting, control, and vendor relations’?",
+   "options": [
+    "Supply chain & inventory",
+    "Human resources",
+    "Manufacturing & operations",
+    "Financial management"
+   ],
+   "answer": 0,
+   "explain_ru": "Со слайда Core ERP Applications: Supply Chain & Inventory — forecasting, control, vendor relations. Manufacturing — графики производства, качество, ресурсы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Best practices (predefined business processes)",
+   "q": "Enterprise software is built around thousands of predefined business processes that reflect:",
+   "options": [
+    "Programming standards",
+    "Legacy systems",
+    "Best practices",
+    "Government regulations"
+   ],
+   "answer": 2,
+   "explain_ru": "Дословно со слайда: predefined business processes that reflect best practices."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "ERP implementation and configuration tables",
+   "q": "Which of the following is NOT one of the steps firms take to implement enterprise software?",
+   "options": [
+    "Select the functions of the system they wish to use",
+    "Use the software’s configuration tables for customizing",
+    "Rewrite the entire source code of the system",
+    "Map business processes to software processes"
+   ],
+   "answer": 2,
+   "explain_ru": "Шаги: выбрать функции, сопоставить процессы, использовать configuration tables. Полная переделка кода — не шаг, а риск over-customisation."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "ERP implementation and configuration tables",
+   "q": "A company’s ordering process differs from the process built into its new ERP. According to the course, what is generally the best approach?",
+   "options": [
+    "Heavily customize the ERP code so that it matches the old ordering process",
+    "Change the company’s process to fit the software, with minimal changes to the ERP",
+    "Abandon the ERP and keep tracking orders in departmental spreadsheets",
+    "Build a separate custom database for orders outside the ERP system"
+   ],
+   "answer": 1,
+   "explain_ru": "Заметки к слайду: обычно лучше минимально менять ERP и изменить работу фирмы под процессы ПО (best practices). Сильная кастомизация дорогая и рискованная."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Business value of enterprise systems",
+   "q": "Which of the following is NOT listed as a business value of enterprise systems?",
+   "options": [
+    "Enable rapid responses to customer requests",
+    "Provide firm-wide information to support decision making",
+    "Increase operational efficiency",
+    "Eliminate the need for business process changes"
+   ],
+   "answer": 3,
+   "explain_ru": "Ценность ERP: эффективность, общефирменная информация для решений, быстрые ответы клиентам, аналитика. Устранить необходимость менять процессы ERP как раз не может — она требует изменений."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Business value of enterprise systems",
+   "q": "A customer calls asking whether an item is in stock and when it can be delivered. With an ERP, the sales rep answers instantly. This illustrates which business value?",
+   "options": [
+    "Lower hardware costs from running fewer servers in the firm",
+    "Rapid responses to customer requests for information or products",
+    "Survival through compliance with government regulation",
+    "Replacement of the sales staff by customer self-service"
+   ],
+   "answer": 1,
+   "explain_ru": "Одна из четырёх ценностей ERP: быстрая реакция на запросы клиентов благодаря общей базе (склад + продажи)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Deployment models: on-premise vs cloud-based ERP",
+   "q": "Which ERP deployment model offers more control but higher upfront costs?",
+   "options": [
+    "On-premise ERP",
+    "Open-source spreadsheet",
+    "Mobile ERP",
+    "Cloud-based ERP"
+   ],
+   "answer": 0,
+   "explain_ru": "On-premise: локальная установка — контроль, но высокие начальные затраты. Cloud — низкие начальные инвестиции."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Deployment models: on-premise vs cloud-based ERP",
+   "q": "A fast-growing start-up with limited capital needs an ERP that can scale quickly and always stays up to date. Which option fits best?",
+   "options": [
+    "On-premise ERP on its own servers",
+    "A custom ERP built from scratch",
+    "Cloud-based ERP hosted by the vendor",
+    "Several separate spreadsheets"
+   ],
+   "answer": 2,
+   "explain_ru": "Cloud ERP: vendor-hosted, масштабируемость, низкие начальные инвестиции, непрерывные обновления — идеально для стартапа."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Deployment models: on-premise vs cloud-based ERP",
+   "q": "Which is an advantage of cloud-based ERP according to the slides?",
+   "options": [
+    "Continuous updates from the vendor",
+    "Higher upfront costs",
+    "Full physical control over servers",
+    "Offline operation without Internet access"
+   ],
+   "answer": 0,
+   "explain_ru": "Cloud ERP: scalability, lower initial investment, continuous updates. Полный физический контроль — on-premise; облаку нужен Интернет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Emerging ERP trends and the future of ERP",
+   "q": "Which of the following is listed as an emerging ERP trend?",
+   "options": [
+    "Return to paper-based records",
+    "AI-driven analytics",
+    "Restriction of mobile access",
+    "Separate databases for each department"
+   ],
+   "answer": 1,
+   "explain_ru": "Тренды: enhanced user experience, mobile accessibility, AI-driven analytics."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Emerging ERP trends and the future of ERP",
+   "q": "In the future of ERP, AI and machine learning are embedded mainly for:",
+   "options": [
+    "Printing paper reports",
+    "Replacing the central database",
+    "Predictive analytics and automation",
+    "Reducing mobile access"
+   ],
+   "answer": 2,
+   "explain_ru": "Слайд The Future of ERP: AI & ML embedded for predictive analytics and automation."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Business processes as pillars of an enterprise",
+   "q": "An airline changes ticket prices based on demand and how close the flight date is. This is an example of which business process area discussed in class?",
+   "options": [
+    "Human resources",
+    "Sales and marketing (pricing)",
+    "Finance and accounting",
+    "Manufacturing and production"
+   ],
+   "answer": 1,
+   "explain_ru": "В заметках лекции пример авиабилетов приведён для pricing в sales & marketing."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Business processes as pillars of an enterprise",
+   "q": "Selling goods on consignment or on credit relates mainly to which pillar of the enterprise?",
+   "options": [
+    "Finance and accounting (sales-to-cash)",
+    "Human resources (payroll and benefits)",
+    "Manufacturing and production (replenishment)",
+    "Marketing promotions and pricing"
+   ],
+   "answer": 0,
+   "explain_ru": "Заметки: finance & accounting — cash management, связь sales ↔ cash: consignment, selling on credit."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Ronin Gallery case (NetSuite ERP)",
+   "q": "Which ERP did Ronin Gallery implement to replace paper-based inventory and QuickBooks accounting?",
+   "options": [
+    "QAD Cloud ERP",
+    "SAP S/4HANA",
+    "Oracle Fusion Cloud",
+    "NetSuite"
+   ],
+   "answer": 3,
+   "explain_ru": "Ronin Gallery → NetSuite. Oracle Fusion — Discover, QAD — Asteelflash."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Ronin Gallery case (NetSuite ERP)",
+   "q": "What was a key result of Ronin Gallery’s ERP implementation?",
+   "options": [
+    "It closed its online store",
+    "Employee productivity doubled",
+    "It moved back to QuickBooks",
+    "It reduced the number of sites from 17 to 1"
+   ],
+   "answer": 1,
+   "explain_ru": "Результат Ronin: удвоение производительности сотрудников, упорядоченные запасы и продажи, масштабируемые онлайн/офлайн операции. 17 сайтов — Asteelflash."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Discover Financial Services case (Oracle Fusion Cloud ERP)",
+   "q": "Discover Financial Services replaced seven fragmented on-premises ERP systems with:",
+   "options": [
+    "Oracle Fusion Cloud ERP",
+    "NetSuite ERP for e-commerce",
+    "QAD Cloud ERP for 17 sites",
+    "SAP APO planning system"
+   ],
+   "answer": 0,
+   "explain_ru": "Discover → Oracle Fusion Cloud ERP с интегрированным performance management."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Discover Financial Services case (Oracle Fusion Cloud ERP)",
+   "q": "What problem did Discover’s seven fragmented on-premises ERP systems cause?",
+   "options": [
+    "Violations of local regulations at 17 sites",
+    "Too many mobile users",
+    "Paper-based inventory",
+    "Slow reporting and scalability issues"
+   ],
+   "answer": 3,
+   "explain_ru": "Discover: медленная отчётность и проблемы масштабирования. Paper inventory — Ronin, локальные регуляции/17 сайтов — Asteelflash."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Asteelflash case (QAD Cloud ERP, global rollout)",
+   "q": "Asteelflash, a global electronics manufacturing service with 17 sites, migrated to:",
+   "options": [
+    "SAP APO",
+    "Oracle Fusion Cloud ERP",
+    "NetSuite",
+    "QAD Cloud ERP"
+   ],
+   "answer": 3,
+   "explain_ru": "Asteelflash → QAD Cloud ERP."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Asteelflash case (QAD Cloud ERP, global rollout)",
+   "q": "A manufacturer with plants in many countries wants consistent processes, real-time visibility, fast onboarding of new plants, and flexibility for local regulations. Which case from the lecture is most similar?",
+   "options": [
+    "Asteelflash",
+    "Ronin Gallery",
+    "Mission Produce",
+    "Discover Financial Services"
+   ],
+   "answer": 0,
+   "explain_ru": "Именно эти выгоды (faster site onboarding, real-time visibility, local regulations) перечислены для Asteelflash."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Lessons from ERP success stories (success factors)",
+   "q": "Training and communication that drive user engagement and productivity belong to which ERP success pillar?",
+   "options": [
+    "Clear vision",
+    "Seamless integration",
+    "Change management",
+    "Tailored solutions"
+   ],
+   "answer": 2,
+   "explain_ru": "Change management: training and communication drive user engagement and productivity."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Lessons from ERP success stories (success factors)",
+   "q": "‘Leadership alignment is critical for smooth implementation’ describes which success pillar?",
+   "options": [
+    "Seamless integration",
+    "Change management",
+    "Clear vision",
+    "Tailored solutions"
+   ],
+   "answer": 2,
+   "explain_ru": "Clear vision = согласованность руководства. Tailored solutions — партнёрство с вендором; seamless integration — совместимость с системами."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "ERP risks and mitigation (Mission Produce)",
+   "q": "Mission Produce is cited in the lecture as an example of:",
+   "options": [
+    "A costly ERP failure showing the need for preparation and contingency plans",
+    "An art gallery that doubled its productivity after moving to cloud ERP",
+    "A successful migration from seven legacy ERP systems to cloud ERP",
+    "A company standardizing its business processes in 200 countries with SAP"
+   ],
+   "answer": 0,
+   "explain_ru": "Mission Produce — пример дорогого провала ERP; урок — тщательная подготовка и contingency planning."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "ERP risks and mitigation (Mission Produce)",
+   "q": "Which of the following is a common ERP implementation pitfall?",
+   "options": [
+    "Forming strong project teams",
+    "Over-customisation",
+    "Continuous communication",
+    "Setting realistic timelines"
+   ],
+   "answer": 1,
+   "explain_ru": "Pitfalls: over-customisation, poor planning, underestimating change impact. Остальные три — меры снижения риска."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "ERP risks and mitigation (Mission Produce)",
+   "q": "A retailer plans to go live with a new ERP in three weeks, right before peak season, with no risk assessment. Which mitigation advice from the lecture is MOST relevant?",
+   "options": [
+    "Reduce communication with staff",
+    "Increase customisation to match the old processes",
+    "Skip user training to save time",
+    "Set realistic timelines and conduct thorough risk assessments"
+   ],
+   "answer": 3,
+   "explain_ru": "Меры: strong teams, realistic timelines, thorough risk assessments, continuous communication. Остальные варианты усиливают риск."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Textbook ERP examples: Nvidia, Coca-Cola, Alcoa",
+   "q": "Coca-Cola implemented an SAP enterprise system mainly to:",
+   "options": [
+    "Launch a streaming service for its global marketing campaigns",
+    "Standardize and coordinate important business processes in 200 countries",
+    "Replace its bottling plant workers with robots and automation",
+    "Build an online store that sells drinks directly to consumers"
+   ],
+   "answer": 1,
+   "explain_ru": "Пример Laudon: без стандартных процессов Coca-Cola не могла использовать мировую покупательскую силу и быстро реагировать на рынок; SAP стандартизировал процессы в 200 странах."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Textbook ERP examples: Nvidia, Coca-Cola, Alcoa",
+   "q": "Nvidia’s SAP-based advanced planning and optimization implementation primarily improved:",
+   "options": [
+    "Employee payroll processing speed and accuracy",
+    "Forecast accuracy (error reduced from about 5% to 3%)",
+    "Store layout and shelf space in retail partners",
+    "Customer loyalty programs for gaming customers"
+   ],
+   "answer": 1,
+   "explain_ru": "Nvidia: точность прогноза (5% → 3% ошибки), экономия ~$25M, меньше времени на планирование."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Textbook ERP examples: Nvidia, Coca-Cola, Alcoa",
+   "q": "Alcoa’s ERP automatically verifies receipts of goods against orders and invoices, reducing cycle time. Which process was automated?",
+   "options": [
+    "Order-to-cash",
+    "Plan-to-produce",
+    "Hire-to-retire",
+    "Requisition-to-pay"
+   ],
+   "answer": 3,
+   "explain_ru": "Alcoa — requisition-to-pay (от заявки на закупку до оплаты поставщику)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "ERP limitations: transactional focus vs analytical systems",
+   "q": "The focus of ERP modules is primarily on:",
+   "options": [
+    "Carrying out and monitoring daily transactions",
+    "Long-term strategic simulation and optimization",
+    "Social media marketing and brand campaigns",
+    "Designing new products in 3D and CAD tools"
+   ],
+   "answer": 0,
+   "explain_ru": "ERP — транзакционная система; ей часто не хватает аналитики для оптимизации — для этого APS/SCM."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Business value of enterprise systems",
+   "q": "Choose THREE business values of enterprise systems listed in the course.",
+   "options": [
+    "Increase operational efficiency",
+    "Provide firm-wide information to support decision making",
+    "Guarantee lower IT spending",
+    "Include analytical tools to evaluate overall organizational performance",
+    "Remove the need for training"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain_ru": "Ценности: эффективность, общефирменная информация, быстрые ответы клиентам, аналитические инструменты. ERP не гарантирует снижение ИТ-затрат и требует обучения."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "ERP implementation and configuration tables",
+   "q": "Choose THREE steps firms take to implement enterprise software.",
+   "options": [
+    "Select the functions of the system they wish to use",
+    "Map business processes to software processes",
+    "Use configuration tables for customizing",
+    "Hire a new CEO",
+    "Build their own operating system"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Три шага со слайда Enterprise Software. Остальное к внедрению ERP не относится."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Deployment models: on-premise vs cloud-based ERP",
+   "q": "Choose TWO characteristics of cloud-based ERP.",
+   "options": [
+    "Vendor-hosted with scalability",
+    "Higher upfront costs",
+    "Lower initial investment and continuous updates",
+    "Local installation on company servers",
+    "No vendor involvement"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Cloud: vendor-hosted, scalability, lower initial investment, continuous updates. Высокие начальные затраты и локальная установка — on-premise."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "ERP risks and mitigation (Mission Produce)",
+   "q": "Choose THREE common ERP pitfalls named in the lecture.",
+   "options": [
+    "Over-customisation",
+    "Poor planning and execution",
+    "Underestimating change impact",
+    "Setting realistic timelines",
+    "Forming strong project teams"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Pitfalls: over-customisation, poor planning & execution, underestimating change impact. Реалистичные сроки и сильные команды — меры."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Lessons from ERP success stories (success factors)",
+   "q": "Choose TWO strategic pillars of successful ERP implementation.",
+   "options": [
+    "Clear vision",
+    "Over-customisation",
+    "Seamless integration",
+    "Skipping user training",
+    "Keeping seven separate systems"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Четыре опоры: clear vision, tailored solutions, seamless integration, change management. Остальное — антипаттерны."
+  },
+  {
+   "type": "multi",
+   "level": 3,
+   "topic": "Single source of truth (one company, one database)",
+   "q": "A company has separate, unconnected databases for sales, finance, and the warehouse. Choose TWO problems this typically causes that ERP addresses.",
+   "options": [
+    "Inconsistent data across departments",
+    "Slow, manual reporting",
+    "Too much real-time visibility",
+    "Excessive standardization of data definitions",
+    "Too fast responses to customers"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Разрозненные базы → несогласованные данные и медленная ручная отчётность (как у Discover). ERP даёт единые стандарты и real-time данные."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Core ERP modules (applications)",
+   "q": "Choose TWO processes that the textbook places under manufacturing/production.",
+   "options": [
+    "Purchasing",
+    "Payroll",
+    "Shipping",
+    "Billing",
+    "General ledger"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "Laudon: manufacturing/production — purchasing, shipping. Payroll — HR, billing — sales/marketing, general ledger — finance."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Enterprise resource planning (ERP) system",
+   "q": "Enterprise systems feature a set of integrated software modules and a central database that enables data to be shared by many business processes and functional areas.",
+   "answer": true,
+   "explain_ru": "Верно — это подпись к рис. 9-1 «How enterprise systems work»."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "ERP implementation and configuration tables",
+   "q": "When implementing ERP, it is usually best to heavily rewrite the software so it matches the firm’s existing processes exactly.",
+   "answer": false,
+   "explain_ru": "Неверно. Рекомендуется минимум изменений ПО и адаптация процессов фирмы под best practices; сильная кастомизация — главный риск (over-customisation)."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Deployment models: on-premise vs cloud-based ERP",
+   "q": "Cloud-based ERP typically requires a higher initial investment than on-premise ERP.",
+   "answer": false,
+   "explain_ru": "Неверно: у cloud ERP ниже начальные инвестиции; высокие upfront costs — у on-premise."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "ERP limitations: transactional focus vs analytical systems",
+   "q": "ERP systems often lack the analytical capabilities needed to investigate and optimize the efficiency of the transactions they handle.",
+   "answer": true,
+   "explain_ru": "Верно (Lecture 3 text): ERP фокусируется на ежедневных транзакциях; аналитика и оптимизация — задача APS/SCM."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Discover Financial Services case (Oracle Fusion Cloud ERP)",
+   "q": "Discover Financial Services moved from one cloud ERP to seven on-premises systems to improve reporting.",
+   "answer": false,
+   "explain_ru": "Наоборот: из СЕМИ фрагментированных on-premise систем в ОДНУ облачную Oracle Fusion Cloud ERP."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Best practices (predefined business processes)",
+   "q": "Enterprise software is built around thousands of predefined business processes that reflect best practices.",
+   "answer": true,
+   "explain_ru": "Верно — дословно со слайда Enterprise Software."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Asteelflash case (QAD Cloud ERP, global rollout)",
+   "q": "Match each company with the ERP solution it adopted.",
+   "pairs": [
+    [
+     "Ronin Gallery",
+     "NetSuite"
+    ],
+    [
+     "Discover Financial Services",
+     "Oracle Fusion Cloud ERP"
+    ],
+    [
+     "Asteelflash",
+     "QAD Cloud ERP"
+    ],
+    [
+     "Nvidia",
+     "SAP advanced planning and optimization"
+    ]
+   ],
+   "explain_ru": "Кейсы лекции: Ronin → NetSuite, Discover → Oracle Fusion, Asteelflash → QAD, Nvidia → SAP APO."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Core ERP modules (applications)",
+   "q": "Match each business process with the module (Laudon) that supports it.",
+   "pairs": [
+    [
+     "Payroll",
+     "Human resources"
+    ],
+    [
+     "Accounts payable",
+     "Finance and accounting"
+    ],
+    [
+     "Shipping",
+     "Manufacturing and production"
+    ],
+    [
+     "Billing",
+     "Sales and marketing"
+    ]
+   ],
+   "explain_ru": "Таблица из слайда Enterprise Software. Ловушки: shipping — manufacturing, billing — sales/marketing."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Lessons from ERP success stories (success factors)",
+   "q": "Match each ERP success pillar with its description.",
+   "pairs": [
+    [
+     "Clear vision",
+     "Leadership alignment for smooth implementation"
+    ],
+    [
+     "Tailored solutions",
+     "Vendor partnerships improve adoption and ROI"
+    ],
+    [
+     "Seamless integration",
+     "Compatibility with existing systems and partners"
+    ],
+    [
+     "Change management",
+     "Training and communication drive user engagement"
+    ]
+   ],
+   "explain_ru": "Четыре опоры со слайда Lessons from ERP Success Stories."
+  },
+  {
+   "type": "match",
+   "level": 3,
+   "topic": "ERP risks and mitigation (Mission Produce)",
+   "q": "Match each situation with the relevant ERP concept.",
+   "pairs": [
+    [
+     "Company rewrites large parts of ERP code",
+     "Over-customisation"
+    ],
+    [
+     "Managers ignore how staff will react to the new system",
+     "Underestimating change impact"
+    ],
+    [
+     "Team identifies what could go wrong before go-live",
+     "Risk assessment"
+    ]
+   ],
+   "explain_ru": "Переписывание кода — over-customisation; игнор реакции людей — underestimating change impact; анализ угроз заранее — risk assessment (мера снижения риска)."
+  }
+ ]
+}

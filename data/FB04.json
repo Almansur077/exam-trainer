@@ -1,0 +1,1363 @@
+{
+ "id": "FB04",
+ "subject": "FB",
+ "n": 4,
+ "title_ru": "CRM: управление взаимоотношениями с клиентами",
+ "title_en": "Customer Relationship Management (CRM)",
+ "source": "Lecture 4: CRM slides (Buttle & Maklan, Customer Relationship Management — OCR of CRM.pdf: Tables 1.1–1.2, big data, AXA, churn/tenure, eircom, CLV, banking, Google Analytics referrals, acquisition, Boots, loyalty criticism, Air Canada, relational attachment, customer development technologies) + Lecture Notes 4 (CRM vocabulary, store visit data, Salesforce tasks, Formula 1 / Live Nation, TireTrack)",
+ "summary_ru": "Слайды лекции 4 — по учебнику Buttle & Maklan. CRM определяется по-разному (Table 1.1: технология, процесс, интегрированный подход, информационная система, бизнес-стратегия), а спор managerial vs technological снимается тремя ТИПАМИ CRM (Table 1.2): STRATEGIC, OPERATIONAL, ANALYTICAL. Далее: big data (structured vs unstructured), кейс AXA (analytical CRM, модель прогноза расторжений), churn и выбор клиентов (не все клиенты одинаково ценны), retention и tenure (75→80% = 10→12,5 лет), кейс eircom (on-boarding, text analytics), customer lifetime value (определение, GM $276,000, Tukel 28%→80%), банковский кейс (360-degree view, household), привлечение клиентов (referrals, Google Analytics, Lexus, free publicity, Do Not Call), лояльность (Boots, критика схем, attitudinal vs behavioural, Air Canada gamification, relational attachment), customer development (up/cross/down-sell, structural bond, 7 CRM-технологий). Lecture Notes 4 добавляют словарь воронки продаж (lead → qualified → deal → closed-won, conversion, scoring, dedupe, permissions, audit trail), TireTrack, полевые продажи в Salesforce и кейсы Formula 1 / Live Nation.",
+ "exam_focus_ru": [
+  "Типы CRM по слайдам: STRATEGIC / OPERATIONAL / ANALYTICAL (не collaborative!) и их определения из Table 1.2",
+  "Определения CRM (Table 1.1): primary goal — long-term growth and profitability через понимание поведения клиентов; identifying, acquiring and retaining customers",
+  "Кейсы с цифрами: AXA (до 9 п.п. меньше расторжений), eircom (on-boarding), GM $276,000, Tukel 28%→80%, Boots (17.9 млн, 4 балла/£1, >60% продаж), Air Canada (ROI >500%)",
+  "Churn/retention/tenure: UK utilities 25% vs ожидаемые 5–10%; 75→80% retention = 10→12,5 лет tenure; кого не стоит удерживать",
+  "CLV = present-day value of all net margins; attitudinal vs behavioural loyalty; down-sell, structural bond; event-based marketing, data mining, marketing optimization",
+  "Словарь Lecture Notes 4: lead → qualified → deal → closed-won, conversion rate, scoring, dedupe, permissions vs audit trail, TireTrack"
+ ],
+ "topics": [
+  {
+   "term": "Customer relationship management (CRM) system",
+   "kid_ru": "Хорошая бабушка помнит, у кого из внуков день рождения, кто что любит и кому давно не звонила. CRM — такая «бабушкина записная книжка» для компании, только общая для всех сотрудников.",
+   "tech_ru": "CRM-система (словарь Lecture Notes 4) — ПО, которое централизует данные о клиентах и помогает командам управлять работой в продажах, сервисе и маркетинге. Консолидирует историю взаимодействий с клиентом в одном месте, где она доступна продажам, сервису и маркетингу, и даёт «360-degree view of the customer» (термин из кейса о банках). В слайдах (Buttle & Maklan) CRM шире, чем софт: это и стратегия, и процесс (см. Definitions of CRM, Types of CRM: strategic, operational, analytical). Вендоры: Salesforce, Microsoft Dynamics, HubSpot, SAP, Oracle.",
+   "en": "A CRM (Customer Relationship Management) system is software that centralizes customer data and helps teams manage sales, service, and marketing work.",
+   "asked_as": [
+    "Which system centralizes customer data and helps teams manage sales, service, and marketing?",
+    "Which best describes a CRM system?",
+    "A bank wants every employee to see the same complete customer history. Which system?"
+   ],
+   "trap_ru": "CRM — про КЛИЕНТОВ (downstream), ERP — про внутренние процессы, SCM — про поставщиков. CRM — это не просто список контактов: важны история, процессы и автоматизация.",
+   "example_ru": "Школа IQRA хранит в CRM все заявки, пробные уроки, оплаты и обращения родителей, и любой администратор видит полную историю ученика."
+  },
+  {
+   "term": "Definitions of CRM (Table 1.1)",
+   "kid_ru": "Разные люди описывают CRM по-разному, как слепые мудрецы слона: один говорит «это программа», другой — «это процесс», третий — «это стратегия». Все правы — это разные стороны одного и того же.",
+   "tech_ru": "Слайд (Buttle & Maklan, Table 1.1) приводит 5 определений CRM: (1) термин ИТ-индустрии для методологий, ПО и обычно интернет-возможностей, помогающих предприятию управлять отношениями с клиентами организованно; (2) процесс управления ВСЕМИ аспектами взаимодействия компании с клиентами — prospecting, sales и service; CRM-приложения объединяют все эти «взгляды» на взаимодействие в одну картину; (3) интегрированный подход к identifying, acquiring and retaining customers: координация взаимодействий через multiple channels, departments, lines of business and geographies, чтобы максимизировать ценность каждого взаимодействия; (4) интегрированная информационная система для планирования, расписания и контроля pre-sales и post-sales деятельности (call centre, sales force, marketing, technical support, field service); главная цель — long-term growth and profitability через лучшее понимание поведения клиентов, плюс лучшая оценка ROI; (5) бизнес-стратегия, максимизирующая прибыльность, выручку и удовлетворённость клиентов через организацию вокруг клиентских сегментов, поощрение поведения, удовлетворяющего клиентов, и customer-centric processes. Менеджерская школа: CRM — «disciplined approach to developing and maintaining profitable customer relationships», технология может и не играть роли. Но, по слайду, крупной компании с миллионами клиентов во многих каналах трудно реализовать клиентскую стратегию экономично без IS-технологий и продуманных бизнес-процессов.",
+   "en": "CRM has been defined as: an information industry term for methodologies, software and Internet capabilities that help an enterprise manage customer relationships in an organized way; the process of managing all aspects of interaction with customers, including prospecting, sales and service; an integrated approach to identifying, acquiring and retaining customers across multiple channels, departments, lines of business and geographies; an integrated information system used to plan, schedule and control pre-sales and post-sales activities, whose primary goal is to improve long-term growth and profitability through a better understanding of customer behaviour; and a business strategy that maximizes profitability, revenue and customer satisfaction by organizing around customer segments.",
+   "asked_as": [
+    "According to one definition, the primary goal of CRM is to ___",
+    "CRM is an integrated approach to identifying, acquiring and ___ customers",
+    "Which definition treats CRM as a business strategy rather than software?",
+    "Can a large organization implement a customer strategy cost-effectively without IS technology?"
+   ],
+   "trap_ru": "Ловушка: думать, что CRM — ТОЛЬКО софт. В лекции есть и технологические, и менеджерские определения (стратегия, процесс). «Retaining» (удержание) входит в определение наравне с identifying и acquiring.",
+   "example_ru": "Kaspi: CRM — это и софт (карточка клиента у оператора), и процесс (как обрабатывается обращение), и стратегия (на каких сегментах клиентов строится бизнес)."
+  },
+  {
+   "term": "Types of CRM: strategic, operational, analytical",
+   "kid_ru": "Strategic — это «план тренера»: каких игроков (клиентов) завоевать и удержать. Operational — «ноги и руки» команды: автоматически продавать, рекламировать, обслуживать. Analytical — «видеоаналитик»: изучает данные и подсказывает, что делать.",
+   "tech_ru": "Слайд (Table 1.2) снимает спор между managerial и technological школами: CRM имеет три основные формы. STRATEGIC CRM — ключевая customer-centric бизнес-стратегия, нацеленная на winning and keeping profitable customers. OPERATIONAL CRM — автоматизация customer-facing процессов: selling, marketing, customer service. ANALYTICAL CRM — процесс, через который организация превращает customer-related data в actionable insight для strategic или tactical целей. Analytical CRM стал неотъемлемой частью многих внедрений: operational CRM без аналитики о клиентах не достигает полной эффективности.",
+   "en": "Strategic CRM is a core customer-centric business strategy that aims at winning and keeping profitable customers. Operational CRM focuses on the automation of customer-facing processes such as selling, marketing and customer service. Analytical CRM is the process through which organizations transform customer-related data into actionable insight for either strategic or tactical purposes.",
+   "asked_as": [
+    "What are the three types of CRM?",
+    "Which type of CRM focuses on the automation of customer-facing processes?",
+    "A core customer-centric business strategy that aims at winning and keeping profitable customers is ___ CRM",
+    "Transforming customer-related data into actionable insight is ___ CRM"
+   ],
+   "trap_ru": "ГЛАВНАЯ ЛОВУШКА: в некоторых других источниках типы — operational, analytical, COLLABORATIVE (у Laudon — только operational и analytical). В НАШЕЙ лекции (Buttle & Maklan, Table 1.2) — STRATEGIC, OPERATIONAL, ANALYTICAL. На экзамене выбирай strategic; collaborative как ответ не используй. Ещё путают: strategic — это стратегия (кого завоёвывать/удерживать), а не «долгосрочный софт».",
+   "example_ru": "Банк решает строить бизнес вокруг прибыльных клиентов (strategic), ставит софт для колл-центра и рассылок (operational) и модель, предсказывающую уход клиентов (analytical)."
+  },
+  {
+   "term": "Big data",
+   "kid_ru": "Раньше компания читала только аккуратные таблички (кто что купил). Big data — это когда к табличкам добавляются горы «каши»: посты, фото, видео, GPS телефонов, клики на сайте. Для такой каши нужны другие инструменты.",
+   "tech_ru": "Выражение 'big data' существует примерно с 2000 г., но серьёзный интерес бизнеса — с 2010 г. По IBM, big data «приходит отовсюду»: сенсоры климатических данных, посты в соцсетях, цифровые фото и видео, transaction records онлайн-покупок, GPS-сигналы мобильных телефонов. Big data выходит за пределы structured data и включает unstructured data всех видов: text, audio, video, click streams, log files и др. Инструменты поиска, осмысления и действий на основе неструктурированных данных отличаются от инструментов data mining для структурированных наборов.",
+   "en": "Big data comes from everywhere: sensors used to gather climate information, posts to social media sites, digital pictures and videos, transaction records of online purchases and cell phone GPS signals. Big data extends beyond structured data, including unstructured data of all varieties: text, audio, video, click streams, log files and more. The tools for unstructured data differ from those for data-mining structured datasets.",
+   "asked_as": [
+    "Since when have businesses been seriously interested in big data?",
+    "Which of the following is an example of unstructured data?",
+    "Which is NOT a source of big data named by IBM?"
+   ],
+   "trap_ru": "Ловушка с датами: выражение — с 2000, серьёзный интерес бизнеса — с 2010. Click streams и log files — это UNSTRUCTURED по слайду. Инструменты для unstructured НЕ те же, что для structured.",
+   "example_ru": "Eircom анализирует свободные комментарии клиентов (unstructured text) с помощью text analytics, а не только оценки 1–10 (structured)."
+  },
+  {
+   "term": "Analytical CRM at AXA (case study)",
+   "kid_ru": "Страховая компания научилась заранее «угадывать», кто из клиентов скоро расторгнет страховку, и успевала сделать ему хорошее предложение — так меньше людей уходило.",
+   "tech_ru": "AXA Seguros e Inversiones — испанский страховщик (выручка > €1.8 млрд / $2.3 млрд, 2 млн клиентов, часть AXA Group). Цель: лучше понимать клиентов → персонализированные предложения и loyalty campaigns. Использовал data mining решение вендора SAS для построения predictive policy cancellation model (модель прогноза расторжения полисов). Профили и прогнозные модели позволяют точнее таргетировать campaign management, call centre management, sales force automation. Валидация: модель применили к текущим и расторгнутым полисам в разных офисах до развёртывания по всей Испании; создали две control groups (high/low probability), которых НЕ таргетировали, а другие группы (тоже high/low) получали маркетинговые воздействия. Результат: уровень расторжения auto insurance полисов снизился до 9 процентных пунктов в отдельных таргетированных сегментах. Теперь AXA делает персонализированные акции для high-value customers.",
+   "en": "AXA used SAS's data mining solution to build a predictive policy cancellation model. The model was validated on current and cancelled policies before deployment across Spain; untargeted control groups were compared with targeted groups. The auto insurance policy cancellation rate was cut by up to nine percentage points in specific targeted segments.",
+   "asked_as": [
+    "What did AXA build using SAS's data mining solution?",
+    "How did AXA validate its model?",
+    "What was the outcome of AXA's analytical CRM project?"
+   ],
+   "trap_ru": "«Up to nine PERCENTAGE POINTS» снижение уровня РАСТОРЖЕНИЙ (cancellation), а не рост продаж на 9%. Control groups НЕ таргетировались. Это пример ANALYTICAL CRM.",
+   "example_ru": "Мобильный оператор строит модель, кто уйдёт к конкуренту, и половине «рисковых» даёт скидку, а другую половину оставляет как контрольную группу, чтобы честно измерить эффект."
+  },
+  {
+   "term": "Analytical CRM supports operational CRM",
+   "kid_ru": "Продавец без аналитики — как футболист с завязанными глазами: бегает много, но не знает, куда бить. Аналитика говорит, кому звонить, кого обслужить первым и где стараться.",
+   "tech_ru": "По слайду, analytical CRM стал важной частью многих CRM-внедрений: operational CRM с трудом достигает полной эффективности без аналитической информации о клиентах. Понимание customer value или propensity to buy (склонности купить) лежит в основе многих operational решений: Which customers shall we target with this offer? What is the relative priority of customers waiting on the line, and what level of service should be offered? Where should I focus my sales effort?",
+   "en": "Operational CRM struggles to reach full effectiveness without analytical information about customers. An understanding of customer value or propensities to buy underpins many operational CRM decisions, such as which customers to target with an offer, the relative priority and service level of customers waiting on the line, and where to focus sales effort.",
+   "asked_as": [
+    "Operational CRM struggles to reach full effectiveness without ___",
+    "Which operational decisions are underpinned by customer value or propensity to buy?"
+   ],
+   "trap_ru": "Не думай, что operational и analytical — независимые: analytical «питает» operational решения (кому предложить, кого обслужить первым, куда направить продажи).",
+   "example_ru": "Колл-центр банка ставит VIP-клиента с высокой ценностью первым в очереди — operational решение на основе analytical данных о ценности клиента."
+  },
+  {
+   "term": "Customer churn and customer selection",
+   "kid_ru": "Если из класса каждый год уходит много учеников в другую школу — это «отток». Но не каждого ученика школа обязана удерживать любой ценой: некоторые постоянно прогуливают и не платят.",
+   "tech_ru": "Churn rates сильно различаются. Энергокомпании (электричество и газ) традиционно имели очень низкий churn из-за монопольного положения; дерегуляция это изменила: в UK около 25% клиентов сменили поставщика в течение двух лет после дерегуляции (отрасль ожидала 5–10%). Большинство уходивших искали лучшие цены и dual-fuel (газ + электричество) скидку. Нет смысла бесцельно наращивать клиентскую базу: цель — удерживать существующих и привлекать новых клиентов с future profit potential или стратегически важных. Не все клиенты одинаково важны: некоторых не стоит привлекать или удерживать — high cost-to-serve, debtors (должники), late payers, promiscuous (часто переключаются между поставщиками). При прочих равных бОльшая клиентская база даёт лучшие бизнес-результаты.",
+   "en": "Churn rates vary considerably. In the UK about 25 per cent of utility customers changed suppliers within two years of deregulation, against an expected 5–10 per cent. There is little merit in growing the customer base aimlessly; not all customers are of equal importance. Some customers may not be worth recruiting or retaining, for example those with a high cost-to-serve, debtors, late payers or promiscuous customers who switch frequently between suppliers.",
+   "asked_as": [
+    "What share of UK utility customers switched within two years of deregulation?",
+    "Which customers may not be worth recruiting or retaining?",
+    "Customers who switch frequently between suppliers are called ___"
+   ],
+   "trap_ru": "25% — фактический отток, 5–10% — ОЖИДАНИЯ отрасли. «Promiscuous» = часто переключаются (не «лояльные»). Ошибка — думать, что удерживать надо ВСЕХ клиентов.",
+   "example_ru": "Интернет-провайдер не борется за клиента, который каждые 2 месяца переходит к тому, кто дал бонус, и постоянно задерживает оплату."
+  },
+  {
+   "term": "Customer retention and tenure",
+   "kid_ru": "Если ученик ходит в кружок 1 год, он приносит мало; если 10 лет — очень много. Чем реже ученики уходят, тем дольше в среднем они остаются.",
+   "tech_ru": "Tenure — время, в течение которого клиент остаётся клиентом. Когда retention rate растёт (churn падает), растёт средний tenure (Table 2.2). Эффект небольших улучшений retention сильно усиливается на высоких уровнях retention: рост retention с 75% до 80% увеличивает средний tenure с 10 до 12,5 лет (цифры слайда). Управление tenure критично: утилити-клиенту может потребоваться 13 лет, чтобы «окупить» (break even) затраты на его привлечение. Другое исследование: средний онлайн-покупатель одежды окупает затраты на привлечение за четыре покупки (12 месяцев), онлайн-покупатель продуктов — за 18 месяцев.",
+   "en": "Tenure is the term used to describe the length of time a customer remains a customer. As customer retention rates rise (or churn rates fall), so does average tenure. The impacts of small improvements in customer retention are hugely magnified at the higher levels of retention: improving retention from 75 to 80 per cent grows average customer tenure from ten years to 12.5 years. It can take 13 years for utility customers to break even.",
+   "asked_as": [
+    "What does tenure mean in CRM?",
+    "Improving retention from 75% to 80% grows average tenure from ___ to ___",
+    "How long can it take utility customers to break even?"
+   ],
+   "trap_ru": "Запоминай цифры СЛАЙДА: 75→80% retention = 10→12,5 лет tenure (не пересчитывай по формуле). Утилиты — 13 лет до break-even; онлайн-одежда — 4 покупки (12 мес.), онлайн-продукты — 18 мес. Не перепутай одежду и продукты.",
+   "example_ru": "Если языковая школа поднимет удержание учеников с 75% до 80%, ученики в среднем будут оставаться заметно дольше — рост выручки больше, чем кажется."
+  },
+  {
+   "term": "Customer churn at Eircom (case study)",
+   "kid_ru": "Телеком-компания заметила: если в магазине новому клиенту плохо перенесли контакты со старого телефона, он скоро уходит. Наладили перенос контактов — уходить стали меньше.",
+   "tech_ru": "Eircom — один из крупнейших телеком-провайдеров Ирландии: > 2 млн клиентов (fixed-line и mobile), чуть меньше 5 000 сотрудников, оборот ~€1.5 млрд; 20% мобильного рынка и 40% broadband. Рецессия после кризиса 2008 г. → усиление конкуренции и рост churn. Eircom регулярно собирает structured data (dropped calls, удовлетворённость сервисом, напр. on-boarding), а в анкете клиенты в free-text boxes объясняют свою оценку. Команда аналитиков с data mining tools исследует structured и unstructured data; text analytics помогает понимать customer sentiment на разных точках customer journey. Automated churn prediction modelling позволяет быстро реагировать, когда поведение клиента указывает на высокую вероятность ухода. Открытие: опыт on-boarding существенно влияет на вероятность churn → новый in-store процесс, улучшающий перенос (import) контактов со старого телефона на новый; также улучшены in-store процессы и обучение персонала.",
+   "en": "Eircom collects structured data (e.g. dropped calls, satisfaction with on-boarding) and unstructured free-text explanations of satisfaction scores; text analytics helps it understand customer sentiment along the journey. It uses automated churn prediction modelling. Analysts discovered that the on-boarding experience significantly affected the likelihood of churn, so eircom introduced a new in-store process that improved importing contacts from an old phone to a new one.",
+   "asked_as": [
+    "What did eircom discover had a significant effect on churn?",
+    "How does eircom analyse customers' free-text comments?",
+    "What new in-store process did eircom introduce?"
+   ],
+   "trap_ru": "Ключ — ON-BOARDING (подключение нового клиента), а не цены или реклама. Free-text — unstructured data → text analytics. Цифры 20% (mobile) и 40% (broadband) не перепутай.",
+   "example_ru": "Банк замечает, что клиенты, у которых при открытии счёта не заработало приложение, чаще закрывают счёт, и вводит помощь с установкой прямо в отделении."
+  },
+  {
+   "term": "Customer lifetime value (CLV)",
+   "kid_ru": "Покупатель, который всю жизнь покупает машины одной марки, — это не одна покупка, а «река денег» на много лет. Если он уйдёт к конкуренту, марка теряет всю реку.",
+   "tech_ru": "Ключевая идея CRM: клиент — не набор независимых транзакций, а lifetime income stream. Пример: розничный клиент General Motors стоит $276,000 за жизнь (11+ автомобилей, запчасти и сервис); fleet operators — значительно больше. Если клиент GM уходит к Ford, поток выручки может быть потерян навсегда → удержание — стратегическая цель. Tukel: top 28% клиентов генерируют 80% общей ценности всех клиентов. Определение: Customer lifetime value is the present-day value of all net margins earned from a relationship with a customer, customer segment or cohort. CLV — мера генерации прибыли клиентом; оценивается на уровне отдельного клиента, сегмента или cohort (группы с общей характеристикой/набором характеристик).",
+   "en": "Customer lifetime value is the present-day value of all net margins earned from a relationship with a customer, customer segment or cohort. A customer should not be viewed as a set of independent transactions but as a lifetime income stream (a General Motors retail customer is worth $276,000 over a lifetime). Tukel found that the top 28 per cent of customers generate 80 per cent of the total value of all customers.",
+   "asked_as": [
+    "Customer lifetime value is defined as ___",
+    "A GM retail customer is estimated to be worth ___ over a lifetime",
+    "The top 28% of customers generate ___ of total value",
+    "At which levels can CLV be estimated?"
+   ],
+   "trap_ru": "CLV — это present-day value of NET MARGINS (прибыль, дисконтированная к сегодняшнему дню), а не выручка за год. 28% → 80% (не классические 20/80). GM: $276,000, 11+ машин.",
+   "example_ru": "Студент, который учится в языковой школе с 7 до 17 лет, приносит за 10 лет намного больше, чем стоимость одного курса, — поэтому школа вкладывается в его удержание."
+  },
+  {
+   "term": "CLV in the banking industry (case study)",
+   "kid_ru": "Если банк не знает, что у семьи уже есть ипотека в другом банке, а сын скоро поступает в вуз, он не может предложить нужное. Полная картина клиента и всей семьи помогает предложить то, что реально нужно.",
+   "tech_ru": "Один из пяти банковских руководителей не измеряет CLV; 22% не измеряют portfolio или share-of-wallet — поэтому cross-selling для финансовых компаний так сложен: если банкир не знает, какие финансовые потребности клиента уже закрыты, крайне трудно предложить дополнительные услуги. Robust business intelligence system даёт 360-degree view of the customer: транзакции объединяются с demographic и psychographic данными, revenue и profit measures, историей обращений в сервис. Часть такого взгляда — объединение нескольких клиентов в household perspective. Выгоды: multiple financial service needs видны in toto (целиком); инвестиционные возможности можно привязать к life events совместно проживающих членов семьи; маркетинговые затраты снижаются за счёт single, comprehensive marketing message.",
+   "en": "One in five banking executives does not measure CLV, and 22 per cent do not measure portfolio or share-of-wallet, which is why cross-selling is a challenge. A robust business intelligence system can provide a 360-degree view of the customer, consolidating transactions with demographic and psychographic data, revenue and profit measures and service history, and aggregating customers into a household perspective.",
+   "asked_as": [
+    "Why is cross-selling a challenge for financial service providers?",
+    "What does a robust BI system provide a bank with?",
+    "What are the benefits of a household perspective?"
+   ],
+   "trap_ru": "1 из 5 (20%) не измеряют CLV; 22% — не измеряют portfolio/share-of-wallet. Household view СНИЖАЕТ маркетинговые затраты (одно общее сообщение), а не увеличивает число писем.",
+   "example_ru": "Kaspi видит, что у супругов общий адрес, и предлагает семейный депозит одним сообщением вместо двух разных рассылок."
+  },
+  {
+   "term": "Referral traffic in Google Analytics (case study)",
+   "kid_ru": "Если друг в блоге поставил ссылку на твой сайт и люди по ней пришли — это «приведённые» гости. Google Analytics считает, кто пришёл по ссылке, кто через поиск, а кто набрал адрес сам.",
+   "tech_ru": "Referral traffic — способ Google сообщать о визитах на сайт из источников ВНЕ самого Google, обычно когда человек кликает по гиперссылке (например, в email или блоге) и переходит на другой сайт. Сайт-источник называется referrer — он «направляет» трафик. Google Analytics отслеживает три статистики: Referral traffic, Search traffic (визиты из поисковика) и Direct traffic (прямые заходы на домен). Владелец сайта видит график трафика за месяц и таблицу доменов-рефереров со статистикой поведения посетителей.",
+   "en": "Referral traffic is Google's method of reporting visits that came to a website from sources outside of Google itself, often when someone clicks a hyperlink in an email or blog. The originating site is called a 'referrer'. Referral traffic is one of three statistics tracked by Google Analytics; the others are Search traffic (visits from a search engine) and Direct traffic to a domain.",
+   "asked_as": [
+    "What is referral traffic?",
+    "The originating site that sends traffic is called the ___",
+    "Which three traffic statistics does Google Analytics track?"
+   ],
+   "trap_ru": "Search traffic (из поисковика) — НЕ referral. Три вида: referral, search, direct. «Referrer» — сайт-источник, а не посетитель.",
+   "example_ru": "Школа видит в Google Analytics, что 30% новых посетителей пришли по ссылке из блога мамы-блогера — это referral traffic, блог — referrer."
+  },
+  {
+   "term": "Customer acquisition methods: referrals, events and publicity",
+   "kid_ru": "Новых клиентов можно привести через друзей («приведи друга»), красивые вечеринки, где довольные владельцы сами рассказывают о товаре, громкие бесплатные шоу в новостях. А навязчивые звонки домой многих раздражают.",
+   "tech_ru": "Referral schemes: просят существующих клиентов порекомендовать друга и награждают рекомендателя подарком. Важно выбрать right customer и right time: эффективнее нацеливаться на удовлетворённых клиентов или тех, кто только что получил отличный сервис (roadside assistance просит рекомендацию, когда машину починили и тревога клиента снизилась). Lexus приглашает до 300 потенциальных покупателей на стильные события (dinner-and-theatre/concert), машины выставлены, текущие владельцы сидят среди prospects и общаются с ними; Lexus знает из customer satisfaction surveys, кого пригласить; very soft sell; владельцы не получают прямого вознаграждения. Fashion retailers — показы мод, куда клиенты приводят друга; party plans (Tupperware) — вечеринки дома у дистрибьютора. Free publicity: Richard Branson (Virgin) — при запуске Virgin cola в США танк въехал на Times Square и «выстрелил» по рекламе Coca-Cola. Telemarketing и cold canvassing — спорны (intrusive); в некоторых странах ограничены privacy regulations, напр. в Австралии есть 'Do Not Call' register.",
+   "en": "Referral schemes invite existing customers to recommend a friend and reward the recommender; they are more effective when targeted at satisfied customers or customers who have just experienced excellent service. Lexus invites up to 300 prospects to stylish events where current owners talk to them (a very soft sell). Free publicity, such as Richard Branson's tank stunt for Virgin cola, lets companies spend less on advertising. Telemarketing and cold canvassing are contentious; in Australia people can join a 'Do Not Call' register.",
+   "asked_as": [
+    "When is a referral scheme most effective?",
+    "How does Lexus acquire new customers through events?",
+    "Richard Branson's Times Square tank stunt is an example of ___",
+    "What is a 'Do Not Call' register?"
+   ],
+   "trap_ru": "Lexus-владельцы НЕ получают прямого вознаграждения (soft sell). Рекомендацию просят ПОСЛЕ хорошего опыта, а не во время проблемы. Танк Брэнсона — free publicity, а не event-based marketing.",
+   "example_ru": "Фитнес-клуб просит клиента «приведи друга» сразу после того, как тренер помог ему достичь цели, и дарит месяц бесплатно."
+  },
+  {
+   "term": "Loyalty programme at Boots (case study)",
+   "kid_ru": "Карта Boots — как копилка баллов: покупаешь — копятся баллы, потом тратишь их. А магазин взамен узнаёт, что ты любишь покупать, и делает персональные скидки.",
+   "tech_ru": "Boots the Chemist — крупнейший health & beauty ритейлер UK (> 3 000 магазинов). Boots Advantage Card запущена в 1997 г., начальная стоимость £30 млн; даёт клиентам баллы за покупки и даёт Boots ценный customer insight. К марту 2013 — 17.9 млн active members (использовали карту хотя бы раз за последние 12 месяцев); ~90% активных — женщины (почти 2/3 взрослого женского населения UK). 4 балла за каждый £1 в магазине или онлайн; периодические промо с доп. баллами; доп. предложения по почте/email. 'More treats for over 60s' — 10 баллов за £1 на продукты Boots brand. Boots Parenting Club — почти 1 млн активных (от беременности до 2-летия ребёнка). Более 60% розничных продаж Boots — держателям карты; они тратят в среднем на 60%+ больше за транзакцию, чем не-члены. Технология позволяет персонализировать предложения, включая till-generated coupons.",
+   "en": "The Boots Advantage Card was launched in 1997 at an initial cost of £30 million. By March 2013 it had 17.9 million active members (used the card at least once in the last 12 months), around 90 per cent of them women. Members collect four points per £1; over-60s collect 10 points per £1 on Boots branded products. Over 60 per cent of Boots retail sales are to card members, who spend over 60 per cent more per transaction than non-members.",
+   "asked_as": [
+    "How are active Boots Advantage Card members defined?",
+    "How many points per £1 do members collect?",
+    "What share of Boots retail sales are to card members?"
+   ],
+   "trap_ru": "Цифры не путать: 4 балла/£1 (обычные), 10 баллов/£1 (over-60s, только Boots brand); 17.9 млн active; ~90% женщины; >60% продаж; тратят на >60% больше за транзакцию; запуск 1997, £30 млн.",
+   "example_ru": "Сеть аптек в Казахстане даёт карту с бонусами и по данным покупок присылает маме скидку на подгузники."
+  },
+  {
+   "term": "Loyalty schemes: criticisms, attitudinal and behavioural loyalty",
+   "kid_ru": "Если у тебя карты всех супермаркетов, ты не «верен» ни одному — просто собираешь бонусы везде. Настоящая верность — когда магазин тебе нравится (в душе) и ты в нём реально покупаешь (в поступках).",
+   "tech_ru": "Критика loyalty schemes: (1) неиспользованные баллы — liabilities (обязательства) операторов: если все неиспользованные air miles погасить в один день, понадобилось бы 600 000 Boeing 747; (2) эффективность: схемы стали менее отличительными из-за me-too programmes — почти у всех отелей есть программа, клиенты ожидают баллы как стандарт; многие покупатели носят карты нескольких супермаркетов. Главная претензия — схемы могут вообще не создавать лояльности. Две формы лояльности: attitudinal (позитивное отношение к бренду/поставщику — affect) и behavioural (покупательское поведение). Исследование: heavy buyers при вступлении в программу НЕ изменили поведение; у покупателей с низкой/умеренной начальной лояльностью поведение постепенно стало более behaviourally loyal (тратили больше у франшизы); light buyers начали покупать в дополнительных категориях.",
+   "en": "Loyalty schemes are criticized because unused points represent liabilities for operators and because me-too programmes make them less distinctive; many shoppers carry cards from more than one supermarket. Loyalty takes two forms: attitudinal loyalty is reflected in positive affect towards the brand or supplier; behavioural loyalty is reflected in purchasing behaviour. Heavy buyers did not change behaviour after joining a programme, while low or moderate buyers gradually became more behaviourally loyal.",
+   "asked_as": [
+    "What are the two forms of loyalty?",
+    "Loyalty reflected in purchasing behaviour is ___",
+    "Which shoppers became more loyal after joining a loyalty programme?",
+    "Why are loyalty schemes criticized?"
+   ],
+   "trap_ru": "Attitudinal = чувства/отношение; behavioural = покупки. Heavy buyers НЕ изменились — эффект у light/moderate. 600 000 Boeing 747 — про liabilities неиспользованных миль.",
+   "example_ru": "Студент носит карты Magnum, Small и Galmart — его выбор магазина определяется близостью и ценой, а не «верностью»."
+  },
+  {
+   "term": "Gamification at Air Canada (case study)",
+   "kid_ru": "Air Canada превратила сбор миль в игру: летаешь — получаешь значки за города, поднимаешься в таблице лидеров и соревнуешься с другими. Играть интереснее, чем просто копить баллы.",
+   "tech_ru": "Почти все авиакомпании (кроме лоукостеров) имеют loyalty-программы; крупные объединились в три консорциума, признающие мили друг друга: Star Alliance, One World, SkyTeam — поэтому трудно понять, создаёт ли отдельная программа лояльность или это просто универсальная скидка. В 2013 г. Air Canada запустила игру 'Earn Your Wings' (только в Канаде): 10 млн air miles делились между игроками, собиравшими badges за направления (на рейсах Air Canada). Была leaderboard; участвовали почти 7 000 держателей карт. Leaderboards добавили соревновательный и социальный аспект, badges — более немедленное чувство вознаграждения и прогресса, чем квартальные выписки и статусы. ROI оценён более чем в 500%; значительно выросло число маршрутов, которые пролетели участники. Компания планирует продолжать gamification.",
+   "en": "In 2013 Air Canada's 'Earn Your Wings' game offered ten million air miles split among players who collected badges for destinations on Air Canada flights. Leaderboards added a competitive and social aspect to traditional loyalty schemes, and badges a more immediate sense of gratification and progress. Almost 7,000 cardholders participated and Air Canada estimated its ROI in excess of 500 per cent.",
+   "asked_as": [
+    "What did gamification add to Air Canada's loyalty scheme?",
+    "What ROI did Air Canada estimate for 'Earn Your Wings'?",
+    "Which three airline consortia recognize each other's miles?"
+   ],
+   "trap_ru": "ROI > 500% (не 42% — это F1). ~7 000 участников, 10 млн миль. Badges = немедленное вознаграждение, leaderboard = соревнование и социальность.",
+   "example_ru": "Приложение языковой школы даёт значки за каждые 10 уроков и показывает рейтинг учеников группы."
+  },
+  {
+   "term": "Relational attachment",
+   "kid_ru": "Ты ходишь к одному парикмахеру не из-за скидок, а потому что «это мой мастер» — он тебя знает и однажды принял вне очереди. Это привязанность к людям.",
+   "tech_ru": "Клиенты могут сильно привязаться к людям компании: эмоциональная связь с отдельным человеком, рабочей группой или компанией в целом. Фразы 'my banker', 'my mechanic', 'my builder' выражают эту привязанность — чувство личной идентификации с сотрудником. Часто это сотрудники, которые 'break the rules' или 'go the extra mile': reliable, competent, empathic, responsive. Когда они «спасают» клиента в зоне риска, они создают друга. Customer-focused организации делают из них героев. Пример American Express: агент (CSA) по звонку ограбленного клиента организовал личную доставку замены travellers cheques.",
+   "en": "Customers can become highly attached to a company's people. An emotional tie may be formed with an individual person, a work group or the company as a whole; customers who talk about 'my banker' or 'my mechanic' are expressing this attachment. Often these are employees who go the extra mile; customer-focused organizations make heroes out of them.",
+   "asked_as": [
+    "Customers who talk about 'my banker' are expressing ___",
+    "With whom can relational attachment be formed?",
+    "What did the American Express customer service agent do?"
+   ],
+   "trap_ru": "Relational attachment — к ЛЮДЯМ (сотрудник, группа, компания), а не к баллам. Не путать со structural bond (multi-product ownership) и с behavioural loyalty.",
+   "example_ru": "Родители остаются в школе, потому что «наша учительница Айгуль» однажды бесплатно позанималась с ребёнком перед экзаменом."
+  },
+  {
+   "term": "Up-selling, cross-selling and down-selling",
+   "kid_ru": "Продавец, который всё время навязывает дорогое и ненужное, раздражает. Хороший продавец иногда говорит: «вам хватит модели подешевле» — и ты доверяешь ему больше.",
+   "tech_ru": "Клиенты обычно негативно реагируют на настойчивые повторные попытки продать дополнительные продукты, не связанные с их потребностями. Поэтому есть аргумент, что компаниям стоит делать down-sell, где уместно: находить и предоставлять более дешёвые решения проблем клиента, даже ценой меньшей маржи. Up-selling клиенты могут воспринимать как opportunistic and exploitative → падает доверие, отношения под угрозой. Однако multi-product ownership создаёт structural bond, снижающий риск разрыва отношений. (Up-sell — продажа более дорогой/улучшенной версии; cross-sell — продажа дополнительных других продуктов тому же клиенту.)",
+   "en": "Companies should down-sell where appropriate: identify and provide lower cost solutions to the customer's problems, even if it means a smaller margin. Customers may regard up-selling as opportunistic and exploitative, reducing trust. However, multi-product ownership creates a structural bond that decreases the risk of relationship dissolution.",
+   "asked_as": [
+    "What does down-selling mean?",
+    "Why might customers distrust up-selling?",
+    "Multi-product ownership creates a ___ that decreases the risk of relationship dissolution"
+   ],
+   "trap_ru": "Down-sell — ДЕШЕВЛЕ, даже с меньшей маржой (ради доверия). Structural bond — от НЕСКОЛЬКИХ продуктов у клиента, не от эмоций (это relational attachment).",
+   "example_ru": "Оператор связи советует клиенту тариф дешевле, раз тот не использует весь интернет-пакет, — клиент доверяет и подключает ещё домашний интернет (structural bond)."
+  },
+  {
+   "term": "CRM technologies for customer development",
+   "kid_ru": "Чтобы предлагать клиентам «ещё что-то» с умом, у компании есть инструменты: планировщик кампаний, «будильник» на события, «угадайка» склонности купить, персональные предложения, согласованность всех каналов и «калькулятор» лучшего плана с учётом бюджета.",
+   "tech_ru": "CRM-технологии для customer development (up-sell и cross-sell): • Campaign management software — создаёт up-sell/cross-sell кампании в одном или нескольких каналах и отслеживает их эффективность (продажи, incremental margin). • Event-based marketing — кампании привязаны к событиям: банк предлагает инвестпродукт, когда депозит на сберсчёте достигает trigger point. • Data mining — по транзакционной истории/профилю вычисляет вероятность покупки других продуктов (propensity-to-buy); First Direct (онлайн- и телефонный банк) использует propensity-to-buy scores для таргетированных event-driven cross-sell кампаний через direct mail и call centres; высокая конверсия за счёт follow-up outbound звонков. • Customization — предложения на уровне сегмента или отдельного клиента, персонализируются сообщение и канал (email, почта, соцсети, SMS, звонок). • Channel integration — каналы (магазины, Web, direct-to-consumer) действуют интегрированно; разные предложения одному клиенту одновременно из разных каналов = плохой опыт; нужно делиться информацией и планами между каналами. • Integrated customer communications — согласованные сообщения во всех каналах. • Marketing optimization (софт, напр. SAS) — оптимальная отдача от кампаний по каналам и сегментам с учётом budget constraints, communication costs, contact policies (напр. не более двух предложений клиенту в квартал), транзакционной истории и propensity-to-buy.",
+   "en": "CRM technologies for customer development include campaign management software, event-based marketing (e.g. cross-selling when savings deposits reach a trigger point), data mining (propensity-to-buy scores), customization, channel integration, integrated customer communications, and marketing optimization, which takes account of budget constraints, communication costs, contact policies and propensities-to-buy.",
+   "asked_as": [
+    "Offering an investment product when a savings balance reaches a trigger point is ___",
+    "Which technology estimates a customer's propensity to buy?",
+    "Which technology accounts for budget constraints and contact policies?",
+    "What happens when different channels make different offers to the same customer at the same time?"
+   ],
+   "trap_ru": "Event-based marketing — триггер-событие; data mining — propensity-to-buy; marketing optimization — бюджет + contact policies; channel integration — каналы делятся информацией; integrated communications — одинаковые сообщения.",
+   "example_ru": "Банк присылает предложение кредитной карты на путешествия через неделю после того, как клиент купил авиабилет (event-based), не более двух предложений в квартал (contact policy)."
+  },
+  {
+   "term": "Lead and qualified lead",
+   "kid_ru": "Лид — ребёнок, который заглянул в кружок робототехники и спросил «а что тут?». Квалифицированный лид — тот, кому по возрасту подходит кружок, родители готовы платить и он правда хочет ходить.",
+   "tech_ru": "Lead — человек или компания, которые могут быть заинтересованы, но ещё не квалифицированы. Qualified lead — лид, который соответствует критериям (fit + реальный интерес), поэтому стоит активных усилий продаж. Шаг Leads → Qualified — проверка и подтверждение, что лид стоит преследовать.",
+   "en": "Lead: a person or company that might be interested, but isn’t qualified yet. Qualified lead: a lead that meets your criteria (fit + real interest), so it’s worth active sales effort.",
+   "asked_as": [
+    "A person or company that might be interested but isn’t qualified yet is a ___",
+    "A lead that meets your criteria (fit + real interest) is called a ___",
+    "What two conditions make a lead ‘qualified’?"
+   ],
+   "trap_ru": "Qualified = fit (подходит под критерии) + real interest. Только интерес без fit или только fit без интереса — ещё не qualified.",
+   "example_ru": "Родитель оставил номер в Instagram — лид; после звонка выяснилось, что ребёнку 9 лет, нужен казахский язык и удобно вечером — qualified lead."
+  },
+  {
+   "term": "Sales pipeline and stages (deal, closed-won)",
+   "kid_ru": "Это как дорожка в настольной игре: старт (лид) → клетка «проверен» → клетка «сделка» → финиш «победа». Pipeline — все фишки на доске сразу.",
+   "tech_ru": "Pipeline — все активные сделки и их этапы; показывает, какая выручка «в процессе». Этапы: Leads → Qualified (проверка лидов); Qualified → Deal (квалифицированный лид становится отслеживаемой сделкой — sales opportunity); Deal → Closed-won (сделка успешно продана и отмечена как выигранная). Closed-won — статус: продажа завершена и выиграна.",
+   "en": "Pipeline: all active deals and their stages, showing what revenue is in progress. Qualified → Deal: a qualified lead becomes a tracked sales opportunity (a ‘deal’). Deal → Closed-won: the deal is successfully sold and marked as won.",
+   "asked_as": [
+    "All active deals and their stages, showing revenue in progress, is called the ___",
+    "The step where a qualified lead becomes a tracked sales opportunity is ___",
+    "The status meaning the sale is completed and won is ___",
+    "Put the stages in the correct order."
+   ],
+   "trap_ru": "Порядок: Lead → Qualified → Deal → Closed-won. «Deal» — это ещё НЕ продажа, а отслеживаемая возможность; продажа — только closed-won.",
+   "example_ru": "У отдела продаж 40 сделок на разных этапах на сумму 12 млн тг — это pipeline."
+  },
+  {
+   "term": "Conversion rate",
+   "kid_ru": "Из 10 ребят, пришедших на пробное занятие, 3 записались — значит, «превращение» 30%.",
+   "tech_ru": "Conversion rate — процент, который переходит с одного этапа на следующий (например, leads → qualified). Считается как (число перешедших / число на предыдущем этапе) × 100%. Позволяет найти «узкое место» воронки.",
+   "en": "Conversion rate: the percentage that moves from one stage to the next (ex: leads → qualified).",
+   "asked_as": [
+    "The percentage of leads that move from one stage to the next is called ___",
+    "If 200 leads produce 50 qualified leads, what is the conversion rate?",
+    "Which metric helps identify the weakest stage of a sales funnel?"
+   ],
+   "trap_ru": "Conversion rate считается между КОНКРЕТНЫМИ этапами (от предыдущего этапа), а не всегда от общего числа клиентов.",
+   "example_ru": "100 заявок → 40 пробных уроков → 20 оплат: конверсия заявка→пробный 40%, пробный→оплата 50%."
+  },
+  {
+   "term": "Lead scoring",
+   "kid_ru": "Учитель ставит баллы за домашку, чтобы понять, кому помочь первым. Scoring ставит баллы лидам, чтобы понять, кому звонить первым.",
+   "tech_ru": "Scoring — ранжирование лидов баллами на основе fit (соответствие профилю: размер, отрасль, бюджет) и engagement (вовлечённость: открыл письмо, зашёл на сайт, запросил цену), чтобы приоритизировать, с кем связаться первым. В CRM часто автоматизировано, в т.ч. с помощью AI.",
+   "en": "Scoring: ranking leads with points based on fit and engagement to prioritize who to contact first.",
+   "asked_as": [
+    "Ranking leads with points based on fit and engagement is called ___",
+    "What is the main purpose of lead scoring?",
+    "A salesperson has 300 leads and time to call 30 today. Which CRM feature helps choose?"
+   ],
+   "trap_ru": "Scoring основан на ДВУХ факторах: fit + engagement. Это не то же самое, что qualification (да/нет), — scoring даёт рейтинг/приоритет.",
+   "example_ru": "Автопарк из 200 грузовиков, который дважды открыл прайс, получает 90 баллов; частник с одной машиной — 20."
+  },
+  {
+   "term": "Follow-up and handoff",
+   "kid_ru": "Follow-up — будильник «позвони другу, ты обещал». Handoff — передача эстафетной палочки: следующий бегун должен знать, где ты остановился.",
+   "tech_ru": "Follow-up — напоминания, задачи и контакты, необходимые, чтобы лид продвигался вперёд. Handoff — передача лида/сделки между людьми или командами вместе с контекстом и следующими шагами (например, от маркетинга к продажам, от продаж к сервису). Без CRM follow-up теряются, а при handoff теряется история.",
+   "en": "Follow-up: the reminders/tasks/outreach needed to keep a lead moving forward. Handoff: transferring a lead/deal between people or teams with context and next steps.",
+   "asked_as": [
+    "Transferring a lead between teams with context and next steps is called ___",
+    "Reminders, tasks, and outreach that keep a lead moving forward are ___",
+    "Why are follow-ups especially vital for TireTrack?"
+   ],
+   "trap_ru": "Handoff — передача С КОНТЕКСТОМ и следующими шагами; просто переслать телефон без истории — плохой handoff.",
+   "example_ru": "Маркетолог передаёт продавцу лид с пометкой «интересуется курсом для взрослых, перезвонить в понедельник после 18:00»."
+  },
+  {
+   "term": "Deduplication (dedupe) and data quality",
+   "kid_ru": "Если в классном списке тебя записали дважды — «Алмас» и «Алмас Б.», учитель может позвонить родителям два раза, а оценки разделятся пополам. Dedupe склеивает такие копии.",
+   "tech_ru": "Dedupe (deduplication) — обнаружение и слияние или пометка дубликатов, чтобы не связываться с клиентом дважды и не разделять его историю. Дубли возникают при ручном вводе, импорте из таблиц, разных каналах. Чистые данные — основа точной аналитики, scoring и pipeline.",
+   "en": "Dedupe (deduplication): detecting and merging/flagging duplicates so you don’t double-contact or split history.",
+   "asked_as": [
+    "Detecting and merging duplicate records is called ___",
+    "What two problems does deduplication prevent?",
+    "Two sales reps called the same customer on the same day. Which CRM capability was missing?"
+   ],
+   "trap_ru": "Dedupe решает ДВЕ проблемы: двойной контакт (double-contact) и разделённую историю (split history). Это не удаление клиентов и не архивирование.",
+   "example_ru": "Клиент записан как «ТОО Шина» и «Shina LLP» с одним телефоном — CRM предлагает объединить карточки."
+  },
+  {
+   "term": "Permissions and audit trail",
+   "kid_ru": "Permissions — кто может открыть какой шкафчик в школе. Audit trail — журнал у охранника: кто, когда и что взял.",
+   "tech_ru": "Permissions — контроль доступа: кто может просматривать или редактировать конкретные записи или поля (например, торговый агент видит только свою территорию, скидки меняет только менеджер). Audit trail — журнал изменений (кто, что и когда изменил) для подотчётности (accountability) и соответствия требованиям (compliance).",
+   "en": "Permissions: access controls for who can view/edit specific records or fields. Audit trail: a log of changes (who changed what and when) for accountability/compliance.",
+   "asked_as": [
+    "A log showing who changed what and when is called a(n) ___",
+    "Access controls for who can view or edit specific records or fields are ___",
+    "Which CRM feature supports accountability and compliance?"
+   ],
+   "trap_ru": "Permissions — ДО действия (кто может); audit trail — ПОСЛЕ действия (кто сделал). Не путай.",
+   "example_ru": "Кто-то изменил скидку клиента с 5% до 25% — audit trail показывает, что это сделал менеджер Иванов вчера в 17:42."
+  },
+  {
+   "term": "Spreadsheet tracking vs CRM (TireTrack case)",
+   "kid_ru": "Пока у тебя 5 друзей, их дни рождения можно помнить в голове или в тетрадке. Когда их 500, без напоминаний в телефоне ты кого-то обязательно забудешь.",
+   "tech_ru": "Spreadsheet tracking — ручное ведение лидов в таблице; работает при малом объёме, но слабо для совместной работы, автоматизации и хранения истории. Кейс TireTrack (thetiretrack.com): зависимость от таблиц тормозила рост. В день «heavy outreach» Saeli тратил время не на содержательные звонки, а на ручной набор номеров из таблицы, перенос номеров в телефон и попытки вспомнить приоритеты. Бизнес-модель делает follow-up критичным: автопарки (fleets) пересматривают поставщиков шин 1–2 раза в год, и если пропустить окно — следующий шанс через месяцы. Без системы, которая помнит сроки и напоминает, ценные возможности ускользают. CRM решает: напоминания, приоритизация (scoring), звонки из системы, история.",
+   "en": "Spreadsheet tracking: manually listing leads in a sheet; workable at low volume but weak for shared work, automation, and history. TireTrack’s dependence on spreadsheets hindered growth: time was consumed by manual dialing and recalling priorities, and missing a fleet’s review window could mean waiting months.",
+   "asked_as": [
+    "Spreadsheet tracking of leads is weak for which of the following?",
+    "What problem did TireTrack face before adopting CRM?",
+    "Why are follow-ups vital in TireTrack’s business model?"
+   ],
+   "trap_ru": "Таблица НЕ «плохая всегда»: при низком объёме она работает. Проблемы — совместная работа, автоматизация, история. В TireTrack ключ — пропущенные окна (fleets пересматривают поставщиков 1–2 раза в год).",
+   "example_ru": "Репетиторский центр ведёт 30 учеников в Google Sheets — нормально; при 600 учениках и 10 администраторах нужна CRM."
+  },
+  {
+   "term": "Retail execution data from store visits (OSA, share of shelf, planogram)",
+   "kid_ru": "Представь, что ты «детектив» от бренда сока: заходишь в магазин и проверяешь — есть ли сок на полке, сколько стоит, на какой полке стоит, работает ли холодильник, — и фотографируешь как доказательство.",
+   "tech_ru": "Данные, собираемые при визите в магазин: store profile (название, адрес/GPS, контакт владельца, часы, тип); availability — OSA (on-shelf availability: какие SKU в наличии/нет, запас в подсобке); pricing (цена на полке, промо, цены конкурентов); placement & visibility (позиция на полке, число facings, endcaps/дисплеи, место холодильника); merchandising compliance (соблюдение planogram, POP-материалы, брендовые стандарты); cold equipment (наличие, работа, температура, чистота, брендинг холодильника); promotion execution; orders & replenishment (заказ, suggested order, дата доставки, возвраты/тара); sales notes (оценка недельного объёма, бестселлеры, причины потерянных продаж); competition (бренды конкурентов, share of shelf, новинки); proof (фото, проблемы для follow-up).",
+   "en": "Information collected during a store visit: store profile, availability (OSA—which SKUs are in stock vs out of stock), pricing, placement and visibility (shelf position, facings), merchandising compliance (planogram adherence), cold equipment, promotion execution, orders and replenishment, sales notes, competition (share of shelf), and proof (photos).",
+   "asked_as": [
+    "Checking which SKUs are in stock versus out of stock during a store visit measures ___",
+    "Planogram adherence is part of which category of store-visit data?",
+    "The proportion of shelf space occupied by a brand compared with competitors is ___"
+   ],
+   "trap_ru": "OSA (on-shelf availability) — наличие товара на полке; share of shelf — доля полки бренда vs конкурентов; planogram — схема выкладки. Facings — число лицевых позиций товара на полке.",
+   "example_ru": "Агент фиксирует: «Кола 1 л — нет в наличии, на складе магазина 2 коробки; холодильник +9 °C; у Pepsi 40% полки» и прикладывает фото."
+  },
+  {
+   "term": "Field sales tasks monitored via CRM (Salesforce)",
+   "kid_ru": "Это ежедневник торгового агента, который видит и начальник: куда идти, что продать, какие проблемы, и как идут дела у всей команды.",
+   "tech_ru": "Задачи, отслеживаемые через CRM (Salesforce) в полевых продажах: territory & account planning (назначить магазины, цели, приоритизировать A vs C магазины); visit planning (график визитов, маршрут/план дня, задачи и напоминания); order capture & replenishment (рекомендованные заказы, возвраты, кредиты, контроль доставки); issue resolution (фиксировать проблемы — OOS, оборудование, споры — и эскалировать нужной команде); trade/promo management (запрос согласований, контроль выполнения промо, измерение эффекта); surveys & data capture (анкеты, фото, подписи, проверки конкурентов); performance reporting (дашборды: coverage, OSA, share of shelf, promo execution). Связь с лекцией 1: большая косметическая компания работает с маленькими розничными магазинами через CRM.",
+   "en": "Tasks monitored via CRM (Salesforce): territory and account planning, visit planning, order capture and replenishment, issue resolution, trade/promo management, surveys and data capture, and performance reporting (dashboards for coverage, OSA, share of shelf, promo execution).",
+   "asked_as": [
+    "Assigning shops, setting targets, and prioritizing A vs C stores is part of ___",
+    "Logging an out-of-stock problem and escalating it to the right team is ___",
+    "Dashboards for coverage, OSA, and share of shelf belong to ___"
+   ],
+   "trap_ru": "Territory planning (КАКИЕ магазины и цели) ≠ visit planning (КОГДА и по какому маршруту). Issue resolution включает эскалацию.",
+   "example_ru": "Менеджер видит на дашборде, что в регионе OSA упала до 85%, и назначает агентам внеплановые визиты в магазины категории A."
+  },
+  {
+   "term": "AI agents in CRM (Formula 1 and Live Nation cases)",
+   "kid_ru": "Правила Формулы-1 стали очень сложными, и F1 сделала умного робота-помощника, который объясняет их простыми словами любому фанату, как терпеливый старший брат.",
+   "tech_ru": "Formula 1 — главный автоспорт мира, более 830 млн фанатов (от знатоков до новичков, пришедших через «Drive to Survive»). Сезон 2026 принёс крупнейшую за ~10 лет переделку правил, сложных для фанатов. F1 построила Tech Director на базе Agentforce (AI-агенты Salesforce), объясняющий правила простым языком. Результаты: на 42% быстрее обслуживание (chat + email), более согласованная поддержка через единый сервисный опыт, лучший fan experience за счёт соединения людей, данных и приложений в одном месте. Live Nation: один AI-агент поддерживает 120 площадок (venues). Вывод: AI в CRM масштабирует сервис без пропорционального роста персонала.",
+   "en": "Formula 1 built the Tech Director, powered by Agentforce, to explain updated rules in plain language; results: 42% faster service across chat and email, more consistent support through a single service experience, and a better fan experience by connecting people, data, and apps in one place. Live Nation: 120 venues supported by one agent.",
+   "asked_as": [
+    "What was the headline result of Formula 1’s Agentforce deployment?",
+    "Formula 1’s Tech Director was built to ___",
+    "Live Nation supported 120 venues with ___"
+   ],
+   "trap_ru": "42% — это скорость обслуживания (faster service) у F1, а не рост продаж. 120 venues — у Live Nation, а не у F1. 830 млн — число фанатов F1.",
+   "example_ru": "Школа запускает чат-бота, который отвечает родителям о расписании и оплате 24/7, а сложные вопросы передаёт администратору (handoff)."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Customer relationship management (CRM) system",
+   "q": "Software that centralizes customer data and helps teams manage sales, service, and marketing work is a(n):",
+   "options": [
+    "ERP system",
+    "CRM system",
+    "MES",
+    "WMS"
+   ],
+   "answer": 1,
+   "explain_ru": "Определение CRM из словаря лекции. ERP — внутренние процессы, WMS — склад, MES — завод."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Lead and qualified lead",
+   "q": "A company with 500 trucks matches your ideal customer profile, but has shown no interest and never responded. According to the lecture definition, it is:",
+   "options": [
+    "A qualified lead, since fit with the profile is enough by itself",
+    "A deal, since it matches the ideal customer profile",
+    "A closed-won account, since it fits the target segment",
+    "A lead that is not yet qualified, since real interest is missing"
+   ],
+   "answer": 3,
+   "explain_ru": "Квалификация требует И fit, И real interest. Fit есть, интереса нет — это пока просто lead. Deal и closed-won — более поздние этапы воронки."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Sales pipeline and stages (deal, closed-won)",
+   "q": "Which is the correct order of stages in the sales process described in the lecture?",
+   "options": [
+    "Lead → Qualified → Deal → Closed-won",
+    "Deal → Lead → Qualified → Closed-won",
+    "Lead → Deal → Qualified → Closed-won",
+    "Qualified → Lead → Closed-won → Deal"
+   ],
+   "answer": 0,
+   "explain_ru": "Leads → Qualified → Deal → Closed-won."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Conversion rate",
+   "q": "A school receives 200 leads in a month; 50 of them become qualified. What is the leads → qualified conversion rate?",
+   "options": [
+    "4%",
+    "50%",
+    "25%",
+    "150%"
+   ],
+   "answer": 2,
+   "explain_ru": "50 / 200 × 100% = 25%."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Conversion rate",
+   "q": "Funnel data: 1,000 leads → 400 qualified → 40 deals → 30 closed-won. Which stage transition has the lowest conversion rate?",
+   "options": [
+    "Leads → Qualified (40%)",
+    "Deal → Closed-won (75%)",
+    "Qualified → Deal (10%)",
+    "The three transitions convert equally"
+   ],
+   "answer": 2,
+   "explain_ru": "40/400 = 10% — самое узкое место воронки; leads→qualified 40%, deal→closed-won 75%."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Lead scoring",
+   "q": "A sales rep has 400 leads but time to call only 40 today. Which CRM capability best helps decide whom to call first?",
+   "options": [
+    "Lead scoring",
+    "Audit trail",
+    "Permissions",
+    "Deduplication"
+   ],
+   "answer": 0,
+   "explain_ru": "Scoring ранжирует лидов по fit и engagement — звонить сначала тем, у кого выше балл."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Follow-up and handoff",
+   "q": "Transferring a lead or deal between people or teams with context and next steps is called a:",
+   "options": [
+    "Follow-up",
+    "Dedupe",
+    "Conversion",
+    "Handoff"
+   ],
+   "answer": 3,
+   "explain_ru": "Handoff — передача с контекстом и следующими шагами."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Deduplication (dedupe) and data quality",
+   "q": "Two salespeople call the same customer on the same day because the customer exists twice in the system under slightly different names. Which CRM capability would prevent this?",
+   "options": [
+    "Lead scoring",
+    "Deduplication",
+    "Revenue management",
+    "Pipeline reporting"
+   ],
+   "answer": 1,
+   "explain_ru": "Дубли → двойной контакт и разделённая история; dedupe объединяет записи."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Spreadsheet tracking vs CRM (TireTrack case)",
+   "q": "Why are follow-ups especially vital in TireTrack’s business model?",
+   "options": [
+    "Fleets replace their tires weekly, so reps must call each customer daily",
+    "Fleets review tire vendors once or twice a year, so a missed window costs months",
+    "Tire prices change daily, so quotes expire before the customer can sign",
+    "Regulators require vendors to confirm each fleet's tire stock monthly"
+   ],
+   "answer": 1,
+   "explain_ru": "Fleets пересматривают поставщиков шин 1–2 раза в год — пропустил окно, следующий шанс через месяцы. Поэтому нужна система, которая помнит сроки и напоминает."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Retail execution data from store visits (OSA, share of shelf, planogram)",
+   "q": "During a store visit, checking which SKUs are in stock versus out of stock measures:",
+   "options": [
+    "Share of shelf (competition)",
+    "Planogram adherence",
+    "Orders and replenishment",
+    "On-shelf availability (OSA)"
+   ],
+   "answer": 3,
+   "explain_ru": "OSA — какие SKU есть/нет на полке, плюс запас в подсобке."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Spreadsheet tracking vs CRM (TireTrack case)",
+   "q": "During a ‘heavy outreach’ day at TireTrack, what consumed most of Saeli’s time before CRM?",
+   "options": [
+    "Manually dialing from the sheet, copying numbers to his phone, recalling priorities",
+    "Writing long call notes for each lead and emailing them to his manager",
+    "Merging duplicate lead records and correcting typos in customer names",
+    "Waiting for marketing to hand off new leads with context and next steps"
+   ],
+   "answer": 0,
+   "explain_ru": "Вместо содержательных звонков — ручной набор, перенос номеров и попытки вспомнить приоритеты."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Field sales tasks monitored via CRM (Salesforce)",
+   "q": "A sales rep finds a broken branded cooler and logs it so the equipment team can fix it. Which CRM task is this?",
+   "options": [
+    "Performance reporting",
+    "Trade/promo management",
+    "Issue resolution",
+    "Territory planning"
+   ],
+   "answer": 2,
+   "explain_ru": "Issue resolution: фиксировать проблемы (OOS, оборудование, споры) и эскалировать нужной команде."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI agents in CRM (Formula 1 and Live Nation cases)",
+   "q": "What was the headline result of Formula 1’s Agentforce-powered service?",
+   "options": [
+    "42% more fans watching via streaming apps",
+    "42% fewer support agents across 120 venues",
+    "42% faster service across chat and email",
+    "42% higher ticket sales for the 2026 season"
+   ],
+   "answer": 2,
+   "explain_ru": "F1: 42% faster service (chat + email), более согласованная поддержка, лучший fan experience. 120 venues — это Live Nation (один агент), а не F1."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Spreadsheet tracking vs CRM (TireTrack case)",
+   "q": "Choose THREE weaknesses of spreadsheet lead tracking named in the lecture.",
+   "options": [
+    "Weak for shared work",
+    "Weak for automation",
+    "Weak for history",
+    "Impossible at any volume",
+    "Cannot store names"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Таблицы работают при малом объёме, но слабы для совместной работы, автоматизации и истории."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Permissions and audit trail",
+   "q": "Permissions record who changed what and when, while an audit trail controls who can view or edit records.",
+   "answer": false,
+   "explain_ru": "Наоборот: permissions — контроль доступа; audit trail — журнал изменений."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Lead scoring",
+   "q": "Match each CRM term with its definition.",
+   "pairs": [
+    [
+     "Scoring",
+     "Ranking leads with points based on fit and engagement"
+    ],
+    [
+     "Dedupe",
+     "Detecting and merging/flagging duplicates"
+    ],
+    [
+     "Handoff",
+     "Transferring a lead with context and next steps"
+    ],
+    [
+     "Follow-up",
+     "Reminders/tasks/outreach to keep a lead moving"
+    ],
+    [
+     "Pipeline",
+     "All active deals and their stages"
+    ]
+   ],
+   "explain_ru": "Ключевой словарь лекции 4 — его почти наверняка спросят."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Retail execution data from store visits (OSA, share of shelf, planogram)",
+   "q": "Match each store-visit observation with its data category.",
+   "pairs": [
+    [
+     "Cola 1L out of stock on shelf",
+     "Availability (OSA)"
+    ],
+    [
+     "Cooler temperature is +9°C",
+     "Cold equipment"
+    ],
+    [
+     "Products placed differently from the planogram",
+     "Merchandising compliance"
+    ],
+    [
+     "Competitor holds 40% of the shelf",
+     "Competition (share of shelf)"
+    ]
+   ],
+   "explain_ru": "Категории из списка «Info that can be collected during store visit»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Types of CRM: strategic, operational, analytical",
+   "q": "According to the lecture (Buttle & Maklan, Table 1.2), CRM takes which three main forms?",
+   "options": [
+    "Strategic, operational and analytical",
+    "Operational, analytical and collaborative",
+    "Strategic, tactical and operational",
+    "Analytical, social and mobile"
+   ],
+   "answer": 0,
+   "explain_ru": "Table 1.2: STRATEGIC, OPERATIONAL, ANALYTICAL. «Operational, analytical, collaborative» — классификация из некоторых других источников (у Laudon вообще только operational и analytical), в нашей лекции её нет. Strategic/tactical/operational — уровни планирования, не типы CRM."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Types of CRM: strategic, operational, analytical",
+   "q": "Which type of CRM is a core customer-centric business strategy that aims at winning and keeping profitable customers?",
+   "options": [
+    "Operational CRM",
+    "Analytical CRM",
+    "Collaborative CRM",
+    "Strategic CRM"
+   ],
+   "answer": 3,
+   "explain_ru": "Strategic CRM — ключевая customer-centric стратегия «winning and keeping profitable customers». Operational — автоматизация процессов; analytical — данные → insight; collaborative в нашей лекции не выделяется."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Types of CRM: strategic, operational, analytical",
+   "q": "A telecom's board decides that the whole company will be organized around winning and keeping its most profitable customer segments, before any software is chosen. Which type of CRM is this?",
+   "options": [
+    "Analytical CRM",
+    "Strategic CRM",
+    "Operational CRM",
+    "Social CRM"
+   ],
+   "answer": 1,
+   "explain_ru": "Решение уровня бизнес-стратегии «завоевать и удержать прибыльных клиентов» — strategic CRM. Софт ещё не выбран, значит это не operational; анализа данных нет — не analytical."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Types of CRM: strategic, operational, analytical",
+   "q": "A call centre installs software that automatically routes calls, logs every service request and triggers follow-up e-mails. Which type of CRM is this?",
+   "options": [
+    "Strategic CRM",
+    "Operational CRM",
+    "Analytical CRM",
+    "Collaborative CRM"
+   ],
+   "answer": 1,
+   "explain_ru": "Автоматизация customer-facing процессов (customer service, маркетинговые письма) — operational CRM. Strategic — стратегия; analytical — превращение данных в insight."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Types of CRM: strategic, operational, analytical",
+   "q": "How does the lecture resolve the debate between the 'managerial' and 'technological' schools of CRM?",
+   "options": [
+    "By declaring that CRM is essentially a software category for sales and service teams",
+    "By stating that CRM is a managerial discipline in which technology plays no role",
+    "By treating CRM as one of the modules of an enterprise resource planning system",
+    "By conceiving of CRM as three forms: strategic, operational and analytical"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: «We can resolve the debate between managerial and technological schools by conceiving of CRM as taking three main forms: strategic, operational and analytical». Остальные варианты принимают только одну из сторон спора или подменяют CRM модулем ERP."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Types of CRM: strategic, operational, analytical",
+   "q": "In the lecture's Table 1.2, the three types of CRM are operational, analytical and collaborative.",
+   "answer": false,
+   "explain_ru": "Неверно. В Table 1.2 (Buttle & Maklan): STRATEGIC, operational, analytical. «Collaborative» встречается в некоторых других источниках, но не в нашей лекции."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Types of CRM: strategic, operational, analytical",
+   "q": "Match each type of CRM with its dominant characteristic (Table 1.2).",
+   "pairs": [
+    [
+     "Strategic CRM",
+     "Core customer-centric strategy for winning and keeping profitable customers"
+    ],
+    [
+     "Operational CRM",
+     "Automation of customer-facing processes: selling, marketing, customer service"
+    ],
+    [
+     "Analytical CRM",
+     "Transforming customer-related data into actionable insight"
+    ]
+   ],
+   "explain_ru": "Table 1.2 дословно: strategic — стратегия; operational — автоматизация customer-facing процессов; analytical — данные → actionable insight для strategic или tactical целей."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Definitions of CRM (Table 1.1)",
+   "q": "According to one definition in Table 1.1, the primary goal of CRM is to:",
+   "options": [
+    "Improve long-term growth and profitability by better understanding customer behaviour",
+    "Cut inventory levels and holding costs through more accurate demand forecasting",
+    "Replace the call centre and the sales force with self-service web channels",
+    "Grow the number of customers as fast as possible, whatever their profitability"
+   ],
+   "answer": 0,
+   "explain_ru": "Определение CRM как integrated information system: «The primary goal of CRM is to improve long-term growth and profitability through a better understanding of customer behaviour». Запасы — тема SCM; CRM охватывает call centre и sales force, а не заменяет их; бесцельный рост базы лекция прямо критикует."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Definitions of CRM (Table 1.1)",
+   "q": "Table 1.1 defines CRM as an integrated approach to identifying, acquiring and retaining customers by coordinating interactions across multiple ___. Choose THREE that appear in this definition.",
+   "options": [
+    "Channels",
+    "Departments",
+    "Geographies",
+    "Suppliers",
+    "Warehouses"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Определение: «across multiple channels, departments, lines of business and geographies». Suppliers и warehouses — это область SCM, а не CRM."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Definitions of CRM (Table 1.1)",
+   "q": "One definition in the lecture describes CRM as a business strategy that maximizes profitability, revenue and customer satisfaction by organizing around customer segments.",
+   "answer": true,
+   "explain_ru": "Верно — пятое определение Table 1.1: стратегия, организованная вокруг customer segments, с customer-centric processes."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Definitions of CRM (Table 1.1)",
+   "q": "The lecture argues that a large organization with millions of customers across multiple channels can easily implement a customer strategy cost-effectively without Information Systems technology.",
+   "answer": false,
+   "explain_ru": "Неверно. Слайд: «it is hard to conceive of a large organization dealing with millions of customers across multiple channels that can implement a customer strategy cost-effectively without the use of Information Systems technology and carefully designed business processes»."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Big data",
+   "q": "Choose THREE examples of unstructured data named in the lecture.",
+   "options": [
+    "Text",
+    "Click streams",
+    "Log files",
+    "Rows of a relational customer table",
+    "Fixed-format fields of an order record"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Слайд: unstructured data — text, audio, video, click streams, log files. Строки реляционной таблицы и поля фиксированного формата — structured data."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Big data",
+   "q": "The tools used for searching, making sense of and acting on unstructured data are the same as those used for data-mining structured datasets.",
+   "answer": false,
+   "explain_ru": "Неверно: «The tools ... on unstructured data differ from those available for data-mining structured datasets»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Analytical CRM at AXA (case study)",
+   "q": "What did AXA Seguros e Inversiones build with SAS's data mining solution?",
+   "options": [
+    "A points-based loyalty card scheme",
+    "A gamified leaderboard for policyholders",
+    "A predictive policy cancellation model",
+    "A referral tracking dashboard for agents"
+   ],
+   "answer": 2,
+   "explain_ru": "AXA построила predictive policy cancellation model (прогноз расторжения полисов) — analytical CRM. Карта лояльности — Boots; leaderboard — Air Canada; referral tracking — Google Analytics."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Analytical CRM at AXA (case study)",
+   "q": "Before deploying its model across Spain, how did AXA validate it and measure its effect?",
+   "options": [
+    "It asked its agents to rate the model in a staff satisfaction survey",
+    "It launched the model nationwide and compared sales with the previous year",
+    "It applied the model to current and cancelled policies and kept untargeted control groups",
+    "It copied the model from the AXA Group and skipped local testing"
+   ],
+   "answer": 2,
+   "explain_ru": "Модель применили к текущим и расторгнутым полисам в разных офисах, а две control groups (high/low probability) не таргетировали, чтобы сравнить с таргетированными группами."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Analytical CRM at AXA (case study)",
+   "q": "What was the outcome of AXA's analytical CRM project?",
+   "options": [
+    "Auto policy cancellation rate cut by up to nine percentage points in targeted segments",
+    "Auto insurance sales up by nine per cent across Spain's offices",
+    "Call-centre waiting time cut by nine minutes for high-value customers",
+    "Number of customers doubled to four million within one year"
+   ],
+   "answer": 0,
+   "explain_ru": "Итог: auto insurance policy cancellation rate снижен до 9 процентных пунктов в отдельных таргетированных сегментах. Это про РАСТОРЖЕНИЯ, а не продажи или колл-центр."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Analytical CRM at AXA (case study)",
+   "q": "In the AXA case, the control groups were targeted with marketing actions so that their response could be measured.",
+   "answer": false,
+   "explain_ru": "Неверно: control groups «were not targeted in any way»; маркетинговые воздействия получали ДРУГИЕ группы, а контрольные служили базой сравнения."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Analytical CRM supports operational CRM",
+   "q": "Choose THREE operational CRM decisions that the lecture says are underpinned by understanding customer value or propensity to buy.",
+   "options": [
+    "Which customers shall we target with this offer?",
+    "What priority and service level should customers waiting on the line get?",
+    "Where should I focus my sales effort?",
+    "Which supplier should deliver our raw materials?",
+    "How many warehouses should we build next year?"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Слайд перечисляет ровно эти три решения. Поставщики и склады — вопросы SCM, а не CRM."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Customer churn and customer selection",
+   "q": "After UK energy deregulation, what share of utility customers changed suppliers within two years?",
+   "options": [
+    "5–10 per cent",
+    "About 50 per cent",
+    "About 2 per cent",
+    "About 25 per cent"
+   ],
+   "answer": 3,
+   "explain_ru": "Около 25% сменили поставщика за два года. 5–10% — это то, чего ОЖИДАЛА отрасль (и была удивлена)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Customer churn and customer selection",
+   "q": "A mobile operator finds that one group of customers has a high cost-to-serve, pays late and switches suppliers every few months. According to the lecture, what should it conclude?",
+   "options": [
+    "These customers should get the largest retention discounts",
+    "These customers may not be worth recruiting or retaining",
+    "This group should grow, since a bigger base performs better",
+    "This group should move to the loyalty scheme's top tier"
+   ],
+   "answer": 1,
+   "explain_ru": "Лекция: не все клиенты одинаково важны; high cost-to-serve, late payers и promiscuous (часто переключающиеся) клиенты могут не стоить привлечения/удержания. «Larger base performs better» верно лишь «other things being equal», а бесцельный рост базы лекция критикует."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Customer retention and tenure",
+   "q": "According to the lecture, improving the customer retention rate from 75% to 80% changes average customer tenure from:",
+   "options": [
+    "12.5 years to 15 years",
+    "10 years to 12.5 years",
+    "8 years to 9 years",
+    "10 years to 10.5 years"
+   ],
+   "answer": 1,
+   "explain_ru": "Цифры слайда (Table 2.2): 10 → 12,5 лет. Вывод: эффект небольших улучшений retention сильно усиливается на высоких уровнях retention."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Customer retention and tenure",
+   "q": "Which break-even comparison for customer acquisition costs is given in the lecture?",
+   "options": [
+    "Online clothing: 18 months; online grocery: four purchases (12 months)",
+    "Online clothing: 13 years; online grocery: 12 months",
+    "Online clothing and online grocery: both after the first purchase",
+    "Online clothing: four purchases (12 months); online grocery: 18 months"
+   ],
+   "answer": 3,
+   "explain_ru": "Онлайн-одежда — четыре покупки (12 месяцев), онлайн-продукты — 18 месяцев. 13 лет — это утилити-клиенты."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Customer churn at Eircom (case study)",
+   "q": "What did eircom's analytics team discover had a significant effect on the likelihood of churn?",
+   "options": [
+    "The customer experience during the on-boarding process",
+    "The colour scheme of the company's in-store branding",
+    "The number of TV advertisements shown per month",
+    "The price of handsets sold in competitors' stores"
+   ],
+   "answer": 0,
+   "explain_ru": "Аналитики выяснили: опыт on-boarding существенно влияет на churn → новый in-store процесс переноса контактов со старого телефона на новый."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Customer churn at Eircom (case study)",
+   "q": "Eircom's customers explain their satisfaction scores in free-text boxes. Which technique helps eircom understand customer sentiment from this data?",
+   "options": [
+    "Lead scoring of the free-text answers",
+    "Deduplication of the survey records",
+    "Text analytics on unstructured data",
+    "Planogram compliance checks in stores"
+   ],
+   "answer": 2,
+   "explain_ru": "Free-text — unstructured data; eircom использует text analytics, чтобы понимать customer sentiment на разных этапах пути клиента."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Customer churn at Eircom (case study)",
+   "q": "Eircom responded to its churn analysis by introducing a new in-store process that improved importing contacts from an old phone to a new one.",
+   "answer": true,
+   "explain_ru": "Верно: улучшение on-boarding (перенос контактов) + обучение персонала и улучшение in-store процессов."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Customer lifetime value (CLV)",
+   "q": "Customer lifetime value (CLV) is defined in the lecture as the:",
+   "options": [
+    "Total revenue a customer generated in the last 12 months, before any costs",
+    "Number of years a customer remains a customer of the company",
+    "Present-day value of all net margins earned from a customer, segment or cohort",
+    "Cost of acquiring a new customer through advertising and referrals"
+   ],
+   "answer": 2,
+   "explain_ru": "Определение: «the present-day value of all net margins earned from a relationship with a customer, customer segment or cohort». Выручка без затрат — не маржа; число лет — tenure; стоимость привлечения — acquisition cost."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Customer lifetime value (CLV)",
+   "q": "A car brand estimates that a loyal retail customer will buy 11 or more vehicles plus parts and service over a lifetime. Which core CRM idea does this support?",
+   "options": [
+    "Viewing a customer as a lifetime income stream, not independent transactions",
+    "Treating each car sale as an independent transaction to be maximized",
+    "Focusing on fleet operators because retail buyers bring little value",
+    "Letting churn rise so that new customers replace old ones quickly"
+   ],
+   "answer": 0,
+   "explain_ru": "Пример GM: розничный клиент стоит $276,000 за жизнь (11+ машин, запчасти, сервис) → клиент — lifetime income stream, удержание — стратегическая цель. Fleet operators стоят ещё больше, но это не значит, что розница малоценна."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Customer lifetime value (CLV)",
+   "q": "CLV can be estimated at the level of the individual customer, a customer segment or a cohort.",
+   "answer": true,
+   "explain_ru": "Верно. Cohort — группа клиентов с общей характеристикой или набором характеристик."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Customer lifetime value (CLV)",
+   "q": "Match each figure with what it describes in the lecture.",
+   "pairs": [
+    [
+     "$276,000",
+     "Lifetime value of a General Motors retail customer"
+    ],
+    [
+     "Top 28 per cent",
+     "Share of customers generating 80% of total value (Tukel)"
+    ],
+    [
+     "13 years",
+     "Time for utility customers to break even"
+    ],
+    [
+     "About 25 per cent",
+     "UK utility customers who switched within two years of deregulation"
+    ]
+   ],
+   "explain_ru": "Ключевые цифры слайдов: GM $276,000; Tukel 28% → 80%; утилити — 13 лет до break-even; 25% сменили поставщика после дерегуляции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "CLV in the banking industry (case study)",
+   "q": "In the banking CLV case, why is cross-selling such a challenge for financial service providers?",
+   "options": [
+    "Regulators limit how many products a bank may offer to one customer",
+    "Customers are unwilling to share personal data with their banks",
+    "Cross-selling works mainly through branches, which are now closing",
+    "Many don't measure CLV or share-of-wallet, so they can't see which needs are met"
+   ],
+   "answer": 3,
+   "explain_ru": "1 из 5 руководителей не измеряет CLV, 22% не измеряют portfolio/share-of-wallet; не зная, какие потребности уже закрыты, трудно предложить новые услуги."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "CLV in the banking industry (case study)",
+   "q": "Choose THREE benefits of a consolidated household view mentioned in the banking case.",
+   "options": [
+    "Multiple financial service needs can be seen in toto",
+    "Investment opportunities can be tied to life events of family members",
+    "Marketing costs fall thanks to a single comprehensive message",
+    "Each family member receives separate competing offers",
+    "The bank no longer needs a business intelligence system"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Выгоды household perspective: потребности видны целиком, инвестиции привязываются к life events, маркетинг дешевле благодаря одному общему сообщению. Раздельные конкурирующие предложения — как раз то, чего избегают; household view строится НА BI-системе."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Referral traffic in Google Analytics (case study)",
+   "q": "Match each Google Analytics traffic statistic with its description.",
+   "pairs": [
+    [
+     "Referral traffic",
+     "Visits that arrive via a link on another website (the referrer)"
+    ],
+    [
+     "Search traffic",
+     "Visits that come from a search engine"
+    ],
+    [
+     "Direct traffic",
+     "Visits made directly to the domain"
+    ]
+   ],
+   "explain_ru": "Google Analytics отслеживает три статистики: referral, search и direct. Сайт-источник ссылки называется referrer."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Customer acquisition methods: referrals, events and publicity",
+   "q": "When is a referral scheme most effective, according to the lecture?",
+   "options": [
+    "When sent to the customer base in one mass mailing at the start of the year",
+    "When targeted at satisfied customers or those who just had excellent service",
+    "When targeted at customers who have just complained about poor service",
+    "When aimed at prospects who have not yet bought from the company"
+   ],
+   "answer": 1,
+   "explain_ru": "Слайд: схемы эффективнее, если нацелены на релевантную часть базы — довольных клиентов или тех, кто только что получил отличный сервис. Prospects ещё не клиенты — им нечего рекомендовать."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Customer acquisition methods: referrals, events and publicity",
+   "q": "A roadside assistance company wants referrals from stranded motorists. When should it ask for them?",
+   "options": [
+    "While the motorist is still waiting at the roadside for help to arrive",
+    "When the vehicle has been repaired and the customer's anxiety has reduced",
+    "When the customer first calls the hotline to report the breakdown",
+    "At the annual renewal date, by sending a printed reminder letter"
+   ],
+   "answer": 1,
+   "explain_ru": "Пример из лекции: рекомендацию просят, когда машина починена и тревога клиента снизилась — right customer, right time."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Customer acquisition methods: referrals, events and publicity",
+   "q": "How does Lexus use events to acquire new customers?",
+   "options": [
+    "It pays current owners a cash bonus for each prospect who later buys a Lexus",
+    "It hires a tank to stage a publicity stunt against a rival's advertising sign",
+    "It cold-calls prospects who registered their numbers on a Do Not Call list",
+    "It invites up to 300 prospects to soft-sell events where current owners talk to them"
+   ],
+   "answer": 3,
+   "explain_ru": "Lexus: до 300 prospects на dinner-and-theatre/concert, владельцы сидят среди них и общаются; very soft sell, владельцы НЕ получают прямого вознаграждения. Танк — Branson/Virgin cola."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Customer acquisition methods: referrals, events and publicity",
+   "q": "In some countries, such as Australia, people can put their phone numbers on a 'Do Not Call' register to avoid telemarketing.",
+   "answer": true,
+   "explain_ru": "Верно: telemarketing и cold canvassing спорны (intrusive), и в некоторых странах privacy regulations их ограничивают."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Loyalty programme at Boots (case study)",
+   "q": "Which statement about the Boots Advantage Card is correct according to the case?",
+   "options": [
+    "Over 60 per cent of Boots retail sales are to card members",
+    "Around 90 per cent of active members are men",
+    "Standard members collect ten points per £1 spent in store",
+    "The scheme was launched in 2013 with no initial cost"
+   ],
+   "answer": 0,
+   "explain_ru": "Верно: >60% продаж — держателям карты. ~90% активных — ЖЕНЩИНЫ; обычная ставка — 4 балла/£1 (10 — для over-60s на Boots brand); запуск — 1997, £30 млн."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Loyalty programme at Boots (case study)",
+   "q": "Match each Boots Advantage Card figure with its meaning.",
+   "pairs": [
+    [
+     "1997",
+     "Launch year (initial cost £30 million)"
+    ],
+    [
+     "17.9 million",
+     "Active members by March 2013"
+    ],
+    [
+     "4 points",
+     "Earned per £1 spent in store or online"
+    ],
+    [
+     "10 points",
+     "Per £1 on Boots branded products for over-60s"
+    ]
+   ],
+   "explain_ru": "Цифры кейса Boots — частые объекты вопросов «which is correct»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Loyalty schemes: criticisms, attitudinal and behavioural loyalty",
+   "q": "According to the study cited in the lecture, which shoppers changed their behaviour after joining a loyalty programme?",
+   "options": [
+    "Heavy buyers, who increased their spending the most after joining",
+    "Shoppers holding several cards, who moved to the cheapest chain",
+    "Low and moderate buyers, who gradually became more behaviourally loyal",
+    "Members over 60, who switched mainly to own-brand products"
+   ],
+   "answer": 2,
+   "explain_ru": "Heavy buyers НЕ изменили поведение; покупатели с низкой/умеренной начальной лояльностью стали более behaviourally loyal, а light buyers начали покупать в дополнительных категориях."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Loyalty schemes: criticisms, attitudinal and behavioural loyalty",
+   "q": "Choose TWO criticisms of loyalty schemes raised in the lecture.",
+   "options": [
+    "Unused points or miles represent liabilities for scheme operators",
+    "Me-too programmes have made schemes less distinctive",
+    "Schemes are banned for UK retailers by privacy law",
+    "Schemes reduce the number of categories shoppers buy",
+    "Customers rarely hold cards from more than one supermarket"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Критика: liabilities (600 000 Boeing 747 для погашения миль в один день) и me-too программы. Наоборот, light buyers начинали покупать в БОЛЬШЕМ числе категорий, а многие носят карты нескольких супермаркетов."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Loyalty schemes: criticisms, attitudinal and behavioural loyalty",
+   "q": "Attitudinal loyalty is reflected in purchasing behaviour, while behavioural loyalty is reflected in positive affect towards the brand.",
+   "answer": false,
+   "explain_ru": "Наоборот: attitudinal — positive affect (отношение) к бренду/поставщику; behavioural — покупательское поведение."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Gamification at Air Canada (case study)",
+   "q": "What did Air Canada's 'Earn Your Wings' game add to its traditional loyalty scheme?",
+   "options": [
+    "A down-selling engine offering cheaper flights to unprofitable members",
+    "A Do Not Call register for members who dislike promotional calls",
+    "Leaderboards and badges giving a competitive, social and immediate sense of progress",
+    "A household view that merges the miles of family members"
+   ],
+   "answer": 2,
+   "explain_ru": "Gamification: leaderboards — соревнование и социальность, badges — немедленное вознаграждение и прогресс (вместо квартальных выписок). ROI > 500%."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Relational attachment",
+   "q": "A customer keeps saying 'my mechanic' and stays with a garage because one employee once went the extra mile to fix her car on a Sunday. This illustrates:",
+   "options": [
+    "Relational attachment",
+    "Gamification",
+    "A structural bond",
+    "Free publicity"
+   ],
+   "answer": 0,
+   "explain_ru": "Relational attachment — эмоциональная связь с людьми компании ('my banker', 'my mechanic'), часто с сотрудниками, которые go the extra mile. Structural bond возникает из multi-product ownership."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Up-selling, cross-selling and down-selling",
+   "q": "In the lecture, 'down-selling' means:",
+   "options": [
+    "Offering a more expensive version of the product the customer already wants",
+    "Selling an unrelated product the customer did not ask for",
+    "Dropping unprofitable customers by steadily raising their prices",
+    "Providing lower-cost solutions to the customer's problem, even at a smaller margin"
+   ],
+   "answer": 3,
+   "explain_ru": "Down-sell — найти и предложить более дешёвое решение проблемы клиента, даже с меньшей маржой. Более дорогая версия — up-sell; навязывание несвязанных продуктов клиенты воспринимают негативно."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Up-selling, cross-selling and down-selling",
+   "q": "Customers may regard up-selling as opportunistic and exploitative, which can reduce their trust in the supplier.",
+   "answer": true,
+   "explain_ru": "Верно (слайд). Но multi-product ownership создаёт structural bond, снижающий риск разрыва отношений."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "CRM technologies for customer development",
+   "q": "A bank automatically offers an investment product to a customer as soon as the balance in her savings account reaches a set trigger point. Which CRM technology is this?",
+   "options": [
+    "Channel integration",
+    "Event-based marketing",
+    "Marketing optimization",
+    "Integrated customer communications"
+   ],
+   "answer": 1,
+   "explain_ru": "Пример лекции: cross-sell инвестпродукта при достижении trigger point на сберсчёте — event-based marketing."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "CRM technologies for customer development",
+   "q": "A marketer must choose which up-sell offers to send across channels given a fixed budget and a contact policy of no more than two offers per customer per quarter. Which CRM technology fits best?",
+   "options": [
+    "Event-based marketing",
+    "Marketing optimization",
+    "Customization",
+    "Campaign management"
+   ],
+   "answer": 1,
+   "explain_ru": "Marketing optimization (напр. SAS) учитывает budget constraints, communication costs, contact policies (не более двух предложений в квартал) и propensity-to-buy. Campaign management создаёт и отслеживает кампании, но не оптимизирует под ограничения."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "CRM technologies for customer development",
+   "q": "Match each CRM technology for customer development with its description.",
+   "pairs": [
+    [
+     "Campaign management",
+     "Creates up-sell/cross-sell campaigns and tracks their effectiveness"
+    ],
+    [
+     "Data mining",
+     "Estimates a customer's propensity-to-buy from transaction history"
+    ],
+    [
+     "Channel integration",
+     "Stores, Web and direct channels share customer information and act as one"
+    ],
+    [
+     "Integrated customer communications",
+     "Consistent messages across all channels"
+    ]
+   ],
+   "explain_ru": "Семь технологий: campaign management, event-based marketing, data mining, customization, channel integration, integrated customer communications, marketing optimization."
+  }
+ ]
+}

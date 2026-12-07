@@ -1,0 +1,1123 @@
+{
+ "id": "SE08",
+ "subject": "SE",
+ "n": 8,
+ "title_ru": "Agent Skills и CLI; AI IDE; отладка багов со SKILL.md",
+ "title_en": "Agent Skills and CLI + Fix and Improve a Buggy Codebase",
+ "source": "Lesson #08 Lecture + Practice + Assignment #04",
+ "summary_ru": "Лекция вводит Agent Skills — открытый стандарт папок с SKILL.md (YAML frontmatter + Markdown), которые учат агента повторяемым процессам. Ключевые идеи: progressive disclosure (при старте только name+description ~30–50 токенов), этапы Discovery → Activation → Execution, отличие Skills от MCP и API, категории skills (RePPIT, verification, code style, browser parsing) и лучшие практики. Также — что такое IDE и почему AI встраивается именно туда. Практика #08: процесс REPRODUCE → LOCALIZE → EXPLAIN → PATCH → VERIFY → IMPROVE, критерии AC1–AC6, ручное создание skill bug-detector и честное сравнение с ним и без него. Assignment #04: каталог комнат с фильтрами F1–F5 и пошаговый AI-процесс.",
+ "exam_focus_ru": [
+  "Определение Agent Skills и структура SKILL.md (name + description во frontmatter; scripts/, references/, assets/ опционально)",
+  "Progressive disclosure: что грузится при старте (~30–50 токенов), а что по требованию; description как семантический триггер",
+  "MCP vs Skills vs API: «MCP даёт доступ, Skills учат что делать»; кто вызывает API и MCP",
+  "Порядок отладки REPRODUCE → LOCALIZE → EXPLAIN → PATCH → VERIFY → IMPROVE и почему «AI сказал, что прошло» — не доказательство",
+  "AC1–AC6 (особенно 120 минут и касание концами) и фильтры F1–F5 (capacity ≥, ВСЕ предметы)"
+ ],
+ "topics": [
+  {
+   "term": "Why Agent Skills",
+   "kid_ru": "У робота уже есть «руки» к чужим магазинам (MCP). Но он ещё не знает рецептов. А рецепты он читает отлично — длинные пошаговые инструкции выполняет очень аккуратно. Значит, надо давать ему рецепты.",
+   "tech_ru": "Мотивация: MCP хорош для сторонних (3rd party) интеграций кодинговых агентов, но LLM удивительно хорошо следуют длинным процедурам (longer form procedures), и предоставление таких возможностей — важная часть любого «harness» (обвязки агента). Agent Skills заполняют эту нишу.",
+   "en": "MCP is good for 3rd party integrations for coding agents; LLMs are amazingly good at following longer form procedures and exposing such capabilities is an important part of any harness.",
+   "asked_as": [
+    "Why were Agent Skills introduced if MCP already exists?",
+    "What are LLMs described as being amazingly good at?"
+   ],
+   "trap_ru": "Ловушка: skills не заменяют MCP. MCP — интеграции с внешним миром, skills — процедуры.",
+   "example_ru": "У агента есть GitHub MCP, но skill «release-checklist» описывает, как правильно выпустить релиз."
+  },
+  {
+   "term": "Agent Skills",
+   "kid_ru": "Skill — это папка-рецепт: «как испечь торт» с инструкцией, списком и формочками. Один раз написал — и любой повар (агент) может взять и испечь так же.",
+   "tech_ru": "Agent Skills — открытый стандарт упаковки повторно используемых процессов (workflows), предметной экспертизы и новых возможностей в переносимые папки, которые любой AI-агент может обнаружить и использовать («saved prompts on steroids»). Это стандарт динамически загружаемых возможностей агента: domain-specific, комбинируют код и промпты, загружаются агентом по мере необходимости. Вместо копирования длинных промптов каждую сессию — пишешь один раз и переиспользуешь. Skill — это не переобучение модели и не даёт автоматически доступа к локальному коду.",
+   "en": "Agent Skills are an open standard for packaging reusable workflows, domain expertise, and new capabilities into portable folders that any AI agent can discover and use — \"saved prompts\" on steroids.",
+   "asked_as": [
+    "What are Agent Skills?",
+    "Agent Skills are often described as ___ on steroids.",
+    "Which of the following is NOT true about an Agent Skill?"
+   ],
+   "trap_ru": "Ловушка: skill ≠ retraining/fine-tuning модели; skill не даёт доступ к коду сам по себе. Это просто папка с инструкциями.",
+   "example_ru": "Skill «bug-detector» из практики #08: инструкция по диагностике багов Smart Campus."
+  },
+  {
+   "term": "SKILL.md structure",
+   "kid_ru": "Рецепт в папке всегда называется одинаково — «РЕЦЕПТ.md». Сверху — наклейка с названием и «когда готовить», ниже — сами шаги. Рядом могут лежать формочки и картинки.",
+   "tech_ru": "Skill — папка с обязательным файлом SKILL.md (имя ровно SKILL.md, SKILL заглавными): YAML frontmatter (между строками ---) с name и description + Markdown-инструкции. Опционально — каталоги scripts/ (например, Python/Bash для предсказуемого выполнения), references/, assets/ (шаблоны). Frontmatter объявляет имя и описание-триггер; тело Markdown описывает процесс. Валидация: файл в UTF-8, не SKILL.md.txt; первый и последний разделитель YAML — ровно три дефиса ---; name — строчными буквами через дефисы; description говорит, КОГДА использовать; никаких паролей, API-ключей и личных данных.",
+   "en": "A skill is just a folder with a SKILL.md file (YAML frontmatter + markdown instructions) plus optional scripts/, references/, and assets/ directories.",
+   "asked_as": [
+    "What is the only required file in a skill folder?",
+    "What does the YAML frontmatter of SKILL.md declare?",
+    "Which optional directories can a skill folder contain?"
+   ],
+   "trap_ru": "Ловушка: имя файла — SKILL.md (заглавные), не skill.txt и не SKILL.md.txt. В frontmatter — name и description, а не версия модели.",
+   "example_ru": "bug-detector/SKILL.md: ---, name: bug-detector, description: Diagnose bugs ... Use when reviewing the Smart Campus booking application., ---, # Bug Detector."
+  },
+  {
+   "term": "Progressive disclosure",
+   "kid_ru": "В библиотеке на полке видно только корешки книг (название). Книгу открывают, только когда она нужна, а приложения в конце читают лишь в нужный момент. Так полка (контекст) не переполняется.",
+   "tech_ru": "Skills используют трёхуровневую модель прогрессивного раскрытия, чтобы беречь контекстное окно: 1) при старте загружаются только name и description (~30–50 токенов на skill); 2) полный SKILL.md загружается при срабатывании (triggered); 3) reference-файлы загружаются только при необходимости во время выполнения.",
+   "en": "Skills use a three-tier progressive disclosure model to protect the context window: only the name and description load at startup (~30-50 tokens per skill), the full SKILL.md loads when triggered, and reference files load only when needed.",
+   "asked_as": [
+    "What is the purpose of progressive disclosure in Agent Skills?",
+    "What is loaded at startup for each skill?",
+    "Approximately how many tokens per skill are loaded at startup?"
+   ],
+   "trap_ru": "Ловушка: при старте НЕ грузится весь SKILL.md — только name + description. Цель — защита контекстного окна, а не безопасность паролей.",
+   "example_ru": "Установлено 40 skills: при старте это ~40×40 токенов, а не десятки тысяч."
+  },
+  {
+   "term": "Discovery, Activation, Execution",
+   "kid_ru": "1) Ребёнок видит на полке названия рецептов. 2) Мама говорит «испеки блины» — он открывает рецепт блинов. 3) Готовит по шагам, используя формочки из папки.",
+   "tech_ru": "Как работают skills через progressive disclosure: 1. Discovery — при старте агент читает только лёгкие метаданные (name, description). 2. Activation — description работает как семантический триггер: когда промпт пользователя совпадает с назначением skill, агент подтягивает полные Markdown-инструкции в активный контекст. 3. Execution — агент следует процедурным правилам и запускает детерминированные скрипты/шаблоны из папки skill.",
+   "en": "1. Discovery: the agent reads only lightweight metadata. 2. Activation: the description acts as a semantic trigger; the full instructions are pulled into context. 3. Execution: the agent follows the procedural rules and runs bundled scripts.",
+   "asked_as": [
+    "What acts as the semantic trigger for activating a skill?",
+    "In which phase does the agent read only name and description?",
+    "Put the stages of how a skill works in the correct order."
+   ],
+   "trap_ru": "Ловушка: триггер — это description, а не имя файла или папки. Порядок: Discovery → Activation → Execution.",
+   "example_ru": "Пользователь пишет «найди причину падения теста» — совпадает с description bug-detector → skill активируется."
+  },
+  {
+   "term": "Agent Skills open standard",
+   "kid_ru": "Сначала один повар (Anthropic) придумал формат рецептов, а потом отдал его всем, и теперь им пользуются 26+ кухонь.",
+   "tech_ru": "Skills изначально созданы Anthropic, теперь это открытый стандарт на agentskills.io, принятый 26+ платформами (Claude, OpenAI Codex, Gemini CLI, GitHub Copilot, Cursor, VS Code). По слайду: переданы в Agentic AI Foundation (AAIF) в октябре 2026 и управляются как кросс-платформенная спецификация.",
+   "en": "Originally created by Anthropic, skills are now an open standard at agentskills.io, adopted by 26+ platforms including Claude, OpenAI Codex, Gemini CLI, GitHub Copilot, Cursor, and VS Code.",
+   "asked_as": [
+    "Who originally created Agent Skills?",
+    "Where is the Agent Skills open standard governed?",
+    "Which platforms have adopted Agent Skills?"
+   ],
+   "trap_ru": "Ловушка: и MCP, и Skills созданы Anthropic и переданы в Agentic AI Foundation. Сайт стандарта — agentskills.io (MCP — другое).",
+   "example_ru": "Тот же SKILL.md можно использовать в Claude Code и в Cursor."
+  },
+  {
+   "term": "Skills vs MCP",
+   "kid_ru": "MCP — это ключи от склада и телефон (доступ к вещам). Skill — это инструкция, что с этими вещами делать. Subagent — помощник, которого посылают с поручением.",
+   "tech_ru": "Самое простое: MCP даёт агенту доступ к внешним инструментам и данным; Skills учат агента, что делать с этими инструментами и данными. Skills «втекают» в агента как знания, MCP подключается двунаправленно к внешним возможностям, Subagents отправляются (dispatched) агентом. В отличие от MCP (живые данные) и RAG (фактический поиск), Skills дают точные шаги, правила и локальные скрипты для сложной задачи. Skills композиционны: их комбинируют со встроенными document skills и MCP-серверами для предсказуемых процессов.",
+   "en": "MCP gives your agent access to external tools and data. Skills teach your agent what to do with those tools and data.",
+   "asked_as": [
+    "What is the key difference between MCP and Agent Skills?",
+    "Which mechanism provides exact steps, rules, and local scripts, unlike MCP or RAG?",
+    "Skills flow into the agent as ___, MCP connects ___, subagents are ___"
+   ],
+   "trap_ru": "Ловушка: перепутать роли. Доступ к данным — MCP; «как делать» — Skill; фактический поиск — RAG.",
+   "example_ru": "Jira MCP даёт доступ к задачам; skill «triage-bugs» объясняет, как их сортировать."
+  },
+  {
+   "term": "Agent Skill categories",
+   "kid_ru": "Рецепты бывают разные: «как разобраться в новой кухне и спланировать ужин», «как проверить, вкусно ли получилось», «как красиво сервировать», и разное прочее.",
+   "tech_ru": "Категории skills в лекции: 1) Code understanding and planning — RePPIT skills (5-шаговый фреймворк для обучения инженеров и агентов выпускать production-код в 2–3 раза быстрее; каждая буква — отдельная фаза/skill); 2) Verification — create-verification-skill; 3) Code style — лучшие практики на уровне кода, полезно для агентов code review; 4) Miscellaneous — browser parsing (browse.sh — один CLI для skills, браузерных примитивов, отладки и облачных сессий, рассчитанный на управление AI-агентами).",
+   "en": "Agent Skill categories: code understanding and planning (RePPIT), verification (create-verification-skill), code style (code-level best practices, useful for code review agents), miscellaneous (browser parsing).",
+   "asked_as": [
+    "Which skill category does RePPIT belong to?",
+    "Code style skills are especially useful for which kind of agent?",
+    "RePPIT is a 5-step framework designed to ___"
+   ],
+   "trap_ru": "Ловушка: RePPIT — понимание кода и планирование (5 шагов, 2–3x быстрее), а не verification. Code style — для code review агентов.",
+   "example_ru": "Skill «code-style» описывает правила именования для Smart Campus и используется агентом-ревьюером."
+  },
+  {
+   "term": "Skill best practices",
+   "kid_ru": "Хороший рецепт — про одно блюдо. Повар носит свои ножи с собой на любую кухню. Не изобретай велосипед. И держи отдельный рецепт «как проверить, что получилось».",
+   "tech_ru": "Лучшие практики: держать узкий scope — один skill, одна чётко определённая задача; вести свою коллекцию skills, переносимую между проектами («Chefs bring their own knives between kitchens»); «майнить» свои транскрипты — смотреть, где ты вмешивался или исправлял агента; не тратить токены/время на изобретение велосипеда — дать агенту CLI-инструмент и обернуть boilerplate в skill; указывать ситуации и фразы-запросы, которые должны активировать skill; progressive disclosure — ссылаться на конкретные файлы по необходимости, модуляризировать и компоновать skills; поддерживать verification skill, чтобы агент проверял свою работу (цикл улучшения).",
+   "en": "Keep scope focused (one skill, one clearly defined task); maintain your own portable collection; mine your own transcripts; wrap boilerplate in a skill; include trigger situations and phrases; use progressive disclosure; maintain a verification skill.",
+   "asked_as": [
+    "Which of the following is a recommended best practice for writing skills?",
+    "What does \"mine your own transcripts\" mean?",
+    "Why maintain a verification skill?"
+   ],
+   "trap_ru": "Ловушка: «один большой skill на все задачи» — плохая практика. Правильно: one skill, one task.",
+   "example_ru": "Ты заметил, что трижды исправлял агента по формату коммитов — оформляешь это в skill «commit-format»."
+  },
+  {
+   "term": "APIs vs MCP vs Skills",
+   "kid_ru": "API — это окошко в банке, куда ты сам приходишь с документами. MCP — стандартная розетка, к которой робот подключается сам. Skill — инструкция робота «как оформить кредит», использующая несколько окошек.",
+   "tech_ru": "APIs: HTTP/REST/GraphQL-интерфейсы приложения для вызова разработчиками; вызывает разработчик или SDK; ты сам решаешь auth, retries, пагинацию, валидацию. MCP: определения инструментов, выставленные сервером, чтобы LLM-агент вызывал их стандартно; вызывает модель/рантайм агента (как tool calls); основной механизм работы с внешними ресурсами. Skills: переиспользуемые пакеты задач/процедуры, которые учат агента выполнять работу, часто оркеструя несколько инструментов; использует агент как высокоуровневую возможность; абстракция процесса — «вот повторяемый способ выполнить X».",
+   "en": "APIs: service interfaces developers call. MCP: tool definitions exposed by a server so an LLM agent can invoke them in a standardized way. Skills: reusable task packages/procedures that teach an agent how to do a job, often orchestrating multiple tools.",
+   "asked_as": [
+    "Who typically calls an API, and who calls MCP tools?",
+    "Which one is a workflow abstraction: \"here's the repeatable way to complete X\"?",
+    "In which approach do you decide auth, retries, pagination, and input validation yourself?"
+   ],
+   "trap_ru": "Ловушка: MCP вызывает модель/агент, API — разработчик/SDK. Skill — уровень выше обоих (процесс).",
+   "example_ru": "API Kaspi — вызывает твой бэкенд; MCP-сервер Kaspi — вызывает агент; skill — «как сверить платежи за месяц»."
+  },
+  {
+   "term": "AI IDE",
+   "kid_ru": "IDE — это мастерская, где в одной комнате лежат и пила, и молоток, и линейка — не нужно бегать по разным сараям. AI IDE — та же мастерская, но с роботом-помощником.",
+   "tech_ru": "IDE (Integrated Development Environment) — комплексное приложение, объединяющее все основные инструменты программиста для написания, тестирования и отладки кода в одном GUI (редактор, компилятор, отладчик и др.), вместо переключения между отдельными программами; упрощает весь жизненный цикл разработки и повышает продуктивность. Почему AI в IDE: большая часть разработки происходит в IDE — естественная форма для AI-улучшений. В эволюции IDE всегда есть «качели» (see-saw) между консолидацией функциональности и кастомизацией разработчиком.",
+   "en": "An IDE is a comprehensive software application that consolidates all the essential tools a programmer needs to write, test, and debug code into a single GUI; most development work is done there, so it's a natural form factor for AI enhancement.",
+   "asked_as": [
+    "What does IDE stand for?",
+    "Why is the IDE a natural form factor for AI enhancement?",
+    "In the evolution of IDEs there is always a see-saw between ___"
+   ],
+   "trap_ru": "Ловушка: IDE = Integrated Development Environment (не «Interactive Debugging Engine»). «See-saw» — между консолидацией и кастомизацией.",
+   "example_ru": "VS Code, Cursor — IDE; Cursor добавляет AI-агента прямо в редактор."
+  },
+  {
+   "term": "Debugging workflow",
+   "kid_ru": "Как врач: сначала убедиться, что болит (воспроизвести), найти где, объяснить почему, дать лекарство (маленькое), проверить, что выздоровел, и подумать, как не заболеть снова.",
+   "tech_ru": "Порядок отладки из практики #08: REPRODUCE → LOCALIZE → EXPLAIN → PATCH → VERIFY → IMPROVE. Сохранить исходный код и первый вывод тестов; использовать минимальный падающий вход и независимо проверенное ожидание; просить у AI объяснение, а не непроверенную перезапись; применять одно маленькое изменение и перезапускать целевые и все тесты. Перед исправлением каждого бага — показать падающий тест; объяснять корневую причину до изменения кода.",
+   "en": "REPRODUCE → LOCALIZE → EXPLAIN → PATCH → VERIFY → IMPROVE; use a minimal failing input; ask AI for an explanation, not an unreviewed rewrite; apply one small change, rerun targeted and full tests.",
+   "asked_as": [
+    "What is the first step of the debugging workflow in Practice #08?",
+    "Which step comes right after LOCALIZE?",
+    "What should you ask the AI for during debugging?"
+   ],
+   "trap_ru": "Ловушка: PATCH идёт только после EXPLAIN (сначала понять причину). Нельзя начинать с переписывания кода.",
+   "example_ru": "BUG-A: сначала пишем тест «бронирование 600–660 и запрос 660–720 должен быть Available», видим, что падает, и только потом чиним."
+  },
+  {
+   "term": "Acceptance criteria (repair contract)",
+   "kid_ru": "Правила игры, которые нельзя ломать: нельзя бронировать в прошлом, дольше 2 часов, в закрытую комнату и поверх чужой брони — но «стык в стык» можно.",
+   "tech_ru": "Repair contract Smart Campus: AC1 — отклонять start ≥ end и запросы в прошлом; AC2 — максимальная длительность 120 минут; AC3 — отклонять заблокированную комнату; AC4 — отклонять пересечения, но разрешать брони, которые только касаются концами; AC5 — возвращать Available/Unavailable, не изменяя данные бронирований; AC6 — сохранять понятный UI-отклик на десктопе и мобильных. Контролируемые баги: BUG-A — логика пересечения ошибочно считает касание концами конфликтом; BUG-B — функция доступности изменяет (мутирует) исходный массив бронирований.",
+   "en": "AC1 reject start >= end and past requests; AC2 max 120 minutes; AC3 reject blocked room; AC4 reject overlaps, allow touching endpoints; AC5 return Available/Unavailable without changing booking data; AC6 clear UI feedback on desktop and mobile.",
+   "asked_as": [
+    "Which acceptance criterion is violated if the availability function modifies the original bookings array?",
+    "Under AC4, a booking that only touches an existing one at an endpoint should be ___",
+    "What is the maximum allowed booking duration?"
+   ],
+   "trap_ru": "Ловушка: касание концами (end = start другой брони) — НЕ конфликт. 120 минут — разрешено, 121 — нет.",
+   "example_ru": "Бронь 600–660 существует; запрос 660–720 → Available; запрос 650–700 → Unavailable."
+  },
+  {
+   "term": "bug-detector skill",
+   "kid_ru": "Это рецепт для «доктора багов»: прочитай правила, повтори болезнь на маленьком примере, найди причину, отдели точные факты от догадок, предложи маленькое лекарство, но пока не лечи, и придумай проверку.",
+   "tech_ru": "Процедура bug-detector SKILL.md: 1) прочитать acceptance criteria, код и наблюдаемый сбой; 2) воспроизвести с наименьшим детерминированным входом; 3) определить вероятную корневую причину и строки; 4) отделить подтверждённые дефекты от гипотез; 5) предложить минимальный фикс, но пока НЕ редактировать код; 6) предложить регрессионный тест и ожидаемый результат; 7) вывод: defect | evidence | root cause | fix | test. Опциональный второй skill — regression-tester: выводить тесты из AC, фиксированные часы и свежие фикстуры, точные assertions и проверка отсутствия мутаций, запускать тесты только при наличии терминала, честно сообщать о незапущенных тестах.",
+   "en": "Procedure: read AC, code, and failure; reproduce with the smallest deterministic input; identify root cause; separate confirmed defects from hypotheses; suggest a minimal fix but do not edit code yet; propose a regression test; output defect | evidence | root cause | fix | test.",
+   "asked_as": [
+    "Which step is part of the bug-detector procedure?",
+    "What output format does the bug-detector skill require?",
+    "Why does the bug-detector skill separate confirmed defects from hypotheses?"
+   ],
+   "trap_ru": "Ловушка: bug-detector НЕ редактирует код сам — только предлагает минимальный фикс.",
+   "example_ru": "Вывод: BUG-B | тест T15 падает, массив изменён | splice в canBook | копировать массив | тест на неизменность."
+  },
+  {
+   "term": "Installing and activating a skill",
+   "kid_ru": "Рецепт надо правильно упаковать в коробку (ZIP) и положить на нужную полку. Если полки нет — просто прочитать рецепт вслух, но честно сказать, что это «понарошку».",
+   "tech_ru": "Установка: ZIP папки bug-detector (внутри bug-detector/SKILL.md; для ChatGPT ещё bug-detector/agents/openai.yaml); не загружать ZIP с пустой папкой или SKILL.md.txt. ChatGPT — библиотека Skills (/skills) → Create/Upload. Claude web — Settings/Customize → Skills → Add/Upload. Claude Code — положить SKILL.md в .claude/skills/bug-detector/ в проекте. Если не работает: проверить имя файла, YAML-разделители, вложенность папок, содержимое ZIP, поддержку custom Skills, чистый чат. Fallback — вставить текст SKILL.md в чат и явно пометить «prompt-only simulation».",
+   "en": "Claude Code alternative: place SKILL.md in .claude/skills/bug-detector/ within the project. If Skills are unavailable, paste the SKILL.md instructions as a prompt and label it a simulation, not an installed skill.",
+   "asked_as": [
+    "Where do you place a skill for Claude Code within a project?",
+    "What should you do if skill upload is unavailable?",
+    "Which ZIP content is valid for upload?"
+   ],
+   "trap_ru": "Ловушка: вставка текста SKILL.md в чат — это симуляция, а не установленный skill; так и нужно её подписать.",
+   "example_ru": "my-project/.claude/skills/bug-detector/SKILL.md"
+  },
+  {
+   "term": "Fair comparison and regression evidence",
+   "kid_ru": "Чтобы честно сравнить два фонарика, светишь ими на одну и ту же стену в одной комнате. И веришь своим глазам, а не надписи на коробке «самый яркий».",
+   "tech_ru": "Сравнение без skill и со skill: свежие чаты, ТОЧНО тот же код, AC, падающий тест и вопрос; не менять вход между условиями; критерии — правильная корневая причина, воспроизводимый тест, минимальный патч, неподтверждённые утверждения, ясность. Не предполагать, что skill лучше — судить по реальному коду и тестам. Ремонт: самому проверить патч, внести одно минимальное изменение, запустить ранее падавший тест, затем весь набор (npx vitest run), проверить неизменность данных и случаи касания. Утверждение AI «тесты прошли» — не доказательство; нужен реальный вывод терминала.",
+   "en": "Supply exactly the same code, acceptance criteria, failing test, and question; do not change the input between conditions; do not assume the skill performs better — judge against actual code and tests; an AI claim of \"tests passed\" is not evidence.",
+   "asked_as": [
+    "What makes the comparison between prompting with and without a skill fair?",
+    "What counts as evidence that a fix works?",
+    "Which criteria are used to compare the outputs?"
+   ],
+   "trap_ru": "Ловушка: «skill всегда лучше» — неверный вывод. И «AI сказал, что всё прошло» — не evidence.",
+   "example_ru": "Два свежих чата с одинаковым промптом: в одном bug-detector выключен, в другом включён; сравнение по таблице."
+  },
+  {
+   "term": "Room selection features (Assignment #04)",
+   "kid_ru": "Раньше была одна комната. Теперь — минимум четыре, и ты выбираешь: «нужно 20 мест и проектор». Показываются только подходящие комнаты, а если таких нет — честно пишется «ничего не найдено».",
+   "tech_ru": "Assignment #04 расширяет прототип до каталога минимум из ЧЕТЫРЁХ вымышленных комнат: у каждой ID, name, capacity, список оборудования, статус blocked и свои бронирования. Проверка доступности должна использовать брони выбранной комнаты. F1 — фильтр вместимости: capacity ≥ числа участников; F2 — фильтр оборудования: комната содержит ВСЕ выбранные предметы; F3 — заблокированная комната не может считаться доступной; F4 — понятное пустое состояние, если ничего не подходит; F5 — смена комнаты обновляет результат доступности. Сохранять AC1–AC6; без логина, платежей, живых API и БД.",
+   "en": "F1 capacity >= attendees; F2 room must contain ALL selected equipment; F3 a blocked room cannot be reported as available; F4 clear empty state when no rooms match; F5 changing the selected room refreshes the availability result.",
+   "asked_as": [
+    "According to F1, when does a room pass the capacity filter?",
+    "According to F2, which rooms pass the equipment filter?",
+    "What must be shown when no rooms match the filters?"
+   ],
+   "trap_ru": "Ловушка: capacity ≥ (больше ИЛИ равно), т.е. ровно равная вместимость подходит. Оборудование — ВСЕ выбранные предметы, а не любой.",
+   "example_ru": "Нужно 30 человек и проектор+доска: комната на 30 мест с проектором и доской подходит; на 29 — нет; с одним проектором — нет."
+  },
+  {
+   "term": "AI-assisted evolution workflow (Assignment #04)",
+   "kid_ru": "Чинить большой дом надо по кирпичику: сначала осмотреть, нарисовать план, менять по одному кирпичу и каждый раз проверять, не треснула ли стена.",
+   "tech_ru": "Предлагаемый AI-процесс: 1) осмотреть репозиторий и зафиксировать baseline; 2) дать AI карту проекта и явные требования; 3) просить небольшой план реализации, а не полную перезапись; 4) вносить по одному изменению; 5) после каждого — запускать тесты и смотреть diff; 6) документировать доказательства и нерешённые ограничения. Задачи: анализ кода (≥3 риска сопровождаемости со ссылками на файлы/функции, приоритетный план, одна отклонённая подсказка AI); расширение функций; рефакторинг (разделить данные комнат, правила, фильтрацию и UI; убрать дублирование; диаграмма до/после; ≥2 обоснованных решения); ≥10 исполняемых тестов, включая регрессию AC1–AC5 и F1–F5, границы 120 vs 121 мин, касание vs пересечение, точная vs недостаточная вместимость, ≥1 интеграционный/UI тест; оценка качества по доказательствам (не выдумывать метрики); рефлексия 200–300 слов. Опционально — существующий skill/MCP с минимальными правами.",
+   "en": "Inspect repository and record a baseline; provide AI with a project map and explicit requirements; ask for a small implementation plan, not a full rewrite; implement one change at a time; run tests and review diffs after each change; document evidence and unresolved limitations.",
+   "asked_as": [
+    "What should you ask the AI for when extending an unfamiliar codebase?",
+    "Which boundaries must the automated tests cover in Assignment #04?",
+    "Which step comes first in the suggested AI workflow?"
+   ],
+   "trap_ru": "Ловушка: «попросить AI переписать всё целиком» — антипаттерн. Метрики качества нельзя придумывать.",
+   "example_ru": "Сначала baseline (все тесты зелёные), затем «добавь только фильтр вместимости», тесты, diff, следующий шаг."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Why Agent Skills",
+   "q": "According to the lecture, why are Agent Skills needed even though MCP exists?",
+   "options": [
+    "LLMs follow longer-form procedures very well, and exposing such procedures is an important part of any harness",
+    "MCP cannot connect to third-party services, so skills are needed to reach external APIs and live data",
+    "Skills let the agent work without an LLM by executing the packaged scripts deterministically instead",
+    "Skills retrain the underlying model on company data, so the knowledge is stored permanently in its weights"
+   ],
+   "answer": 0,
+   "explain_ru": "MCP хорош для сторонних интеграций, а skills дают агенту процедуры, которым LLM отлично следуют. MCP подключается к сторонним сервисам; skills не заменяют LLM и не переобучают её."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent Skills",
+   "q": "Which description best matches Agent Skills?",
+   "options": [
+    "A method for fine-tuning an LLM on project code so that domain expertise is stored directly in the model's weights",
+    "A protocol that connects agents to live external data and third-party tools through JSON-RPC client–server calls",
+    "An open standard for packaging reusable workflows, domain expertise, and capabilities into portable folders any agent can discover and use",
+    "A graphical IDE plugin that adds syntax highlighting, code snippets and autocomplete templates for many languages"
+   ],
+   "answer": 2,
+   "explain_ru": "Skills — портируемые папки с процедурами. Fine-tuning — переобучение; JSON-RPC к живым данным — это MCP; подсветка синтаксиса не при чём."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent Skills",
+   "q": "Agent Skills are often described as ___ on steroids.",
+   "options": [
+    "\"model weights\"",
+    "\"saved prompts\"",
+    "\"API keys\"",
+    "\"unit tests\""
+   ],
+   "answer": 1,
+   "explain_ru": "Слайд: think of them as \"saved prompts\" on steroids."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Agent Skills",
+   "q": "Creating an Agent Skill retrains the underlying model and automatically gives the assistant access to your local code.",
+   "answer": false,
+   "explain_ru": "Неверно: практика #08 прямо говорит — skill не является переобучением модели и не даёт автоматически доступа к локальному коду."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Agent Skills",
+   "q": "Which THREE properties of Agent Skills are listed in the lecture? (Choose THREE)",
+   "options": [
+    "Only usable in one vendor's product",
+    "Always loaded fully at startup",
+    "Domain-specific",
+    "Require retraining the model",
+    "Loaded by the agent as needed",
+    "Combine code and prompts"
+   ],
+   "answer": [
+    2,
+    4,
+    5
+   ],
+   "explain_ru": "Слайд Basics: standard for dynamically loaded capabilities, domain-specific, combine code and prompts, loaded as needed. Полная загрузка при старте противоречит progressive disclosure; стандарт открыт и кросс-платформенный."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "SKILL.md structure",
+   "q": "What is the required entry file in an Agent Skill folder?",
+   "options": [
+    "README.txt",
+    "skill.json",
+    "AGENTS.md",
+    "SKILL.md"
+   ],
+   "answer": 3,
+   "explain_ru": "Обязательный файл — SKILL.md (SKILL заглавными). AGENTS.md — файл поведения агента для репозитория (лекция #09)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "SKILL.md structure",
+   "q": "What does the YAML frontmatter at the top of SKILL.md declare?",
+   "options": [
+    "The model version and sampling temperature",
+    "The skill's name and its trigger description",
+    "The list of unit tests the skill must pass",
+    "The user's API keys and access credentials"
+   ],
+   "answer": 1,
+   "explain_ru": "Frontmatter объявляет name и description (триггер). Ключи API туда класть запрещено."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "SKILL.md structure",
+   "q": "Which TWO directories are listed as OPTIONAL parts of a skill folder? (Choose TWO)",
+   "options": [
+    "references/",
+    "node_modules/",
+    "weights/",
+    "SKILL.md",
+    "scripts/"
+   ],
+   "answer": [
+    0,
+    4
+   ],
+   "explain_ru": "Опционально: scripts/, references/, assets/. SKILL.md — обязательный, а не опциональный; node_modules и weights не входят в стандарт."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "SKILL.md structure",
+   "q": "When validating SKILL.md in Practice #08, which THREE checks are required? (Choose THREE)",
+   "options": [
+    "The file is saved as a Word document",
+    "The file is named SKILL.md, not SKILL.md.txt",
+    "The description says WHEN to use the skill",
+    "The name uses uppercase letters and spaces",
+    "The first and last YAML delimiters are exactly three hyphens (---)",
+    "The file includes an API key for testing"
+   ],
+   "answer": [
+    1,
+    2,
+    4
+   ],
+   "explain_ru": "Проверки: UTF-8, имя SKILL.md, разделители ---, name строчными с дефисами, description говорит КОГДА использовать, без паролей/ключей."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "SKILL.md structure",
+   "q": "A student saves the skill in Notepad and it appears as SKILL.md.txt. What should they do?",
+   "options": [
+    "Leave it as is, because agents detect SKILL.md files by their content, not extension",
+    "Rename the containing folder to SKILL so the agent recognizes the file inside it",
+    "Save it again as Rich Text (.rtf) in WordPad so the YAML frontmatter is preserved",
+    "Choose \"All files (*.*)\" when saving and enable file name extensions in File Explorer"
+   ],
+   "answer": 3,
+   "explain_ru": "Практика: в Notepad выбрать «All files (*.*)» и включить View → Show → File name extensions, чтобы имя было ровно SKILL.md."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Progressive disclosure",
+   "q": "What loads at startup for each skill under progressive disclosure?",
+   "options": [
+    "Only the name and description (~30-50 tokens per skill)",
+    "The full SKILL.md and all reference files",
+    "Only the scripts/ folder",
+    "Nothing until the user types the skill's file path"
+   ],
+   "answer": 0,
+   "explain_ru": "Уровень 1 — только name + description. Полный SKILL.md — при срабатывании, references — при необходимости."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Progressive disclosure",
+   "q": "What is the main purpose of the three-tier progressive disclosure model in Agent Skills?",
+   "options": [
+    "To encrypt skill files",
+    "To speed up model training",
+    "To protect the context window",
+    "To hide skills from the user"
+   ],
+   "answer": 2,
+   "explain_ru": "Progressive disclosure экономит контекстное окно, загружая детали только когда нужно."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Progressive disclosure",
+   "q": "Under progressive disclosure, reference files inside a skill load only when needed during execution.",
+   "answer": true,
+   "explain_ru": "Верно: третий уровень — reference-файлы по необходимости."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Progressive disclosure",
+   "q": "Match each tier of progressive disclosure with when it loads.",
+   "pairs": [
+    [
+     "Name and description",
+     "At startup"
+    ],
+    [
+     "Full SKILL.md",
+     "When the skill is triggered"
+    ],
+    [
+     "Reference files",
+     "Only when needed during execution"
+    ]
+   ],
+   "explain_ru": "Три уровня: метаданные — при старте; SKILL.md — при срабатывании; references — по необходимости."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Discovery, Activation, Execution",
+   "q": "In how Agent Skills work, what acts as the semantic trigger for activation?",
+   "options": [
+    "The folder's creation date",
+    "The size of the scripts/ folder",
+    "The user's operating system",
+    "The skill's description"
+   ],
+   "answer": 3,
+   "explain_ru": "На этапе Activation description служит семантическим триггером: если запрос совпадает с назначением skill, загружаются полные инструкции."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Discovery, Activation, Execution",
+   "q": "In which phase does the agent only read lightweight metadata (name and description) of available skills?",
+   "options": [
+    "Activation",
+    "Discovery",
+    "Execution",
+    "Compaction"
+   ],
+   "answer": 1,
+   "explain_ru": "Discovery — при старте читаются только метаданные. Activation — подгрузка инструкций; Execution — выполнение."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Discovery, Activation, Execution",
+   "q": "Match each phase with what happens.",
+   "pairs": [
+    [
+     "Discovery",
+     "Agent reads only name and description at startup"
+    ],
+    [
+     "Activation",
+     "Matching prompt pulls the full instructions into context"
+    ],
+    [
+     "Execution",
+     "Agent follows the rules and runs bundled scripts"
+    ]
+   ],
+   "explain_ru": "Порядок: Discovery → Activation → Execution."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent Skills open standard",
+   "q": "Who originally created Agent Skills?",
+   "options": [
+    "Google",
+    "Microsoft",
+    "Anthropic",
+    "The Linux kernel team"
+   ],
+   "answer": 2,
+   "explain_ru": "Skills изначально создала Anthropic; сейчас это открытый стандарт на agentskills.io."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent Skills open standard",
+   "q": "Where is the Agent Skills specification governed as a cross-platform open standard?",
+   "options": [
+    "agentskills.io",
+    "agents.md",
+    "modelcontextprotocol.io only",
+    "browse.sh"
+   ],
+   "answer": 0,
+   "explain_ru": "Стандарт skills — agentskills.io. agents.md — сайт AGENTS.md; browse.sh — CLI для браузерных задач."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Agent Skills open standard",
+   "q": "Agent Skills are a proprietary format that works only in Claude.",
+   "answer": false,
+   "explain_ru": "Неверно: это открытый стандарт, принятый 26+ платформами (OpenAI Codex, Gemini CLI, GitHub Copilot, Cursor, VS Code и др.)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Skills vs MCP",
+   "q": "Which statement best summarizes the difference between MCP and Agent Skills?",
+   "options": [
+    "MCP gives the agent access to external tools and data; Skills teach the agent what to do with them",
+    "Skills give the agent access to external tools and data; MCP teaches it what to do with them",
+    "MCP and Skills are two names for the same standard for packaging procedures into folders",
+    "Skills are used to retrain the model on workflows, while MCP is used only at inference time"
+   ],
+   "answer": 0,
+   "explain_ru": "Ключевая фраза лекции. Остальные варианты переворачивают роли или неверны."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Skills vs MCP",
+   "q": "Unlike MCP (live data) or RAG (factual lookups), which mechanism provides the exact steps, rules, and local scripts required to execute a complex task?",
+   "options": [
+    "Function calling",
+    "Checkpoints",
+    "Agent Skills",
+    "Embeddings"
+   ],
+   "answer": 2,
+   "explain_ru": "Слайд «How Agent Skills Work»: Skills дают точные шаги, правила и скрипты."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Skills vs MCP",
+   "q": "Match each mechanism with how it relates to the agent.",
+   "pairs": [
+    [
+     "Skills",
+     "Flow into the agent as knowledge"
+    ],
+    [
+     "MCP",
+     "Connects bidirectionally for external capabilities"
+    ],
+    [
+     "Subagents",
+     "Are dispatched from the agent"
+    ]
+   ],
+   "explain_ru": "Схема со слайда: skills — знания, MCP — двунаправленная связь, subagents — отправляются агентом."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Skills vs MCP",
+   "q": "Skills are composable: they can be combined with built-in document skills and MCP servers to build predictable workflows.",
+   "answer": true,
+   "explain_ru": "Верно: слайд подчёркивает composable-характер skills."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agent Skill categories",
+   "q": "RePPIT skills belong to which Agent Skill category?",
+   "options": [
+    "Verification (e.g. create-verification-skill)",
+    "Code understanding and planning",
+    "Code style and code-level best practices",
+    "Miscellaneous, such as browser parsing"
+   ],
+   "answer": 1,
+   "explain_ru": "RePPIT — категория code understanding and planning. Verification — create-verification-skill; code style — правила кода; browser parsing — misc."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agent Skill categories",
+   "q": "What is RePPIT designed for?",
+   "options": [
+    "A protocol that connects coding agents to databases and live external data through JSON-RPC servers",
+    "A browser automation CLI that gives agents browser primitives, debugging tools and cloud sessions",
+    "A YAML format for SKILL.md frontmatter that declares a skill's name, triggers and required tools",
+    "A 5-step framework to train engineers and AI coding agents to ship production-quality code 2-3x faster"
+   ],
+   "answer": 3,
+   "explain_ru": "RePPIT — 5-шаговый фреймворк, каждая буква — фаза/skill. Протокол к БД — MCP; браузерный CLI — browse.sh."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Agent Skill categories",
+   "q": "Skills that define code-level best practices are especially useful for which kind of agent?",
+   "options": [
+    "Browser parsing agents",
+    "Code review agents",
+    "Database migration agents",
+    "Image generation agents"
+   ],
+   "answer": 1,
+   "explain_ru": "Слайд: Code style — define code-level best practices, useful for code review agents."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Agent Skill categories",
+   "q": "Match each skill category with its example.",
+   "pairs": [
+    [
+     "Code understanding and planning",
+     "RePPIT skills"
+    ],
+    [
+     "Verification",
+     "create-verification-skill"
+    ],
+    [
+     "Code style",
+     "Code-level best practices for review agents"
+    ],
+    [
+     "Miscellaneous",
+     "Browser parsing (browse.sh)"
+    ]
+   ],
+   "explain_ru": "Четыре категории со слайдов Agent Skill categories."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Skill best practices",
+   "q": "Which is a recommended best practice when writing Agent Skills?",
+   "options": [
+    "Put every workflow of the company into one large skill",
+    "Avoid describing when the skill should trigger",
+    "Copy the full codebase into SKILL.md",
+    "Keep scope focused: one skill, one clearly defined task"
+   ],
+   "answer": 3,
+   "explain_ru": "Best practice: one skill, one task. Описывать ситуации-триггеры нужно; копировать весь код — противоречит progressive disclosure."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Skill best practices",
+   "q": "Which THREE are listed as best practices for Agent Skills? (Choose THREE)",
+   "options": [
+    "Mine your own transcripts for places where you corrected the agent",
+    "Maintain a verification skill so the agent can check its work",
+    "Include situations and request phrases that should trigger the skill",
+    "Keep skills tied to one project so they cannot be ported",
+    "Load all reference files at startup",
+    "Reinvent boilerplate in every skill instead of using a CLI tool"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Правильные — из слайдов best practice. Неправильные противоречат: не изобретать велосипед (CLI + skill), переносить коллекцию между проектами, progressive disclosure."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Skill best practices",
+   "q": "A developer notices that in many past chats they had to correct the agent's commit message format. According to the lecture, what should they do?",
+   "options": [
+    "Turn that correction into a skill (mine your own transcripts)",
+    "Retrain the model on their past commits so it learns the format",
+    "Stop using agents for commits and write the messages by hand",
+    "Write a new MCP server for git that enforces the message format"
+   ],
+   "answer": 0,
+   "explain_ru": "«Mine your own transcripts»: где ты вмешивался/исправлял — там кандидат в skill."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Skill best practices",
+   "q": "\"Chefs bring their own knives between kitchens\" illustrates maintaining your own portable collection of skills across projects.",
+   "answer": true,
+   "explain_ru": "Верно: метафора про личную переносимую коллекцию skills."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "APIs vs MCP vs Skills",
+   "q": "Which one is described as HTTP/REST/GraphQL service interfaces where YOU decide auth, retries, pagination, and input validation?",
+   "options": [
+    "MCP",
+    "Skills",
+    "APIs",
+    "Subagents"
+   ],
+   "answer": 2,
+   "explain_ru": "Это API: вызывает разработчик или SDK и сам решает auth/retries."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "APIs vs MCP vs Skills",
+   "q": "Who invokes MCP tools, according to the APIs vs MCP vs Skills comparison?",
+   "options": [
+    "A human developer writing bespoke integrations each time",
+    "Only the end user through a GUI",
+    "The compiler during build",
+    "The model/agent runtime, as tool calls"
+   ],
+   "answer": 3,
+   "explain_ru": "MCP-инструменты вызывает модель/рантайм агента, а не разработчик вручную."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "APIs vs MCP vs Skills",
+   "q": "Which one is a workflow abstraction — \"here's the repeatable way to complete X\" — often orchestrating multiple tools?",
+   "options": [
+    "APIs",
+    "Skills",
+    "MCP",
+    "JSON-RPC"
+   ],
+   "answer": 1,
+   "explain_ru": "Skills — абстракция процесса поверх инструментов."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "APIs vs MCP vs Skills",
+   "q": "Match each concept with its description.",
+   "pairs": [
+    [
+     "API",
+     "Service interfaces developers call directly"
+    ],
+    [
+     "MCP",
+     "Tool definitions a server exposes for standardized agent invocation"
+    ],
+    [
+     "Skill",
+     "Reusable procedure teaching the agent how to do a job"
+    ]
+   ],
+   "explain_ru": "API — для разработчиков; MCP — для агента; Skill — процедура."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "AI IDE",
+   "q": "What does IDE stand for?",
+   "options": [
+    "Interactive Debugging Engine",
+    "Internal Deployment Environment",
+    "Integrated Development Environment",
+    "Intelligent Design Editor"
+   ],
+   "answer": 2,
+   "explain_ru": "IDE = Integrated Development Environment."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "AI IDE",
+   "q": "According to the lecture, why is the IDE a natural form factor for AI enhancement?",
+   "options": [
+    "Most development work is done there",
+    "IDEs have no editor or debugger",
+    "IDEs run only in the cloud",
+    "AI models are trained inside IDEs"
+   ],
+   "answer": 0,
+   "explain_ru": "Большая часть разработки идёт в IDE — значит, AI логично встраивать туда."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "AI IDE",
+   "q": "In the evolution of IDEs there is always a see-saw between functionality consolidation and developer customization.",
+   "answer": true,
+   "explain_ru": "Верно, дословно со слайда."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Debugging workflow",
+   "q": "What is the correct order of the debugging workflow in Practice #08?",
+   "options": [
+    "REPRODUCE → LOCALIZE → EXPLAIN → PATCH → VERIFY → IMPROVE",
+    "PATCH → REPRODUCE → VERIFY → EXPLAIN → LOCALIZE → IMPROVE",
+    "LOCALIZE → PATCH → REPRODUCE → EXPLAIN → IMPROVE → VERIFY",
+    "EXPLAIN → PATCH → IMPROVE → REPRODUCE → LOCALIZE → VERIFY"
+   ],
+   "answer": 0,
+   "explain_ru": "Сначала воспроизвести, найти место, объяснить, только потом патч, проверка и улучшение."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Debugging workflow",
+   "q": "A developer sees a failing booking test and immediately asks the AI to rewrite the whole availability module. Which guideline does this violate?",
+   "options": [
+    "Rewrite the whole module first, then write tests for the new version",
+    "Rerun only the targeted test after a fix and skip the full suite to save time",
+    "Ask AI for an explanation, not an unreviewed rewrite; apply one small change",
+    "Skip reproducing the defect and go straight to patching the production code"
+   ],
+   "answer": 2,
+   "explain_ru": "Практика #08: просить объяснение и делать одно маленькое изменение. Остальные варианты — сами нарушения."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Debugging workflow",
+   "q": "In Practice #08, you should show a failing test for each bug before fixing it.",
+   "answer": true,
+   "explain_ru": "Верно: «For each bug: show a failing test before fixing it.»"
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Acceptance criteria (repair contract)",
+   "q": "BUG-B makes the availability function modify the original bookings array. Which acceptance criterion does it violate?",
+   "options": [
+    "AC2",
+    "AC5",
+    "AC3",
+    "AC6"
+   ],
+   "answer": 1,
+   "explain_ru": "AC5 — вернуть Available/Unavailable, не изменяя данные бронирований. AC2 — 120 минут; AC3 — заблокированная комната; AC6 — UI-отклик."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Acceptance criteria (repair contract)",
+   "q": "An existing booking is 600–660 (minutes after midnight). A new request is 660–720, the room is not blocked, now = 540. According to AC4, the result should be:",
+   "options": [
+    "Unavailable, because intervals that touch at 660 count as overlapping",
+    "Unavailable, because the total booked time exceeds the 120-minute limit",
+    "Unavailable, because a request starting at 660 is treated as in the past",
+    "Available, because bookings that only touch at endpoints are allowed"
+   ],
+   "answer": 3,
+   "explain_ru": "Касание концами разрешено (AC4). Длительность 60 мин ≤ 120; 660 > now=540, значит не в прошлом. BUG-A как раз ошибочно считает касание конфликтом."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Acceptance criteria (repair contract)",
+   "q": "Which request violates AC2?",
+   "options": [
+    "A request of exactly 120 minutes",
+    "A request of 121 minutes",
+    "A request that touches an existing booking at its end",
+    "A request for a non-blocked room"
+   ],
+   "answer": 1,
+   "explain_ru": "AC2: максимум 120 минут; 120 — можно, 121 — нельзя."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Acceptance criteria (repair contract)",
+   "q": "Which TWO requests must be rejected under AC1? (Choose TWO)",
+   "options": [
+    "A request lasting 90 minutes in the future",
+    "A request where start equals end",
+    "A request touching an existing booking at an endpoint",
+    "A request that starts before the current time",
+    "A request for an unblocked room"
+   ],
+   "answer": [
+    1,
+    3
+   ],
+   "explain_ru": "AC1: отклонять start ≥ end и запросы в прошлом. Остальные — допустимы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "bug-detector skill",
+   "q": "Which instruction is part of the bug-detector SKILL.md procedure?",
+   "options": [
+    "Rewrite the whole module to be safe",
+    "Delete failing tests",
+    "Skip reproduction if the bug looks obvious",
+    "Suggest a minimal fix, but do not edit code yet"
+   ],
+   "answer": 3,
+   "explain_ru": "Шаг 5: предложить минимальный фикс, но пока не править код. Остальное противоречит процедуре."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "bug-detector skill",
+   "q": "What output format does the bug-detector skill specify?",
+   "options": [
+    "defect | evidence | root cause | fix | test",
+    "symptom | hypothesis | rewrite | review | merge",
+    "input | expected | actual | score | verdict",
+    "issue | assignee | priority | deadline | status"
+   ],
+   "answer": 0,
+   "explain_ru": "Шаг 7 процедуры: defect | evidence | root cause | fix | test."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "bug-detector skill",
+   "q": "The bug-detector procedure asks the agent to separate confirmed defects from hypotheses.",
+   "answer": true,
+   "explain_ru": "Верно, это шаг 4."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Installing and activating a skill",
+   "q": "Where can you place a skill for Claude Code inside a project, according to Practice #08?",
+   "options": [
+    "/usr/bin/bug-detector/",
+    "node_modules/bug-detector/",
+    ".claude/skills/bug-detector/",
+    "docs/AGENTS/bug-detector/"
+   ],
+   "answer": 2,
+   "explain_ru": "Claude Code: SKILL.md в .claude/skills/bug-detector/ внутри проекта."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Installing and activating a skill",
+   "q": "A student's workspace does not support custom Skills. What is the correct fallback?",
+   "options": [
+    "State in the report that the skill was installed, since the text is identical anyway",
+    "Skip the code diagnosis and tests, and submit only the SKILL.md file for grading",
+    "Upload a ZIP containing SKILL.md.txt, since the workspace will rename it automatically",
+    "Paste the SKILL.md text into the chat and label it a \"prompt-only simulation\""
+   ],
+   "answer": 3,
+   "explain_ru": "Fallback: вставить текст и честно пометить как симуляцию; диагностику и тесты всё равно выполнить."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Fair comparison and regression evidence",
+   "q": "To compare prompting with and without the bug-detector skill fairly, the student should:",
+   "options": [
+    "Give the skill-enabled chat extra hints about the bug, since the skill needs more context",
+    "Supply exactly the same code, acceptance criteria, failing test, and question in fresh chats",
+    "Run both conditions in one chat, first without the skill and then with it, on the same code",
+    "Use a different failing test in each run so the skill is checked on more than one defect"
+   ],
+   "answer": 1,
+   "explain_ru": "Честное сравнение — одинаковый вход в свежих чатах. Подсказки, общий чат и смена входа делают сравнение нечестным."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Fair comparison and regression evidence",
+   "q": "You should assume the skill-guided result is better and record it as such.",
+   "answer": false,
+   "explain_ru": "Неверно: «Do not assume the skill performs better: judge against actual code and tests.»"
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Fair comparison and regression evidence",
+   "q": "Which TWO count as valid evidence that a fix works in Practice #08? (Choose TWO)",
+   "options": [
+    "The AI saying \"all tests passed\"",
+    "The skill being enabled",
+    "Actual terminal output of the previously failing test now passing",
+    "Actual output of the full suite run (e.g. npx vitest run)",
+    "A screenshot of the code without running it"
+   ],
+   "answer": [
+    2,
+    3
+   ],
+   "explain_ru": "Доказательство — реальный вывод тестов. Утверждение AI и включённый skill — не доказательство."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Room selection features (Assignment #04)",
+   "q": "In Assignment #04, at least how many fictional rooms must the catalog include?",
+   "options": [
+    "Three",
+    "Six",
+    "Four",
+    "Two"
+   ],
+   "answer": 2,
+   "explain_ru": "Требование — минимум ЧЕТЫРЕ вымышленные комнаты."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Room selection features (Assignment #04)",
+   "q": "A user needs a room for 25 attendees with a projector and a whiteboard. Room R2 has capacity 25 and equipment [projector, whiteboard, speakers] and is not blocked. Under F1 and F2, R2 should be:",
+   "options": [
+    "Shown, because capacity ≥ attendees and it has ALL required items",
+    "Hidden, because capacity must be strictly greater than attendees",
+    "Hidden, because it has extra equipment",
+    "Shown only if it has exactly the selected items and nothing more"
+   ],
+   "answer": 0,
+   "explain_ru": "F1: capacity ≥ attendees (25 ≥ 25). F2: комната должна содержать ВСЕ выбранные предметы; лишнее оборудование не мешает."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Room selection features (Assignment #04)",
+   "q": "Match each filtering rule with its meaning.",
+   "pairs": [
+    [
+     "F1",
+     "Room capacity must be greater than or equal to requested attendees"
+    ],
+    [
+     "F2",
+     "Room must contain ALL selected required items"
+    ],
+    [
+     "F3",
+     "A blocked room cannot be reported as available"
+    ],
+    [
+     "F4",
+     "Show a clear empty state when no rooms match"
+    ],
+    [
+     "F5",
+     "Changing the selected room refreshes the availability result"
+    ]
+   ],
+   "explain_ru": "Правила F1–F5 из Assignment #04."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "AI-assisted evolution workflow (Assignment #04)",
+   "q": "According to the suggested AI workflow in Assignment #04, what should you ask the AI for?",
+   "options": [
+    "A small implementation plan, not a full rewrite",
+    "A complete rewrite of the codebase in one step",
+    "Invented quality metrics for the report",
+    "Permission to skip running tests"
+   ],
+   "answer": 0,
+   "explain_ru": "Шаг 3 процесса: small implementation plan, not a full rewrite. Метрики выдумывать запрещено; тесты нужно запускать после каждого изменения."
+  },
+  {
+   "type": "multi",
+   "level": 3,
+   "topic": "AI-assisted evolution workflow (Assignment #04)",
+   "q": "Which THREE boundaries must the automated tests in Assignment #04 cover? (Choose THREE)",
+   "options": [
+    "Exact capacity vs insufficient capacity",
+    "Exactly 120 vs 121 minutes",
+    "Touching vs overlapping intervals",
+    "Live API timeout vs success",
+    "Login vs logout",
+    "Payment success vs failure"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Границы из Task #04. Логин, платежи и живые API вообще вне scope задания."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "AI-assisted evolution workflow (Assignment #04)",
+   "q": "In Assignment #04, the first step of the suggested workflow is to inspect the repository and record a baseline.",
+   "answer": true,
+   "explain_ru": "Верно: 1. Inspect repository and record a baseline."
+  }
+ ]
+}

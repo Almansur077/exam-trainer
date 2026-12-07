@@ -1,0 +1,1120 @@
+{
+ "id": "SE02",
+ "subject": "SE",
+ "n": 2,
+ "title_ru": "Гибкая (Agile) разработка и инженерия требований",
+ "title_en": "Agile Software Development & Requirements Engineering",
+ "source": "Lesson #02 Lecture + Practice + Assignment #01 (Sommerville ch. 3–4)",
+ "summary_ru": "Первая часть урока (глава 3) — agile: быстрая разработка, Agile Manifesto, сравнение plan-driven и agile, техники XP (user stories, refactoring, test-first development, pair programming), управление проектом Scrum и масштабирование agile. Вторая часть (глава 4) — инженерия требований: user vs system requirements, functional vs non-functional (product / organisational / external), процесс RE (elicitation, specification, validation), техники выявления (интервью, этнография, сценарии и истории), способы спецификации (natural language, structured, use cases, SRS), проверка требований и управление изменениями. Практика: что такое LLM и prompt engineering. На экзамене больше всего вопросов про FR vs NFR, типы NFR, Scrum-термины и практики XP.",
+ "exam_focus_ru": [
+  "Agile Manifesto: 4 ценности («X over Y») и где agile работает лучше всего",
+  "Plan-driven vs agile: чем отличаются и когда выбирать plan-driven",
+  "Практики XP: user stories, refactoring, test-first, pair programming, continuous integration, small releases; Scrum: product backlog, sprint, Scrum Master, product owner, daily scrum, velocity",
+  "Functional vs non-functional requirements; типы NFR: product, organisational, external (с примерами)",
+  "User vs system requirements; процесс RE: elicitation → specification → validation; ethnography, interviews, scenarios; SRS",
+  "Requirements validation (validity, consistency, completeness, realism, verifiability) и change management; wicked problems"
+ ],
+ "topics": [
+  {
+   "term": "Agile methods (rapid software development)",
+   "kid_ru": "Вместо того чтобы год строить огромный замок из Lego по инструкции, ты строишь маленькую башенку, показываешь другу, он говорит «добавь мост» — и ты добавляешь. Быстро, маленькими кусочками, всё время слушая друга.",
+   "tech_ru": "Бизнес работает в быстро меняющейся среде, поэтому быстрая разработка и поставка часто важнее всего. Agile-методы — инкрементные методы с короткими итерациями (обычно 2–3 недели), упором на работающий код, а не на документацию, и активным вовлечением заказчика. Agile Manifesto ценит: Individuals and interactions over processes and tools; Working software over comprehensive documentation; Customer collaboration over contract negotiation; Responding to change over following a plan. Принципы agile: customer involvement, incremental delivery, people not process, embrace change, maintain simplicity.",
+   "en": "Agile methods are incremental development methods that focus on rapid development, frequent releases, reducing process overheads and producing high-quality code; the customer is involved directly in the development process.",
+   "asked_as": [
+    "Which of the following is a value of the Agile Manifesto?",
+    "According to the Agile Manifesto, working software is valued over ___",
+    "Which is NOT a principle of agile methods?",
+    "Agile methods are best described as ___"
+   ],
+   "trap_ru": "Manifesto не говорит, что документация/планы/процессы не нужны — он говорит, что правое ценно, но левое ценнее. Каждую пару надо помнить точно: interactions > processes and tools; working software > comprehensive documentation; customer collaboration > contract negotiation; responding to change > following a plan.",
+   "example_ru": "Команда Kaspi выпускает обновление приложения каждые две недели, сразу собирает отзывы и меняет приоритеты."
+  },
+  {
+   "term": "Plan-based vs agile development",
+   "kid_ru": "Plan-based — как поход по точной карте: маршрут расписан заранее до каждого привала. Agile — как прогулка с другом: знаешь, куда в целом идёшь, а дорогу выбираешь каждые полчаса по погоде.",
+   "tech_ru": "Plan-driven: все активности планируются заранее, прогресс измеряется относительно плана; итерации происходят внутри активностей, на выходе — формальные документы. Agile: планирование инкрементное, спецификация, дизайн, реализация и тестирование переплетены, проще менять процесс под меняющиеся требования. Большинство проектов совмещают оба подхода. Plan-driven нужен, если: требуется детальная спецификация до реализации (например, для регулятора), большая система с распределёнными командами, критическая (safety-critical) система, долгий срок жизни, внешний подрядчик. Agile особенно успешен для: 1) разработки малых и средних продуктов на продажу; 2) заказной разработки внутри организации, где заказчик готов участвовать и мало внешних стейкхолдеров и регуляций.",
+   "en": "Plan-driven development: all process activities are planned in advance and progress is measured against this plan. Agile development: planning is incremental and it is easier to change the process to reflect changing customer requirements.",
+   "asked_as": [
+    "In which type of process are all activities planned in advance and progress measured against the plan?",
+    "For which kinds of system development have agile methods been particularly successful?",
+    "Which factor suggests that a plan-driven approach is more appropriate than agile?",
+    "Which of the following is TRUE about plan-driven and agile development?"
+   ],
+   "trap_ru": "Plan-driven ≠ waterfall: plan-driven процесс тоже может быть инкрементным. Agile лучше НЕ для крупных регулируемых систем с внешними подрядчиками, а для малых/средних продуктов и внутренних систем с вовлечённым заказчиком.",
+   "example_ru": "Система управления полётами самолёта → plan-driven (регуляторы, безопасность). Мобильное приложение стартапа → agile."
+  },
+  {
+   "term": "Extreme Programming (XP)",
+   "kid_ru": "XP — это как спортивная команда, которая тренируется очень часто: каждый день собирает всё вместе, сразу проверяет, работает ли, играет в парах и всё время делает маленькие улучшения.",
+   "tech_ru": "XP — самый известный agile-метод, доводящий хорошие практики до «экстремального» уровня: новые версии собираются по несколько раз в день, инкременты поставляются примерно каждые 2 недели, все тесты прогоняются для каждой сборки и сборка принимается только при успешных тестах. Практики XP: incremental planning (user stories), small releases, simple design, test-first development, refactoring, pair programming, collective ownership, continuous integration, sustainable pace (без сверхурочных), on-site customer. Цикл релиза: выбрать user stories → разбить на задачи → спланировать релиз → разработать/интегрировать/протестировать → выпустить → оценить систему.",
+   "en": "Extreme Programming (XP) is an influential agile method that pushes recognized good practice to extremes: new versions may be built several times per day, increments are delivered roughly every two weeks, and all tests must run successfully for every build.",
+   "asked_as": [
+    "Which of the following is NOT an XP practice?",
+    "In XP, a new build is accepted only if ___",
+    "Which XP practice states that developers work on all areas of the system and anyone can change anything?",
+    "In XP, the customer representative who is part of the team is called ___"
+   ],
+   "trap_ru": "Sustainable pace = НЕТ большим сверхурочным, а не «работать как можно быстрее». Collective ownership = любой может менять любой код, а не «у каждого модуля свой владелец». Detailed upfront design не является практикой XP (simple design).",
+   "example_ru": "Команда Smart Campus интегрирует код в main несколько раз в день, CI запускает все тесты; если тест упал — сборка не принимается."
+  },
+  {
+   "term": "User stories",
+   "kid_ru": "Это записка на карточке: «Я, ученик, хочу видеть расписание на телефоне, чтобы не опаздывать». Коротко: кто, что хочет и зачем.",
+   "tech_ru": "User story — короткий сценарий использования, описывающий то, что нужно пользователю. Пишется на карточке (story card), часто по шаблону «As a [role], I want [goal], so that [reason]». В XP заказчик вместе с командой пишет истории, команда разбивает их на задачи (tasks) и оценивает трудозатраты, заказчик выбирает истории для следующего релиза по приоритету. Истории также используются при выявлении требований (requirements elicitation). Проблема: трудно судить, что истории покрывают все существенные требования; нужно проверять, что они тестируемы и достаточно малы для одной итерации.",
+   "en": "In XP and other agile methods, user requirements are expressed as user stories or scenarios, written on cards; the development team breaks them down into implementation tasks that are the basis of schedule and cost estimates.",
+   "asked_as": [
+    "In XP, user requirements are expressed as ___",
+    "Which is the typical user story template?",
+    "Who chooses the stories for inclusion in the next release in XP?",
+    "Which is a problem with relying on user stories?"
+   ],
+   "trap_ru": "User story ≠ use case. История — короткая карточка о ценности для пользователя; use case — структурированное описание взаимодействия актёра и системы (часто с UML-диаграммой). Приоритет историй выбирает заказчик, а не программисты.",
+   "example_ru": "As a student, I want to book a study room, so that I have a quiet place to prepare for exams."
+  },
+  {
+   "term": "Refactoring",
+   "kid_ru": "Это как убраться в комнате: игрушки те же, всё работает как раньше, но теперь всё разложено по полкам и легко найти.",
+   "tech_ru": "Refactoring — улучшение внутренней структуры, читаемости и простоты кода БЕЗ изменения его внешнего поведения (функциональности). В XP программисты постоянно ищут возможности улучшить код, чтобы противостоять деградации структуры при инкрементной разработке и облегчить будущие изменения. Примеры: реорганизация иерархии классов для удаления дублирования, переименование атрибутов и методов для понятности, замена встроенного кода вызовами библиотечных методов. Проблема: под давлением сроков на рефакторинг часто не хватает времени.",
+   "en": "Refactoring means improving the structure and readability of code without changing its functionality, so that changes become easier to make in the future.",
+   "asked_as": [
+    "Improving the structure of code without changing its external behavior is called ___",
+    "Why do XP teams refactor code constantly?",
+    "Which of the following is an example of refactoring?"
+   ],
+   "trap_ru": "Refactoring НЕ добавляет новых функций и НЕ исправляет поведение — поведение остаётся тем же. Если меняется функциональность — это уже не рефакторинг.",
+   "example_ru": "В Smart Campus три одинаковых куска проверки дат вынесли в одну функцию validate_booking_time() — система работает так же, но код чище."
+  },
+  {
+   "term": "Test-first development",
+   "kid_ru": "Прежде чем строить ворота, ставишь мяч и говоришь: «Ворота готовы, если мяч в них проходит». Сначала правило проверки, потом сама постройка.",
+   "tech_ru": "В XP тесты пишутся ДО кода. Это проясняет требования: чтобы написать тест, нужно понять, что должна делать функция; неоднозначности и пропуски вскрываются до реализации. Характеристики: инкрементная разработка тестов из сценариев/историй; участие пользователя в разработке и проверке тестов (acceptance tests); автоматизированные тестовые фреймворки (например, JUnit), все тесты прогоняются при каждом новом изменении. Проблемы: программисты предпочитают программировать, а не тестировать (срезают углы), некоторые тесты сложно писать инкрементно, трудно судить о полноте набора тестов.",
+   "en": "Test-first development: tests are written before the code; writing tests first implicitly defines both an interface and a specification of behavior for the functionality being developed. Tests are automated and run every time a change is made.",
+   "asked_as": [
+    "In XP, when are tests written?",
+    "Which is a benefit of writing tests before the code?",
+    "Which is a problem of test-first development?",
+    "Test-first development relies on ___ testing frameworks"
+   ],
+   "trap_ru": "Test-first ≠ «тестировать в конце». Ловушка: «test-first гарантирует полное покрытие» — нет, полноту набора тестов трудно оценить, это одна из проблем.",
+   "example_ru": "Сначала написали тест: «бронь длиннее 2 часов → ошибка», он падает; затем пишем код, пока тест не пройдёт."
+  },
+  {
+   "term": "Pair programming",
+   "kid_ru": "Двое за одним компьютером: один «водитель» печатает, второй «штурман» смотрит на дорогу и подсказывает. Потом меняются.",
+   "tech_ru": "Pair programming — два программиста работают вместе за одним компьютером над одним кодом. Пары формируются динамически, так что все члены команды работают друг с другом. Плюсы: поддерживает идею коллективного владения и ответственности за систему; действует как неформальный процесс ревью (каждую строку видят минимум двое); поощряет рефакторинг; распространение знаний по команде снижает риск при уходе сотрудника. Исследования продуктивности дают разные результаты: у студентов продуктивность пары сопоставима с двумя одиночками, а у опытных программистов обнаружена заметная потеря продуктивности — выгоды по качеству её полностью не компенсируют.",
+   "en": "Pair programming involves programmers working in pairs, developing code together at the same computer. It supports collective ownership, acts as an informal review process, and encourages refactoring.",
+   "asked_as": [
+    "Two programmers developing code together at the same workstation is called ___",
+    "Which is an advantage of pair programming?",
+    "Pair programming acts as an informal ___ process"
+   ],
+   "trap_ru": "Ловушка: «pair programming удваивает производительность». Это не доказано; главный плюс — неформальное ревью, распространение знаний и коллективная ответственность. Пары НЕ фиксированы — меняются динамически.",
+   "example_ru": "Студенты Team 4 вдвоём пишут модуль «умных подсказок»: один печатает, второй сразу видит ошибки."
+  },
+  {
+   "term": "Scrum (agile project management)",
+   "kid_ru": "Scrum — как школьная четверть, разбитая на короткие спринты по 2–4 недели: в начале выбираете, что успеете из большого списка дел, каждое утро коротко рассказываете друг другу, что сделали, а в конце показываете результат.",
+   "tech_ru": "Scrum — agile-метод управления проектом. Три фазы: outline planning (общие цели и архитектура), серия sprint cycles, project closure. Термины: Product backlog — список дел (features, требования, улучшения); Product owner — определяет функции и приоритизирует backlog; ScrumMaster — следит за соблюдением Scrum-процесса, защищает команду от внешних помех, связь с менеджментом (не классический менеджер); Development team — самоорганизующаяся команда (не больше ~7 человек); Sprint — итерация фиксированной длины, обычно 2–4 недели; Scrum (daily) — короткое ежедневное собрание: что сделано, что дальше, какие проблемы; Velocity — оценка, сколько работы из backlog команда делает за спринт; Potentially shippable product increment — результат спринта, который можно поставлять.",
+   "en": "Scrum is an agile method that focuses on managing iterative development. Key terms: product backlog, product owner, ScrumMaster, development team, sprint (2–4 weeks), daily scrum, velocity, potentially shippable product increment.",
+   "asked_as": [
+    "In Scrum, the list of to-do items that the team must tackle is called ___",
+    "Who is responsible for ensuring that the Scrum process is followed?",
+    "A Scrum sprint usually lasts ___",
+    "An estimate of how much product backlog effort a team can cover in a single sprint is called ___"
+   ],
+   "trap_ru": "ScrumMaster ≠ project manager и ≠ product owner: ScrumMaster следит за процессом и убирает препятствия; product owner решает, ЧТО делать и в каком порядке. Velocity — это объём работы за спринт, а не скорость кода. Daily scrum — короткая встреча всей команды, а не отчёт менеджеру.",
+   "example_ru": "В Smart Campus product owner (представитель студсовета) поставил «бронирование аудиторий» на верх backlog; спринт 2 недели; каждое утро 15-минутный daily scrum."
+  },
+  {
+   "term": "Scaling agile methods",
+   "kid_ru": "Agile отлично работает для маленького отряда из 7 скаутов. Но если в походе 500 человек из разных городов, нужны общие правила, координаторы и встречи командиров.",
+   "tech_ru": "Agile создавался для маленьких co-located команд. Практические проблемы: неформальность agile несовместима с юридическими контрактами (фиксированная спецификация); agile лучше подходит для новой разработки, чем для сопровождения; командам нужно быть рядом, а сейчас они часто распределены. Большие системы: набор отдельных взаимодействующих систем, brownfield (интеграция со старыми системами), сложная конфигурация, регуляторные ограничения, долгое время закупки и разработки, разнообразные стейкхолдеры. Scaling up — для крупных систем; scaling out — внедрение agile по всей большой организации. Multi-team Scrum: репликация ролей (product owner и ScrumMaster у каждой команды), product architects, release alignment, Scrum of Scrums (ежедневная встреча представителей команд).",
+   "en": "Scaling up is concerned with using agile methods for developing large software systems that cannot be developed by a small team. Scaling out is concerned with how agile methods can be introduced across a large organization.",
+   "asked_as": [
+    "Which is a practical problem with agile methods?",
+    "What is meant by 'scaling out' agile methods?",
+    "In multi-team Scrum, a daily meeting of representatives from each team is called ___",
+    "Why is agile difficult to use for large regulated systems?"
+   ],
+   "trap_ru": "Scaling up (большие системы) ≠ scaling out (вся организация). Ловушка: «agile одинаково хорош для любых систем» — нет, есть проблемы с контрактами, сопровождением, распределёнными командами, регуляцией.",
+   "example_ru": "Национальная банковская система с 10 командами в разных городах использует Scrum of Scrums и общих product architects."
+  },
+  {
+   "term": "Requirements engineering; user and system requirements",
+   "kid_ru": "Перед ремонтом квартиры ты говоришь мастеру: «хочу светлую кухню» — это требование пользователя. А мастер пишет себе: «розетки на высоте 110 см, свет 4000К, 6 светильников» — это системные требования.",
+   "tech_ru": "Requirements — описания сервисов, которые система должна предоставлять, и ограничений на её работу. Requirements engineering (RE) — процесс выявления, анализа, документирования и проверки этих сервисов и ограничений. Требование может быть как высокоуровневым абстрактным утверждением, так и детальной формальной спецификацией. User requirements — на естественном языке плюс диаграммы, без технических деталей, пишутся для заказчиков. System requirements — более детальные описания функций, сервисов и операционных ограничений, пишутся для разработчиков (могут быть частью контракта). Feasibility study — предварительная оценка: стоит ли разрабатывать систему, можно ли уложиться в бюджет и сроки, поддерживает ли она цели организации.",
+   "en": "Requirements engineering is the process of finding out, analyzing, documenting and checking the services and constraints of a system. User requirements are written in natural language plus diagrams for customers; system requirements are more detailed descriptions written for developers.",
+   "asked_as": [
+    "The process of finding out, analyzing, documenting and checking services and constraints is called ___",
+    "User requirements are written for ___",
+    "Which type of requirements gives more detailed descriptions of the system's functions, services and operational constraints?",
+    "A study that decides whether the proposed system is worthwhile is called a ___"
+   ],
+   "trap_ru": "User requirements — для заказчиков, естественный язык, БЕЗ технических деталей; system requirements — для разработчиков, детальные. Не путать с функциональными/нефункциональными: и user, и system requirements могут быть как FR, так и NFR.",
+   "example_ru": "User: «Студент может забронировать аудиторию». System: «Система должна отклонять бронь, если интервал пересекается с существующей бронью той же аудитории; максимальная длительность — 120 минут»."
+  },
+  {
+   "term": "Functional and non-functional requirements",
+   "kid_ru": "Функциональное требование — ЧТО умеет делать велосипед: ехать, тормозить, звонить звонком. Нефункциональное — КАКИМ он должен быть: лёгким, надёжным, выдерживать 100 кг, соответствовать правилам дорожного движения.",
+   "tech_ru": "Functional requirements (FR) — утверждения о сервисах, которые система должна предоставлять, как она реагирует на определённые входы и как ведёт себя в определённых ситуациях; могут явно указывать, чего система НЕ должна делать. Описывают, что система должна делать. Non-functional requirements (NFR) — ограничения на сервисы или функции системы: временные ограничения, ограничения на процесс разработки, ограничения стандартов. NFR часто относятся к системе в целом, а не к отдельным функциям, и связаны с emergent properties: надёжность, время отклика, использование памяти. NFR могут быть критичнее FR: невыполнение NFR может сделать систему бесполезной.",
+   "en": "Functional requirements are statements of services the system should provide, how it should react to particular inputs and behave in particular situations. Non-functional requirements are constraints on the services or functions offered by the system, such as timing constraints, constraints on the development process and standards; they often apply to the system as a whole.",
+   "asked_as": [
+    "Which of the following is a functional requirement?",
+    "Which of the following is a non-functional requirement?",
+    "Non-functional requirements often apply to ___",
+    "'The system shall respond to any query within 2 seconds' is an example of ___"
+   ],
+   "trap_ru": "Если в требовании есть «как быстро / как надёжно / каким стандартам / на каком языке программирования» — это NFR. Если «система должна позволять сделать X / выдать Y» — FR. FR может говорить и о том, чего система НЕ должна делать — это всё ещё FR. Ловушка: «NFR менее важны» — нет, они могут быть критичнее.",
+   "example_ru": "FR: «Студент может отменить бронь». NFR: «Страница бронирования открывается не дольше 2 секунд», «Система работает 99% времени в учебные часы»."
+  },
+  {
+   "term": "Types of non-functional requirements",
+   "kid_ru": "Правила для школьной формы бывают трёх видов: про саму форму (не мнётся, тёплая — product), правила школы (только синий цвет — organisational) и законы страны (ткань безопасна для детей — external).",
+   "tech_ru": "1) Product requirements — указывают, что поставляемый продукт должен вести себя определённым образом: скорость выполнения, надёжность, удобство (usability), эффективность (performance, space), dependability, security. 2) Organisational requirements — следствие политик и процедур организации (заказчика или разработчика): используемые стандарты процесса, требования к реализации (язык программирования, метод разработки), environmental, operational, development requirements. 3) External requirements — возникают из факторов, внешних по отношению к системе и процессу разработки: interoperability (совместимость с другими системами), legislative (законодательство — безопасность, приватность, бухучёт), regulatory, ethical requirements.",
+   "en": "Product requirements: the delivered product must behave in a particular way, e.g. execution speed, reliability. Organisational requirements: a consequence of organisational policies and procedures, e.g. process standards used, implementation requirements. External requirements: arise from factors external to the system and its development process, e.g. interoperability and legislative requirements.",
+   "asked_as": [
+    "'The system shall be developed using Java and the company's coding standard' is a(n) ___ requirement",
+    "Legislative requirements belong to which category of non-functional requirements?",
+    "Which type of non-functional requirement specifies execution speed and reliability?",
+    "Interoperability requirements are classified as ___"
+   ],
+   "trap_ru": "Interoperability (совместимость с другими системами) — EXTERNAL, а не product! Язык программирования/стандарт процесса — ORGANISATIONAL. Скорость, надёжность, usability, память — PRODUCT. Законы (GDPR, закон о персональных данных) — EXTERNAL.",
+   "example_ru": "Smart Campus: «ответ ≤ 2 с» — product; «разработка по Scrum и на Python, как принято в KBTU» — organisational; «соответствие закону РК о персональных данных» и «обмен данными с системой WSP» — external."
+  },
+  {
+   "term": "Requirements engineering processes and elicitation stages",
+   "kid_ru": "Чтобы устроить праздник, сначала узнаёшь у всех, чего они хотят (elicitation), потом записываешь список (specification), потом показываешь список и спрашиваешь: «точно так?» (validation). И так по кругу.",
+   "tech_ru": "Процесс RE — итеративный (спираль), с тремя ключевыми активностями: requirements elicitation and analysis (выявление и анализ), requirements specification (документирование), requirements validation (проверка). Плюс управление требованиями (management). Requirements elicitation (иногда называется requirements discovery) — понять работу стейкхолдеров и как новая система может её поддержать. Стадии elicitation по лекции: requirements discovery; requirements classification and organization; requirements prioritization and negotiation; requirements specification (документирование). Проблемы: стейкхолдеры не знают, чего хотят, говорят своими терминами, требования конфликтуют, политические факторы, среда меняется.",
+   "en": "The requirements engineering process includes requirements elicitation and analysis, requirements specification and requirements validation. Requirements elicitation aims to understand the work that stakeholders do and how they might use a new system to help support that work; it is sometimes called requirements discovery.",
+   "asked_as": [
+    "Which are the main activities of the requirements engineering process?",
+    "Requirements elicitation is sometimes called ___",
+    "Which is the correct order of the stages of requirements elicitation?",
+    "Resolving conflicting requirements between stakeholders happens in which stage?"
+   ],
+   "trap_ru": "Порядок стадий elicitation: discovery → classification and organization → prioritization and negotiation → specification. В книге (10e) первая стадия названа «requirements discovery and understanding», а последняя — «requirements documentation»; на тесте используйте формулировку лекции (specification). Конфликты разрешаются в prioritization and negotiation. Процесс RE не линейный, а итеративный (спиральный).",
+   "example_ru": "Smart Campus: опросили студентов и админов (discovery), сгруппировали требования (classification), договорились, что бронь до 2 часов (negotiation), записали (specification)."
+  },
+  {
+   "term": "Requirements elicitation techniques",
+   "kid_ru": "Чтобы узнать, что нужно поварам, можно их спросить (интервью), а можно неделю постоять на кухне и посмотреть, как они реально работают (этнография) — часто они делают не так, как рассказывают. Ещё можно попросить рассказать историю: «как прошёл обычный обед».",
+   "tech_ru": "Interviewing — формальные или неформальные интервью: closed interviews (заранее заготовленные вопросы) и open interviews (без заранее определённой повестки). Проблемы интервью: профессиональный жаргон, неявные (tacit) знания, которые люди не могут сформулировать. Ethnography — наблюдательная техника: аналитик погружается в рабочую среду, чтобы понять реальные операционные процессы и вывести требования; выявляет, как люди реально работают (а не как описано в инструкциях), и социальные/организационные факторы. Ограничение: изучает существующие практики, плохо подходит для инновационных систем. Stories and scenarios — реальные примеры того, как система может использоваться для конкретной задачи; stories — нарративные, высокоуровневые; scenarios — структурированные (начальная ситуация, нормальный поток событий, что может пойти не так, параллельные действия, состояние в конце).",
+   "en": "Elicitation techniques: interviewing (closed and open), ethnography (an observational technique used to understand operational processes and help derive requirements), and stories and scenarios (real-life examples of how a system can be used for a particular task).",
+   "asked_as": [
+    "An observational technique used to understand operational processes and derive requirements is called ___",
+    "Interviews with a predefined set of questions are called ___",
+    "Which elicitation technique is most effective at discovering how people actually work rather than how procedures say they should?",
+    "Which elicitation technique is LEAST suitable for innovative systems with no existing practice?"
+   ],
+   "trap_ru": "Ethnography = НАБЛЮДЕНИЕ, а не опрос и не анкета. Closed interview = заранее заготовленные вопросы; open = свободная беседа. Ethnography плохо подходит для принципиально новых систем, т.к. изучает существующие практики.",
+   "example_ru": "Аналитик неделю сидит в деканате и видит, что расписание аудиторий ведут в бумажном журнале и по WhatsApp — это ethnography."
+  },
+  {
+   "term": "Requirements specification",
+   "kid_ru": "Это записать договорённости так, чтобы все поняли одинаково. Можно написать обычным текстом, можно заполнить анкету-шаблон, можно нарисовать схему «кто что делает с системой».",
+   "tech_ru": "Requirements specification — процесс записи user и system requirements в requirements document. Стейкхолдеры по-разному понимают требования, бывают конфликты и несогласованности. Способы: Natural language specification — самый распространённый способ (выразительный и универсальный, но потенциально расплывчатый и двусмысленный); Structured specifications — structured natural language: требования пишутся стандартным образом по шаблону/форме, а не свободным текстом; Use cases — описание взаимодействия пользователей и системы через графическую модель (UML) и структурированный текст. Software requirements document (SRS, software requirements specification) — официальное утверждение того, что разработчики должны реализовать; может включать user и system requirements. В agile вместо формального документа истории пишут на карточках/досках, пользователь приоритизирует их для следующего инкремента. При аутсорсинге спецификация должна быть детальной и точной; при in-house итеративной разработке — может быть менее детальной.",
+   "en": "Requirements specification is the process of writing down the user and system requirements in a requirements document. The software requirements document (SRS) is an official statement of what the system developers should implement.",
+   "asked_as": [
+    "The official statement of what the system developers should implement is called ___",
+    "Writing requirements in a standard way rather than as free-form text is called ___",
+    "Which is the most widely used way of specifying requirements?",
+    "When should the requirements document be most detailed and precise?"
+   ],
+   "trap_ru": "Natural language — самый распространённый способ (ловушка: «UML самый распространённый»). Structured natural language — всё ещё естественный язык, но по шаблону. SRS детальнее при outsourcing; в agile часто вообще нет формального SRS.",
+   "example_ru": "Шаблон: Function: Book room; Inputs: room_id, start, end; Pre-condition: room not blocked; Action: create booking; Post-condition: confirmation sent."
+  },
+  {
+   "term": "Requirements validation",
+   "kid_ru": "Перед тем как отдать список покупок брату, проверяешь: правда ли это нужно, нет ли противоречий («купи молоко» и «не покупай молочное»), всё ли записано, хватит ли денег и можно ли потом проверить, что купил.",
+   "tech_ru": "Requirements validation — процесс проверки, что требования описывают систему, которую заказчик действительно хочет. Пересекается с elicitation и analysis, так как занимается поиском проблем в требованиях. Важно: исправление проблемы в требованиях через изменение системы обычно намного дороже, чем исправление ошибок дизайна или кода — приходится менять дизайн, реализацию и заново тестировать (Sommerville). Проверки: validity (отражают реальные нужды), consistency (нет конфликтов), completeness (всё включено), realism (реализуемо при бюджете и технологиях), verifiability (можно проверить/протестировать). Техники: requirements reviews (систематический ручной анализ), prototyping, test-case generation.",
+   "en": "Requirements validation is the process of checking that requirements define the system that the customer really wants. It overlaps with elicitation and analysis, as it is concerned with finding problems with the requirements.",
+   "asked_as": [
+    "The process of checking that requirements define the system the customer really wants is called ___",
+    "Which check ensures that requirements do not conflict with each other?",
+    "Which of the following is a requirements validation technique?",
+    "Checking that requirements can actually be implemented given the budget and technology is called ___ check"
+   ],
+   "trap_ru": "Consistency (нет противоречий) ≠ completeness (ничего не пропущено). Realism = реализуемо; verifiability = можно написать тест. Validation требований ≠ validation ПО (тестирование готовой системы).",
+   "example_ru": "Требование «система должна быть быстрой» не проходит verifiability; заменяют на «ответ ≤ 2 секунд при 500 пользователях»."
+  },
+  {
+   "term": "Requirements change and management",
+   "kid_ru": "Ты планируешь день рождения, а гости всё время меняют пожелания. Нужно правило: каждое изменение записываем, считаем, сколько оно стоит, и только потом решаем — делаем или нет.",
+   "tech_ru": "Требования к большим системам постоянно меняются. Одна причина — такие системы решают «wicked» problems — проблемы, которые невозможно полностью определить (Rittel and Webber 1973). После установки системы неизбежно появляются новые требования (частично из-за ошибок и пропусков в исходных требованиях); меняются бизнес и технологии; те, кто платит, и те, кто пользуется, — разные люди. Requirements management planning — как будут управляться эволюционирующие требования: идентификация требований, процесс управления изменениями, политики трассируемости (traceability), инструментальная поддержка (выбирается на этапе планирования). Requirements change management применяется ко всем предложенным изменениям ПОСЛЕ утверждения документа требований; нужно решить, оправдывают ли выгоды новых требований затраты. Этапы: problem analysis and change specification → change analysis and costing → change implementation.",
+   "en": "Requirements for large software systems are always changing, partly because they address 'wicked' problems that cannot be completely defined. Requirements change management should be applied to all proposed changes after the requirements document has been approved, to decide if the benefits justify the costs.",
+   "asked_as": [
+    "Problems that cannot be completely defined are called ___ problems",
+    "When should requirements change management be applied?",
+    "Why is requirements change management essential?",
+    "Which is the correct order of stages in requirements change management?"
+   ],
+   "trap_ru": "Change management применяется ПОСЛЕ утверждения документа требований. Ключевой вопрос — выгода vs стоимость реализации. «Wicked problem» — не «злая задача», а задача, которую невозможно полностью определить заранее.",
+   "example_ru": "После запуска Smart Campus деканат просит бронирование спортзала. Команда анализирует, оценивает стоимость и только потом решает включить в следующий спринт."
+  },
+  {
+   "term": "LLM and prompt engineering",
+   "kid_ru": "LLM — это суперавтодополнение как на телефоне, только оно может дописать целое сочинение или программу. А prompt engineering — умение так попросить, чтобы получить нужное: «нарисуй собаку» vs «нарисуй смешного рыжего щенка с мячиком для 6-летнего».",
+   "tech_ru": "LLM (Large Language Model) — тип ИИ на основе глубокого обучения, обученный на огромных объёмах текста, чтобы понимать, резюмировать, переводить, предсказывать и генерировать текст; лежит в основе ChatGPT, Claude, Gemini. Как работает: 1) Tokenization — разбиение текста на токены; 2) Embeddings — придание словам смысла (векторы); 3) Transformer architecture — механизм attention; 4) Next-token prediction — предсказание следующего токена. Prompt engineering — практика проектирования, структурирования и формулирования инструкций (prompts), чтобы ИИ дал максимально точный и полезный ответ. Элементы промпта: role, context, constraints, examples. Практика #02: промпт — это инженерный вход; меняй его осознанно, тестируй результат, решай на основе доказательств, а не первого впечатления. Честный эксперимент: одна модель, один язык, новый чат на каждый промпт, неизменная задача и тесты, меняется только промпт; записывать промпт, вывод, результат тестов и оценку.",
+   "en": "An LLM is a type of AI powered by deep learning, trained on massive amounts of text to understand, summarize, translate, predict and generate human-like language. Prompt engineering is the practice of designing, structuring and phrasing prompts so that an AI model gives the most accurate, helpful, high-quality response.",
+   "asked_as": [
+    "Which is the correct order of how an LLM processes text?",
+    "Breaking text into pieces before processing is called ___",
+    "In a fair prompt experiment, what should be changed between runs?",
+    "What is prompt engineering?"
+   ],
+   "trap_ru": "Порядок: tokenization → embeddings → transformer (attention) → next-token prediction. В честном эксперименте меняется ТОЛЬКО промпт, а модель, задача, язык и тесты остаются теми же; каждый промпт — в новом чате. Убедительный на вид ответ может пропускать требования и граничные случаи.",
+   "example_ru": "Prompt A: «Write Python code to analyze student marks» (минимальный) vs Prompt C с ролью, ограничениями, примером [40,60,80] → 60 и тестами на пустой список, текст и значения вне 0–100."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agile methods (rapid software development)",
+   "q": "According to the Agile Manifesto, which is valued more?",
+   "options": [
+    "Following a plan over responding to change",
+    "Working software over comprehensive documentation",
+    "Comprehensive documentation over working software",
+    "Contract negotiation over customer collaboration"
+   ],
+   "answer": 1,
+   "explain_ru": "Ценности Manifesto: individuals and interactions > processes and tools; working software > comprehensive documentation; customer collaboration > contract negotiation; responding to change > following a plan. Остальные варианты перевёрнуты."
+  },
+  {
+   "type": "multi",
+   "level": 1,
+   "topic": "Agile methods (rapid software development)",
+   "q": "Choose TWO values from the Agile Manifesto.",
+   "options": [
+    "Processes and tools over individuals and interactions",
+    "Customer collaboration over contract negotiation",
+    "Individuals and interactions over processes and tools",
+    "Following a plan over responding to change",
+    "Comprehensive documentation over working software"
+   ],
+   "answer": [
+    1,
+    2
+   ],
+   "explain_ru": "Две верные ценности стоят в правильном порядке. Остальные варианты — перевёрнутые формулировки (типичная ловушка)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Agile methods (rapid software development)",
+   "q": "Which of the following is NOT a principle of agile methods?",
+   "options": [
+    "Comprehensive upfront design",
+    "Incremental delivery of software",
+    "Embrace change",
+    "Close customer involvement"
+   ],
+   "answer": 0,
+   "explain_ru": "Принципы agile: customer involvement, incremental delivery, people not process, embrace change, maintain simplicity. Детальный проект заранее — черта plan-driven."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Agile methods (rapid software development)",
+   "q": "The Agile Manifesto states that documentation and plans have no value.",
+   "answer": false,
+   "explain_ru": "Ложь. Manifesto говорит: «while there is value in the items on the right, we value the items on the left more». Документация ценна, просто работающее ПО ценнее."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Plan-based vs agile development",
+   "q": "According to the lecture, agile methods have been particularly successful for which TWO kinds of system development?",
+   "options": [
+    "Systems developed by several companies under fixed legal contracts",
+    "Custom system development within an organization where the customer is committed to be involved and there are few external stakeholders and regulations",
+    "Embedded systems with fixed hardware",
+    "Large safety-critical systems requiring regulatory approval",
+    "Product development where a software company develops a small or medium-sized product for sale"
+   ],
+   "answer": [
+    1,
+    4
+   ],
+   "explain_ru": "Слайды: 1) малые/средние продукты на продажу (почти все приложения сейчас делают agile); 2) заказные системы внутри организации с вовлечённым заказчиком и малым числом внешних стейкхолдеров и регуляций."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Plan-based vs agile development",
+   "q": "A government agency needs a large air traffic control system. The regulator requires a complete, detailed specification and safety analysis before implementation. Which approach is most appropriate?",
+   "options": [
+    "Plan-driven development",
+    "Scrum with one small team only",
+    "Vibe coding",
+    "Pure agile with no documentation"
+   ],
+   "answer": 0,
+   "explain_ru": "Нужна детальная спецификация до реализации, safety-критичность, регулятор и масштаб — всё это аргументы за plan-driven."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Plan-based vs agile development",
+   "q": "A startup is building a mobile app; the product owner sits with the team and requirements change every few weeks after user feedback. Which approach fits best?",
+   "options": [
+    "Waterfall model",
+    "Plan-driven with full upfront specification",
+    "Agile development",
+    "Formal methods"
+   ],
+   "answer": 2,
+   "explain_ru": "Малый продукт, вовлечённый заказчик, частые изменения — классический случай для agile."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Plan-based vs agile development",
+   "q": "A plan-driven process can also be incremental.",
+   "answer": true,
+   "explain_ru": "Верно. Plan-driven не равен waterfall: можно планировать инкременты заранее. Отличие agile — в инкрементном планировании и переплетении активностей."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Extreme Programming (XP)",
+   "q": "Which of the following is NOT an Extreme Programming (XP) practice?",
+   "options": [
+    "Detailed upfront design documentation",
+    "Pair programming and collective ownership",
+    "Small, frequent system releases",
+    "Continuous integration of new code"
+   ],
+   "answer": 0,
+   "explain_ru": "Практики XP: incremental planning, small releases, simple design, test-first, refactoring, pair programming, collective ownership, continuous integration, sustainable pace, on-site customer. Детальная документация заранее — не XP."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Extreme Programming (XP)",
+   "q": "In XP, what does 'sustainable pace' mean?",
+   "options": [
+    "Developers should work as fast as possible to deliver every increment ahead of the planned schedule",
+    "Large amounts of overtime are not acceptable, as the net effect is often reduced code quality and productivity",
+    "The team should keep a slow, fixed rhythm of one major system release per year to avoid stress",
+    "Each developer owns a separate module so that the workload is spread evenly across the whole team"
+   ],
+   "answer": 1,
+   "explain_ru": "Sustainable pace — без больших переработок, потому что сверхурочные снижают качество и продуктивность."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Extreme Programming (XP)",
+   "q": "In XP, a new build of the system is accepted only if all tests run successfully.",
+   "answer": true,
+   "explain_ru": "Верно. В XP все тесты прогоняются для каждой сборки, и сборка принимается только при их успешном прохождении."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Extreme Programming (XP)",
+   "q": "Match each XP practice with its description.",
+   "pairs": [
+    [
+     "Continuous integration",
+     "Completed work is integrated into the whole system and all tests are run"
+    ],
+    [
+     "On-site customer",
+     "A representative of the end-user is available full time to the team"
+    ],
+    [
+     "Small releases",
+     "The minimal useful set of functionality is developed first and released frequently"
+    ],
+    [
+     "Simple design",
+     "Enough design is carried out to meet the current requirements and no more"
+    ]
+   ],
+   "explain_ru": "Это определения практик XP из Sommerville (fig. 3.4)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "User stories",
+   "q": "In XP, user requirements are expressed as ___.",
+   "options": [
+    "formal mathematical specifications",
+    "user stories written on cards",
+    "UML deployment diagrams",
+    "SRS documents of hundreds of pages"
+   ],
+   "answer": 1,
+   "explain_ru": "В XP требования выражаются как user stories на карточках; команда разбивает их на задачи и оценивает."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "User stories",
+   "q": "Which is the typical template of a user story?",
+   "options": [
+    "The system shall [function] within [time]",
+    "As a [role], I want [goal], so that [reason]",
+    "Given [context], When [action], Then [result]",
+    "Actor → Use case → System boundary"
+   ],
+   "answer": 1,
+   "explain_ru": "User story: As a [role], I want [goal], so that [reason]. Given/When/Then — шаблон acceptance criteria. «The system shall…» — системное требование."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "User stories",
+   "q": "A key problem with user stories is that it is difficult to judge whether they cover all essential requirements.",
+   "answer": true,
+   "explain_ru": "Верно. Истории понятны людям, но сложно понять, полно ли они покрывают систему (особенно NFR)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Refactoring",
+   "q": "Improving the structure and readability of code without changing its functionality is called ___.",
+   "options": [
+    "Reverse engineering",
+    "Re-implementation",
+    "Debugging",
+    "Refactoring"
+   ],
+   "answer": 3,
+   "explain_ru": "Refactoring — улучшение структуры без изменения поведения. Debugging — исправление ошибок (поведение меняется), reverse engineering — восстановление дизайна по коду."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Refactoring",
+   "q": "Which of the following is an example of refactoring?",
+   "options": [
+    "Changing the business rule for maximum booking time",
+    "Fixing a bug that charged users twice",
+    "Adding a new payment method to the app",
+    "Reorganizing a class hierarchy to remove duplicate code"
+   ],
+   "answer": 3,
+   "explain_ru": "Удаление дублирования без изменения поведения — рефакторинг. Новая функция, исправление бага и изменение бизнес-правила меняют поведение."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Test-first development",
+   "q": "In test-first development, when are tests written?",
+   "options": [
+    "Only during acceptance testing, with the customer present",
+    "Only by an external test team after the code is complete",
+    "Before the code that implements the functionality",
+    "After the system is delivered and used by real customers"
+   ],
+   "answer": 2,
+   "explain_ru": "Test-first: тест пишется до кода; это заодно уточняет требования и интерфейс."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Test-first development",
+   "q": "Choose TWO problems of test-first development.",
+   "options": [
+    "It is difficult to judge the completeness of a set of tests",
+    "It prevents customers from being involved",
+    "Tests cannot be automated",
+    "Programmers prefer programming to testing and may take shortcuts when writing tests",
+    "It removes the need for requirements"
+   ],
+   "answer": [
+    0,
+    3
+   ],
+   "explain_ru": "Проблемы: программисты срезают углы в тестах, некоторые тесты трудно писать инкрементно, полноту набора тестов сложно оценить. Тесты как раз автоматизируются (JUnit), а заказчик участвует в acceptance tests."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Test-first development",
+   "q": "Test-first development relies on automated testing frameworks such as JUnit so that all tests can be run every time a change is made.",
+   "answer": true,
+   "explain_ru": "Верно: автоматизация позволяет прогонять весь набор тестов после каждого изменения."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Pair programming",
+   "q": "Choose THREE advantages of pair programming.",
+   "options": [
+    "It encourages refactoring",
+    "It supports collective ownership and responsibility for the system",
+    "It is proven to double the productivity of every developer",
+    "It acts as an informal review process because each line of code is seen by at least two people",
+    "It removes the need for testing"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain_ru": "Плюсы: коллективная ответственность, неформальное ревью, поощрение рефакторинга, распространение знаний. Удвоение производительности не доказано; тестирование всё равно нужно."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Scrum (agile project management)",
+   "q": "In Scrum, the list of 'to do' items that the team must tackle is called the ___.",
+   "options": [
+    "Burn-down",
+    "Sprint review",
+    "Velocity",
+    "Product backlog"
+   ],
+   "answer": 3,
+   "explain_ru": "Product backlog — список функций, требований, улучшений. Velocity — сколько успевают за спринт."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Scrum (agile project management)",
+   "q": "Who is responsible for ensuring that the Scrum process is followed and for protecting the team from external distractions?",
+   "options": [
+    "Customer",
+    "Development team",
+    "ScrumMaster",
+    "Product owner"
+   ],
+   "answer": 2,
+   "explain_ru": "ScrumMaster следит за процессом и убирает помехи. Product owner определяет и приоритизирует функции."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Scrum (agile project management)",
+   "q": "Match each Scrum term with its meaning.",
+   "pairs": [
+    [
+     "Velocity",
+     "Estimate of how much backlog effort the team can cover in one sprint"
+    ],
+    [
+     "Daily scrum",
+     "Short daily meeting to share progress and problems"
+    ],
+    [
+     "Potentially shippable product increment",
+     "Software produced by a sprint that could be delivered"
+    ],
+    [
+     "Product backlog",
+     "List of to-do items the team must tackle"
+    ]
+   ],
+   "explain_ru": "Ключевые термины Scrum по Sommerville (fig. 3.8)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Scrum (agile project management)",
+   "q": "The ScrumMaster is a traditional project manager who assigns tasks to each developer.",
+   "answer": false,
+   "explain_ru": "Ложь. ScrumMaster — фасилитатор процесса; команда самоорганизуется и сама распределяет задачи."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Scaling agile methods",
+   "q": "Choose TWO practical problems with agile methods mentioned by Sommerville.",
+   "options": [
+    "Agile methods are most appropriate for new software development rather than software maintenance",
+    "The informality of agile development is incompatible with the legal approach to contract definition used in many large companies",
+    "Agile teams never talk to customers",
+    "Agile methods require huge documents",
+    "Agile cannot produce working software"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Проблемы: несовместимость неформальности с юридическими контрактами, лучше подходит для новой разработки, чем для сопровождения, и рассчитан на co-located команды."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Scaling agile methods",
+   "q": "What is 'scaling out' of agile methods?",
+   "options": [
+    "Increasing sprint length so that agile teams can handle very large and long-lived software projects",
+    "Using agile methods to develop very large software systems that cannot be built by a single small team",
+    "Introducing agile methods across a large organization with many years of software development experience",
+    "Removing the product owner role so that several agile teams can be coordinated by one project manager"
+   ],
+   "answer": 2,
+   "explain_ru": "Scaling out — внедрение agile по всей большой организации. Scaling up — использование agile для разработки очень больших систем (это ловушка-вариант). Увеличение спринтов и удаление product owner к масштабированию не относятся."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Requirements engineering; user and system requirements",
+   "q": "The process of finding out, analyzing, documenting and checking the services and constraints of a system is called ___.",
+   "options": [
+    "Requirements engineering",
+    "Architectural design",
+    "System modeling",
+    "Software validation"
+   ],
+   "answer": 0,
+   "explain_ru": "Определение со слайда: RE — найти, проанализировать, задокументировать и проверить сервисы и ограничения."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Requirements engineering; user and system requirements",
+   "q": "User requirements are ___.",
+   "options": [
+    "written in natural language plus diagrams, with no technical details, for customers",
+    "written in source code",
+    "detailed descriptions of functions and constraints written for developers",
+    "only non-functional requirements"
+   ],
+   "answer": 0,
+   "explain_ru": "User requirements — для заказчиков, естественный язык + диаграммы. Детальные для разработчиков — system requirements."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Requirements engineering; user and system requirements",
+   "q": "Which statement is a SYSTEM requirement rather than a user requirement?",
+   "options": [
+    "The university needs a better way to use its rooms, so that fewer study spaces stay empty during the day.",
+    "The system shall reject a booking whose interval overlaps an existing booking of the same room; max duration is 120 minutes.",
+    "Students want an easy and quick way to find a free study room on campus whenever they need one.",
+    "The app shall let students book study rooms and see their own bookings from a phone or a laptop."
+   ],
+   "answer": 1,
+   "explain_ru": "Системное требование детальное, точное, для разработчиков (правила пересечения и длительность). Остальные — высокоуровневые формулировки на языке пользователя."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Functional and non-functional requirements",
+   "q": "Which of the following is a functional requirement?",
+   "options": [
+    "The system shall be implemented in Java.",
+    "The system shall comply with the national data protection law.",
+    "The system shall be available 99.9% of the time.",
+    "A user shall be able to search the appointments lists for all clinics."
+   ],
+   "answer": 3,
+   "explain_ru": "Поиск по спискам — услуга системы (FR). Доступность — product NFR, Java — organisational NFR, закон — external NFR."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Functional and non-functional requirements",
+   "q": "'The system shall respond to any user query within 2 seconds.' This is a ___.",
+   "options": [
+    "non-functional product requirement",
+    "organisational non-functional requirement",
+    "functional user requirement",
+    "functional system requirement"
+   ],
+   "answer": 0,
+   "explain_ru": "Время отклика — ограничение на поведение самого продукта (performance) → product NFR. Organisational NFR — о процессах и правилах организации; functional — о том, ЧТО делает система, а не как быстро."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Functional and non-functional requirements",
+   "q": "Functional requirements may also explicitly state what the system should NOT do.",
+   "answer": true,
+   "explain_ru": "Верно, слайд: «In some cases, the functional requirements may also explicitly state what the system should not do»."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Functional and non-functional requirements",
+   "q": "Failing to meet a non-functional requirement can make the whole system unusable.",
+   "answer": true,
+   "explain_ru": "Верно. Например, если система управления самолётом не сертифицирована по надёжности, её нельзя использовать вообще."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Types of non-functional requirements",
+   "q": "Requirements that are a consequence of organisational policies and procedures, such as process standards and implementation requirements, are called ___.",
+   "options": [
+    "Functional requirements",
+    "Organisational requirements",
+    "External requirements",
+    "Product requirements"
+   ],
+   "answer": 1,
+   "explain_ru": "Организационные — из политик и процедур (стандарты процесса, язык, метод разработки)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Types of non-functional requirements",
+   "q": "Interoperability requirements and legislative requirements belong to which category?",
+   "options": [
+    "External requirements",
+    "User requirements",
+    "Product requirements",
+    "Organisational requirements"
+   ],
+   "answer": 0,
+   "explain_ru": "External — от факторов вне системы и процесса разработки: interoperability, legislative, ethical, regulatory. Ловушка: interoperability кажется «продуктовым», но это external."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Types of non-functional requirements",
+   "q": "Match each non-functional requirement with its type.",
+   "pairs": [
+    [
+     "The system shall process 100 transactions per second",
+     "Product requirement"
+    ],
+    [
+     "Development shall follow the company's ISO process standard",
+     "Organisational requirement"
+    ],
+    [
+     "Patient data shall be handled according to the national privacy law",
+     "External requirement"
+    ]
+   ],
+   "explain_ru": "Скорость — product; стандарт процесса компании — organisational; закон — external."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Types of non-functional requirements",
+   "q": "For Smart Campus: 'The system must exchange booking data with the university's existing timetable system.' What type of requirement is this?",
+   "options": [
+    "Product non-functional requirement (dependability)",
+    "Product non-functional requirement (efficiency)",
+    "Organisational non-functional requirement (operational)",
+    "External non-functional requirement (interoperability)"
+   ],
+   "answer": 3,
+   "explain_ru": "Совместимость с внешней системой — interoperability → external requirement. Product NFR — свойства самого продукта (скорость, надёжность, память); organisational — правила и процессы организации."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Requirements engineering processes and elicitation stages",
+   "q": "Requirements elicitation is sometimes called ___.",
+   "options": [
+    "requirements traceability",
+    "requirements validation",
+    "requirements testing",
+    "requirements discovery"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: «It is, sometimes, called requirements discovery»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Requirements engineering processes and elicitation stages",
+   "q": "Which is the correct order of the stages of requirements elicitation listed in the lecture?",
+   "options": [
+    "Discovery → Classification and organization → Prioritization and negotiation → Specification",
+    "Specification → Discovery → Prioritization and negotiation → Classification and organization",
+    "Prioritization and negotiation → Discovery → Specification → Classification and organization",
+    "Classification and organization → Specification → Discovery → Prioritization and negotiation"
+   ],
+   "answer": 0,
+   "explain_ru": "Discovery → classification and organization → prioritization and negotiation → specification."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Requirements engineering processes and elicitation stages",
+   "q": "Two stakeholder groups want conflicting features. In which elicitation stage is this resolved?",
+   "options": [
+    "Requirements specification",
+    "Requirements discovery",
+    "Requirements classification and organization",
+    "Requirements prioritization and negotiation"
+   ],
+   "answer": 3,
+   "explain_ru": "Конфликты разрешаются переговорами и приоритизацией в стадии prioritization and negotiation."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Requirements elicitation techniques",
+   "q": "An observational technique in which an analyst immerses themselves in the working environment to understand operational processes is called ___.",
+   "options": [
+    "Interviewing",
+    "Prototyping",
+    "Ethnography",
+    "Brainstorming"
+   ],
+   "answer": 2,
+   "explain_ru": "Ethnography — наблюдение за реальной работой. Интервью — опрос, прототип — модель системы."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Requirements elicitation techniques",
+   "q": "Analysts suspect that dean's office staff work differently from the official procedures and cannot explain their tacit knowledge in interviews. Which technique is most suitable?",
+   "options": [
+    "Test-case generation",
+    "Closed interviews",
+    "Ethnography",
+    "Reading the SRS"
+   ],
+   "answer": 2,
+   "explain_ru": "Этнография выявляет, как люди РЕАЛЬНО работают, и неявные знания, которые трудно выразить на интервью."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Requirements elicitation techniques",
+   "q": "Interviews in which the stakeholder answers a predefined set of questions are called ___.",
+   "options": [
+    "Ethnographic interviews",
+    "Open interviews",
+    "Closed interviews",
+    "Scenario interviews"
+   ],
+   "answer": 2,
+   "explain_ru": "Closed — заранее заготовленные вопросы; open — без заранее определённой повестки."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Requirements elicitation techniques",
+   "q": "Ethnography is particularly effective for discovering requirements for radically new, innovative systems.",
+   "answer": false,
+   "explain_ru": "Ложь. Этнография изучает существующие практики, поэтому плохо подходит для инновационных систем, которых ещё нет."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Requirements specification",
+   "q": "The official statement of what the system developers should implement is called ___.",
+   "options": [
+    "The software architecture document (SAD)",
+    "The system test plan and test cases",
+    "The software requirements document (SRS)",
+    "The project management plan (PMP)"
+   ],
+   "answer": 2,
+   "explain_ru": "SRS — официальное утверждение того, что нужно реализовать; включает user и system requirements."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Requirements specification",
+   "q": "Writing requirements in a standard way using templates or forms rather than as free-form text is called ___.",
+   "options": [
+    "Ethnography",
+    "Natural language specification",
+    "Formal mathematical specification",
+    "Structured natural language specification"
+   ],
+   "answer": 3,
+   "explain_ru": "Structured specification — естественный язык, но по шаблону."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Requirements specification",
+   "q": "Which is the most widely used way of specifying system and software requirements?",
+   "options": [
+    "Mathematical formal specification",
+    "UML state diagrams",
+    "Natural language",
+    "Source code"
+   ],
+   "answer": 2,
+   "explain_ru": "Слайд: «Natural language will continue to be the most widely used way of specifying system and software requirements»."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Requirements specification",
+   "q": "A bank outsources development of its loan system to a separate company. How detailed should the requirements document be?",
+   "options": [
+    "Only a context diagram",
+    "Very detailed and precise",
+    "Not needed at all",
+    "Only a few user stories on cards"
+   ],
+   "answer": 1,
+   "explain_ru": "При разработке внешней компанией спецификация должна быть детальной и точной (это часть контракта). Менее детальный документ допустим при in-house итеративной разработке."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Requirements validation",
+   "q": "Match each requirements validation check with its question.",
+   "pairs": [
+    [
+     "Validity",
+     "Does the requirement reflect the real needs of users?"
+    ],
+    [
+     "Consistency",
+     "Are there any conflicts between requirements?"
+    ],
+    [
+     "Completeness",
+     "Are all required functions and constraints included?"
+    ],
+    [
+     "Realism",
+     "Can it be implemented with the available budget and technology?"
+    ],
+    [
+     "Verifiability",
+     "Can a test be written to check it?"
+    ]
+   ],
+   "explain_ru": "Пять проверок при валидации требований (Sommerville 4.6)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Requirements validation",
+   "q": "Choose THREE requirements validation techniques.",
+   "options": [
+    "Test-case generation",
+    "Pair programming",
+    "Refactoring",
+    "Prototyping",
+    "Requirements reviews"
+   ],
+   "answer": [
+    0,
+    3,
+    4
+   ],
+   "explain_ru": "Техники валидации требований: ревью, прототипирование, генерация тест-кейсов. Pair programming и refactoring — практики XP для кода."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Requirements validation",
+   "q": "A requirement says: 'The system should be user-friendly.' Which validation check does it most clearly fail?",
+   "options": [
+    "Verifiability",
+    "Validity",
+    "Realism",
+    "Consistency"
+   ],
+   "answer": 0,
+   "explain_ru": "«User-friendly» невозможно проверить тестом — нарушение verifiability. Лучше: «новый пользователь бронирует аудиторию без обучения за ≤ 3 минуты»."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Requirements change and management",
+   "q": "Problems that cannot be completely defined, which make requirements of large systems change frequently, are called ___ problems.",
+   "options": [
+    "Tame",
+    "Wicked",
+    "Trivial",
+    "Legacy"
+   ],
+   "answer": 1,
+   "explain_ru": "Wicked problems (Rittel and Webber 1973) — задачи, которые невозможно полностью определить."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Requirements change and management",
+   "q": "When should requirements change management be applied?",
+   "options": [
+    "Only during requirements elicitation, before the requirements document has been written and approved",
+    "Only to changes requested by end users, while changes from developers are applied immediately",
+    "Only to changes made after the system has been delivered and put into operational use",
+    "To all proposed changes to the requirements after the requirements document has been approved"
+   ],
+   "answer": 3,
+   "explain_ru": "Слайд: change management применяется ко всем изменениям после утверждения документа требований."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Requirements change and management",
+   "q": "Why is requirements change management essential?",
+   "options": [
+    "To decide whether the benefits of implementing new requirements are justified by the costs",
+    "To make sure every change request is implemented immediately, without any impact analysis",
+    "To increase the number of requirements so that the system covers more user scenarios",
+    "To prevent any requirement changes once the requirements document has been approved"
+   ],
+   "answer": 0,
+   "explain_ru": "Цель — решить, оправдывают ли выгоды стоимость реализации изменения (с анализом влияния). Изменения после утверждения не запрещены, но и не внедряются сразу без анализа."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Requirements change and management",
+   "q": "Once a system has been installed and is regularly used, new requirements inevitably emerge.",
+   "answer": true,
+   "explain_ru": "Верно (слайд), частично из-за ошибок и пропусков в исходных требованиях."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "LLM and prompt engineering",
+   "q": "Which is the correct order of steps in how an LLM works, according to Practice #02?",
+   "options": [
+    "Transformer → Embeddings → Tokenization → Next-token prediction",
+    "Tokenization → Embeddings → Transformer (attention) → Next-token prediction",
+    "Embeddings → Tokenization → Next-token prediction → Transformer",
+    "Next-token prediction → Tokenization → Embeddings → Transformer"
+   ],
+   "answer": 1,
+   "explain_ru": "Шаги: 1) разбить текст на токены; 2) придать смысл (embeddings); 3) attention (transformer); 4) предсказать следующий токен."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "LLM and prompt engineering",
+   "q": "In a fair prompt experiment (Practice #02), which should be changed between Prompt A, B and C?",
+   "options": [
+    "The programming language",
+    "Only the prompt design",
+    "The test cases",
+    "The AI model"
+   ],
+   "answer": 1,
+   "explain_ru": "Контролируемый эксперимент: одна модель, один язык, задача и тесты неизменны, каждый промпт — в новом чате; меняется только дизайн промпта."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "LLM and prompt engineering",
+   "q": "According to Practice #02, which THREE elements can be deliberately varied in a prompt?",
+   "options": [
+    "The grading rubric",
+    "The test cases",
+    "Constraints",
+    "Examples",
+    "Role"
+   ],
+   "answer": [
+    2,
+    3,
+    4
+   ],
+   "explain_ru": "Варьируют role, context, constraints, examples. Тесты и рубрика должны оставаться одинаковыми для честного сравнения."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "LLM and prompt engineering",
+   "q": "According to Practice #02, the best prompt should be chosen based on first impressions of how convincing the output looks.",
+   "answer": false,
+   "explain_ru": "Ложь. Промпт — инженерный вход: выбор делается по доказательствам (тесты, рубрика), а не по первому впечатлению. AI-вывод может выглядеть убедительно, но пропускать требования и граничные случаи."
+  }
+ ]
+}

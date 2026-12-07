@@ -1,0 +1,986 @@
+{
+ "id": "FB10",
+ "subject": "FB",
+ "n": 10,
+ "title_ru": "Теория принятия решений: деньги во времени, риск, полезность, критерии выбора; поддержка решений (BI, DSS)",
+ "title_en": "Decision Theory and Enhancing Decision Making",
+ "source": "Lecture 10: BIS_DecisionTheory slides + DecisionTheory/DecisionMaking xlsx + Laudon & Laudon ch. 12 'Enhancing Decision Making' (Lecture11.pdf)",
+ "summary_ru": "Первая часть — количественная теория решений: дисконтирование (PV = FV/(1+r)^t), ожидаемое значение E(X) и ожидаемая полезность EU, отношение к риску (risk averse — вогнутая √x, risk neutral — x, risk seeking — выпуклая x²), certainty equivalent и risk premium, страховка. Затем критерии выбора в условиях неопределённости на одной и той же матрице (Small/Medium/Large × Low/Medium/High): Maximax, Maximin (Wald), Hurwicz, Laplace, Savage (minimax regret) и EMV при вероятностях 0.5/0.3/0.2. Вторая часть (Laudon гл. 12): типы решений, 4 стадии принятия решений, BI и BA, DSS, balanced scorecard, GDSS. На экзамене почти наверняка будет задача «посчитай критерий по матрице» — выучи ответы по матрице курса.",
+ "exam_focus_ru": [
+  "Матрица курса: Small(40,50,60), Medium(10,80,100), Large(−60,55,180). Ответы: Maximax → Large (180); Maximin → Small (40); Hurwicz α=0.6 → Large (84) [S 52, M 64]; Laplace → Medium (63.33); Savage → Medium (max regret 80); EMV(0.5/0.3/0.2) → Medium (49).",
+  "Формулы: Hurwicz H = α·max + (1−α)·min; Laplace = среднее; Regret R = (max в столбце) − a_ij, затем min из max; EMV = Σ p·a.",
+  "Полезность: EU = Σ p·U(x). √x → risk averse (EU лотереи 250/0 ≈ 7.91 < U(100) = 10); CE = 62.5, risk premium = 125 − 62.5 = 62.5. Страховка: EU без страховки ≈ 29.46 < √900 = 30.",
+  "Деньги во времени: PV = FV/(1+r)^t; 110 через год при 10% = 100 сегодня; при 20% = 91.67.",
+  "Laudon: structured / semistructured / unstructured решения; 4 стадии — Intelligence, Design, Choice, Implementation; 3 причины, почему IT не даёт результата (information quality, management filters, organizational inertia and politics).",
+  "BI = инфраструктура (DB, DW, data marts), BA = инструменты (OLAP, статистика, data mining); DSS: what-if, sensitivity, backward sensitivity, pivot tables; balanced scorecard — 4 измерения + KPIs; GDSS — для неструктурированных групповых задач, анонимность."
+ ],
+ "topics": [
+  {
+   "term": "Time value of money",
+   "kid_ru": "1000 тг сегодня лучше, чем 1000 тг через год: сегодня их можно положить в банк, и через год будет больше.",
+   "tech_ru": "Деньги сегодня стоят больше, чем те же деньги в будущем, из-за процентной ставки (discount rate). Формула: PV = FV / (1 + r)^t. Пример курса: $110 через год при r = 10%: PV = 110 / 1.10 = 100 — безразлично, $100 сегодня или $110 через год. При r = 20%: PV = 110 / 1.2 ≈ 91.67 < 100 → лучше $100 сегодня. В xlsx: 50 000 тг под 20% годовых с ежемесячным начислением через месяц = 50 000·(1 + 0.2/12) ≈ 50 833.33.",
+   "en": "Time value of money: PV = FV / (1 + r)^t. PV of $110 in one year at 10% is $100.",
+   "asked_as": [
+    "$100 today or $110 in one year: which is better if the discount rate is 20%?",
+    "What is the present value of $110 received in one year at a 10% discount rate?",
+    "Present value is calculated as ___"
+   ],
+   "trap_ru": "Ловушка — умножить вместо деления: PV = FV/(1+r)^t, а FV = PV·(1+r)^t. Чем ВЫШЕ ставка, тем НИЖЕ PV будущих денег.",
+   "example_ru": "Kaspi Депозит: если банк даёт 20% годовых, то 110 000 тг через год стоят сегодня лишь ≈ 91 667 тг — значит, 100 000 тг сейчас выгоднее."
+  },
+  {
+   "term": "Expected value",
+   "kid_ru": "Если подбрасывать монетку много раз, где орёл = 250, решка = 0, то в среднем за бросок получишь 125. Но в одном броске 125 не выпадет никогда!",
+   "tech_ru": "Ожидаемое значение (expected value): E(X) = Σ p_i·x_i — средневзвешенный по вероятностям результат. Пример курса: X = 250 с p = 0.5 и 0 с p = 0.5 → E(X) = 0.5·250 + 0.5·0 = 125. Это среднее при многократном повторении; в одной игре вы получите 250 или 0, а не 125. Пример xlsx: 50 000 тг или 0 с p = 0.5 → E = 25 000; $1 000 000 или 0 → E = $500 000.",
+   "en": "E(X) = Σ p_i x_i. Example: X = 250 (p = 0.5) or 0 (p = 0.5); E(X) = 125.",
+   "asked_as": [
+    "What is the expected value of a lottery paying 250 with probability 0.5 and 0 otherwise?",
+    "Will you actually receive the expected value in a single play?",
+    "Expected value is defined as ___"
+   ],
+   "trap_ru": "E(X) — не гарантированная сумма и не самый вероятный исход. В лотерее 250/0 результат 125 невозможен.",
+   "example_ru": "Студент решает: подать на грант с шансом 50% получить 500 000 тг (иначе 0) — E = 250 000 тг, хотя реально будет либо 500 000, либо 0."
+  },
+  {
+   "term": "Expected utility and risk attitudes",
+   "kid_ru": "Первая шоколадка радует сильно, десятая — почти никак. Поэтому осторожный человек лучше возьмёт гарантированные 100, чем «то ли 250, то ли ничего».",
+   "tech_ru": "EV = Σ p_i·x_i, EU = Σ p_i·U(x_i). Diminishing marginal utility: U(x) = √x → U(100) = 10, U(400) = 20, U(900) = 30 (каждые +10 утилей требуют всё больше денег). Отношение к риску: risk neutral U(x) = x (EU лотереи = 125 > 100 → лотерея); risk averse — вогнутая √x (EU = 0.5·√250 ≈ 7.91 < U(100) = 10 → берёт $100 гарантированно); risk seeking — выпуклая x² (EU = 0.5·250² = 31 250 > U(100) = 10 000 → лотерея).",
+   "en": "EU = Σ p_i U(x_i). Risk neutrality: U(x) = x; risk aversion: concave utility (U = √x); risk seeking: convex utility (U = x²).",
+   "asked_as": [
+    "Which utility function represents risk aversion?",
+    "Why might $100 certain beat a lottery worth $125 on average?",
+    "With U(x) = x², which option does the decision maker prefer?",
+    "Is maximizing expected money always the best decision?"
+   ],
+   "trap_ru": "Вогнутая (concave, √x) = НЕСКЛОННОСТЬ к риску; выпуклая (convex, x²) = СКЛОННОСТЬ к риску. Не путай: «concave — cautious».",
+   "example_ru": "Человек с √x-полезностью выбирает депозит с гарантированными 100 000 тг, а не крипто-ставку 250 000 / 0."
+  },
+  {
+   "term": "Certainty equivalent and risk premium",
+   "kid_ru": "Сколько гарантированных денег ты бы взял вместо лотереи? Если тебе всё равно между 62.5 наличными и лотереей 250/0 — твой «эквивалент» 62.5.",
+   "tech_ru": "Certainty equivalent (CE) — гарантированная сумма, полезность которой равна ожидаемой полезности лотереи: U(CE) = EU(X). Пример курса: U = √x, EU = 0.5·√250 ≈ 7.906 → CE = 7.906² = 62.5. Risk premium = EV − CE = 125 − 62.5 = 62.5. В xlsx: лотерея $1 000 000/0 (p = 0.5): EU = 0.5·√1 000 000 = 500 → CE = 500² = 250 000. Для risk seeking (U = x²) лотерея 50 000/0: EU = 0.5·50 000² → CE = √(1.25·10⁹) ≈ 35 355 (в файле ≈ 35 300) > E[X] = 25 000.",
+   "en": "Certainty equivalent: U(CE) = EU(X); with U = √x and the 250/0 lottery, CE = 62.5 and risk premium = 125 − 62.5 = 62.5.",
+   "asked_as": [
+    "What guaranteed amount is equivalent to the lottery?",
+    "Risk premium equals ___",
+    "With U(x) = √x and a 50/50 lottery of 250 or 0, the certainty equivalent is ___"
+   ],
+   "trap_ru": "CE ищут через полезность (возвести EU в квадрат для √x), а не делением EV пополам «на глаз». Для risk-averse CE < EV, для risk-seeking CE > EV.",
+   "example_ru": "Предприниматель с √x продал бы шанс 50% выиграть тендер на $1 000 000 всего за $250 000 гарантированно."
+  },
+  {
+   "term": "Insurance and risk aversion",
+   "kid_ru": "Ты платишь немного за страховку телефона, хотя в среднем потерял бы меньше, — зато спишь спокойно и не рискуешь остаться без телефона.",
+   "tech_ru": "Пример курса: W₀ = 1000, вероятность потерять 900 = 0.1, U(x) = √x. EU(без страховки) = 0.9·√1000 + 0.1·√100 ≈ 0.9·31.62 + 0.1·10 ≈ 29.46. Застраховавшись за $100, имеем 900 наверняка: U = √900 = 30 > 29.46. Ожидаемый убыток = 0.1·900 = $90, но risk-averse человек платит $100 — разница $10 — это плата за устранение риска.",
+   "en": "Insurance and risk aversion: W0 = 1000, P(loss of 900) = 0.1, U(x) = √x; EU(no insurance) ≈ 29.46 < U(insured wealth) = √900 = 30.",
+   "asked_as": [
+    "Why insure for $100 against an expected loss of $90?",
+    "What is the expected utility without insurance in the course example?",
+    "A risk-averse person buys insurance when ___"
+   ],
+   "trap_ru": "Страховка с премией больше ожидаемого убытка (100 > 90) НЕ иррациональна для risk-averse: сравнивают полезности (30 > 29.46), а не деньги.",
+   "example_ru": "Страховка КАСКО: в среднем компания зарабатывает, но владелец машины избегает катастрофического убытка."
+  },
+  {
+   "term": "Maximax",
+   "kid_ru": "Оптимист: «всё будет супер!» — смотрит в каждом варианте только на лучший исход и выбирает вариант с самым лучшим «лучшим».",
+   "tech_ru": "Maximax: max_i (max_j a_ij). Для каждой альтернативы берём максимум по состояниям и выбираем наибольший. Матрица курса: max(Small) = 60, max(Medium) = 100, max(Large) = 180 → Large (180). Критерий оптимиста, игнорирует риски.",
+   "en": "Maximax criterion: max_i(max_j a_ij) — the optimist's choice.",
+   "asked_as": [
+    "Which investment would an optimist choose?",
+    "The maximax criterion selects the alternative with ___"
+   ],
+   "trap_ru": "Maximax ≠ «максимальное среднее». Берётся лучшее из лучших. Не путать с maximin.",
+   "example_ru": "Стартап выбирает Large-инвестицию, надеясь на высокий спрос, — maximax."
+  },
+  {
+   "term": "Maximin (Wald)",
+   "kid_ru": "Пессимист: «всё будет плохо» — смотрит в каждом варианте на худший исход и выбирает тот, где худшее — наименее страшное.",
+   "tech_ru": "Wald criterion (Maximin): max_i (min_j a_ij). Минимумы: Small = 40, Medium = 10, Large = −60 → Small (40). Защищает худший случай (worst-case outcome); критерий осторожного/пессимиста.",
+   "en": "Wald criterion (Maximin): max_i(min_j a_ij) — protects the worst-case outcome.",
+   "asked_as": [
+    "Which investment protects the worst-case outcome?",
+    "The Wald criterion is also known as ___",
+    "Maximin chooses the best of the ___"
+   ],
+   "trap_ru": "Maximin = «максимум из минимумов». Wald = maximin (не minimax regret — это Savage).",
+   "example_ru": "Пенсионный фонд выбирает Small — даже при низком спросе получит 40."
+  },
+  {
+   "term": "Hurwicz criterion",
+   "kid_ru": "Реалист посередине: «немного верю в лучшее (α) и немного боюсь худшего (1 − α)» — смешивает оптимиста и пессимиста.",
+   "tech_ru": "Hurwicz: H_i = α·max_j a_ij + (1 − α)·min_j a_ij, α — коэффициент оптимизма (0 ≤ α ≤ 1). Слайд α = 0.6: Small 0.6·60 + 0.4·40 = 52; Medium 0.6·100 + 0.4·10 = 64; Large 0.6·180 + 0.4·(−60) = 84 → Large. В xlsx «Decision criteria» α = 0.7: 54 / 73 / 108 → Large. При α = 0.3: 46 / 37 / 12 → Small. α = 1 → maximax; α = 0 → maximin.",
+   "en": "Hurwicz criterion: H_i = α max_j a_ij + (1 − α) min_j a_ij, α = 0.6.",
+   "asked_as": [
+    "Which investment maximizes the Hurwicz score with α = 0.6?",
+    "When α = 1, the Hurwicz criterion becomes ___",
+    "What does α represent in the Hurwicz criterion?"
+   ],
+   "trap_ru": "α умножается на MAX (оптимизм), (1 − α) — на MIN. Перепутаешь — получишь другой ответ. Средний столбец в Hurwicz не участвует.",
+   "example_ru": "Менеджер с α = 0.6 (умеренный оптимист) по матрице курса выбирает Large: 84 > 64 > 52."
+  },
+  {
+   "term": "Laplace criterion",
+   "kid_ru": "Если ничего не знаешь о погоде, считаешь солнце, дождь и снег одинаково вероятными и смотришь, какой вариант лучше «в среднем».",
+   "tech_ru": "Laplace (equal likelihood): L_i = (1/n)·Σ_j a_ij — все состояния равновероятны. Small = 150/3 = 50; Medium = 190/3 ≈ 63.33; Large = 175/3 ≈ 58.33 → Medium. В Excel: =AVERAGE(C3:E3) или =SUM(C3:E3)/3.",
+   "en": "Laplace criterion: L_i = (1/n) Σ_j a_ij — which investment wins if all states are equally likely?",
+   "asked_as": [
+    "Which investment wins if all states are equally likely?",
+    "The Laplace criterion assumes ___",
+    "Laplace value of Medium is ___"
+   ],
+   "trap_ru": "Laplace использует ВСЕ столбцы с равными весами 1/n, а не вероятности 0.5/0.3/0.2 (это уже EMV).",
+   "example_ru": "Без прогноза спроса кафе усредняет выручку по трём сценариям и выбирает Medium."
+  },
+  {
+   "term": "Savage criterion (minimax regret)",
+   "kid_ru": "Сожаление: «эх, надо было выбрать другое!». Выбираем вариант, при котором самое большое возможное сожаление будет наименьшим.",
+   "tech_ru": "Savage (minimax regret): R_ij = max_k a_kj − a_ij (лучшее в столбце минус значение), затем min_i (max_j R_ij). Максимумы столбцов: 40, 80, 180. Regret: Small (0, 30, 120) → max 120; Medium (30, 0, 80) → 80; Large (100, 25, 0) → 100. Минимум из максимумов = 80 → Medium.",
+   "en": "Savage criterion (Minimax Regret): R_ij = max_k a_kj − a_ij; choose min_i(max_j R_ij).",
+   "asked_as": [
+    "Which investment minimizes the maximum regret?",
+    "Regret is calculated as ___",
+    "What is the maximum regret of Small?"
+   ],
+   "trap_ru": "Regret считают по СТОЛБЦУ (состоянию природы), а не по строке. И потом берут MIN из MAX, а не max из min.",
+   "example_ru": "Если спрос оказался High, а выбрали Small, сожаление = 180 − 60 = 120."
+  },
+  {
+   "term": "Expected monetary value (EMV) and EVPI",
+   "kid_ru": "Если знаешь шансы погоды (солнце 50%, облачно 30%, дождь 20%), умножаешь выручку на шансы и складываешь — выбираешь самое выгодное в среднем.",
+   "tech_ru": "EMV_i = Σ_j p_j·a_ij. При P(Low) = 0.5, P(Medium) = 0.3, P(High) = 0.2: Small = 20 + 15 + 12 = 47; Medium = 5 + 24 + 20 = 49; Large = −30 + 16.5 + 36 = 22.5 → Medium (49). В Excel: =SUMPRODUCT(C3:E3,$C$7:$E$7). Дерево решений: decision node (выбор Small/Medium/Large) → chance node с вероятностями → «сворачиваем» дерево назад (rollback), подставляя EMV. EVPI (стоимость совершенной информации) = EV с совершенной информацией − max EMV = (0.5·40 + 0.3·80 + 0.2·180) − 49 = 80 − 49 = 31; равна минимальной ожидаемой упущенной выгоде (EOL Medium = 0.5·30 + 0.3·0 + 0.2·80 = 31).",
+   "en": "Expected Monetary Value: EMV_i = Σ_j p_j a_ij; with P = 0.5 / 0.3 / 0.2, which investment has the highest expected profit?",
+   "asked_as": [
+    "Which investment has the highest expected profit?",
+    "EMV of Large is ___",
+    "What is the maximum amount you should pay for perfect information (EVPI)?"
+   ],
+   "trap_ru": "EMV использует заданные вероятности, Laplace — равные. На матрице курса оба выбирают Medium, но значения разные (49 vs 63.33). EVPI — это не EMV, а разница 80 − 49.",
+   "example_ru": "Маркетинговое исследование спроса стоит 40 — платить нельзя, т.к. EVPI = 31: даже идеальный прогноз стоит не больше 31."
+  },
+  {
+   "term": "Types of decisions",
+   "kid_ru": "Структурированное решение — как решать пример по правилу; неструктурированное — как выбрать профессию: правила нет, нужна интуиция.",
+   "tech_ru": "Unstructured: ЛПР должен дать суждение, оценку, инсайт (senior managers: «выходить ли на новый рынок?»). Structured: повторяющиеся и рутинные, есть определённая процедура (operational managers: «соответствует ли клиент критериям кредита?»). Semistructured: только часть задачи имеет чёткий ответ (middle managers: «почему отчёт о выполнении заказов в Миннеаполисе показывает спад?»). Улучшение сотен тысяч «маленьких» решений даёт большую годовую ценность. High-velocity automated decisions — алгоритмы для очень структурированных решений, человек исключён (HFT — сделки за 30 миллисекунд), нужны safeguards.",
+   "en": "Unstructured: decision maker must provide judgment, evaluation, and insight; Structured: repetitive and routine, definite procedure; Semistructured: only part of problem has clear-cut answer.",
+   "asked_as": [
+    "'Should we enter a new market?' is what type of decision?",
+    "Which managers make mostly unstructured decisions?",
+    "Decisions that are repetitive and routine are ___"
+   ],
+   "trap_ru": "Senior = unstructured, middle = more structured с неструктурированными компонентами (semi), operational = structured. Не наоборот.",
+   "example_ru": "Проверка кредитоспособности в Kaspi по скорингу — structured; решение открыть Kaspi в Азербайджане — unstructured."
+  },
+  {
+   "term": "Stages of decision making",
+   "kid_ru": "Как лечат: сначала понять, что болит (intelligence), придумать варианты лечения (design), выбрать одно (choice), лечиться и следить (implementation).",
+   "tech_ru": "Четыре стадии (Simon, Figure 12-2): 1 Intelligence — обнаружение, идентификация и понимание проблемы; 2 Design — поиск и исследование решений; 3 Choice — выбор среди альтернатив; 4 Implementation — внедрение и мониторинг. Классическая модель менеджмента — 5 функций: planning, organizing, coordinating, deciding, controlling. Три причины, почему IT-инвестиции не дают результата: information quality; management filters (избирательное внимание и предубеждения); organizational inertia and politics.",
+   "en": "Four stages: Intelligence (discovering, identifying, understanding problems), Design (identifying and exploring solutions), Choice (choosing among alternatives), Implementation (making the alternative work and monitoring).",
+   "asked_as": [
+    "In which stage of decision making are solutions identified and explored?",
+    "What is the first stage of the decision-making process?",
+    "Managers rejecting information that does not conform to prior conceptions is called ___"
+   ],
+   "trap_ru": "Intelligence — это НЕ «разведка данных/BI», а стадия обнаружения проблемы. Design — разработка вариантов, а не дизайн интерфейса.",
+   "example_ru": "Сеть аптек замечает падение продаж (intelligence), придумывает 3 варианта (design), выбирает скидки (choice), запускает и следит за KPI (implementation)."
+  },
+  {
+   "term": "Business intelligence and business analytics",
+   "kid_ru": "BI — это склад и полки с данными; BA — это инструменты (лупа, калькулятор), которыми ты эти данные изучаешь.",
+   "tech_ru": "Business intelligence — инфраструктура для сбора, хранения и анализа данных (databases, data warehouses, data marts). Business analytics — инструменты и техники анализа (OLAP, statistics, models, data mining). Шесть элементов BI-среды: data from business environment, BI infrastructure, business analytics toolset, managerial users and methods, delivery platform (MIS, DSS, ESS), user interface. Функции: production reports, parameterized reports, dashboards/scorecards, ad hoc query/search, drill down, forecasts/scenarios/models. 80% пользователей — casual users (production reports). Приложения: predictive analytics, data visualization, GIS. Стратегии: one-stop integrated solution (зависимость от вендора, switching costs) vs multiple best-of-breed (гибкость, но трудности интеграции).",
+   "en": "Business intelligence: infrastructure for collecting, storing, analyzing data (databases, data warehouses, data marts). Business analytics: tools and techniques for analyzing data (OLAP, statistics, models, data mining).",
+   "asked_as": [
+    "Data warehouses and data marts are part of ___",
+    "What percentage of BI users are casual users?",
+    "Which BI strategy makes the firm dependent on a single vendor?"
+   ],
+   "trap_ru": "BI = инфраструктура, BA = инструменты. OLAP и data mining — BA, а не BI-инфраструктура.",
+   "example_ru": "Kaspi хранит транзакции в data warehouse (BI) и строит модель оттока клиентов (BA, predictive analytics)."
+  },
+  {
+   "term": "Decision support systems (DSS)",
+   "kid_ru": "DSS — как калькулятор «а что, если…»: что будет с прибылью, если цена вырастет на 10%?",
+   "tech_ru": "DSS используют математические/аналитические модели и позволяют разные виды анализа: what-if analysis; sensitivity analysis (как меняется результат при изменении параметров — пример с точкой безубыточности галстуков, Figure 12-5); backward sensitivity analysis (какое значение входа нужно для целевого результата); multidimensional analysis / OLAP — например, pivot tables (Figure 12-6). Используют super users и бизнес-аналитики; operational и middle managers используют MIS для мониторинга и структурированных решений.",
+   "en": "Decision support systems use mathematical or analytical models and allow 'what-if' analysis, sensitivity analysis, backward sensitivity analysis, and multidimensional analysis/OLAP (e.g., pivot tables).",
+   "asked_as": [
+    "What-if analysis and sensitivity analysis are features of ___",
+    "A pivot table is an example of ___",
+    "Who typically uses DSS?"
+   ],
+   "trap_ru": "MIS — для operational/middle managers и структурированных решений; DSS — для super users/аналитиков. Backward sensitivity: от цели к входу.",
+   "example_ru": "Анализ: «сколько продаж нужно, чтобы выйти на прибыль 10 млн тг?» — backward sensitivity analysis."
+  },
+  {
+   "term": "Balanced scorecard and GDSS",
+   "kid_ru": "Balanced scorecard — это дневник с четырьмя оценками компании: деньги, клиенты, процессы и обучение. GDSS — умная доска, где группа анонимно голосует за идеи.",
+   "tech_ru": "Balanced scorecard — метод поддержки senior management: результаты измеряются по 4 измерениям: financial, business process, customer, learning & growth; каждое измеряется KPIs. GDSS (Group Decision Support Systems) — интерактивная система для решения неструктурированных проблем группой; специальное оборудование и ПО (обычно в конференц-залах), сбор, ранжирование, редактирование идей; может требовать фасилитатора; позволяет увеличить размер и продуктивность встречи; гарантирует анонимность; структурированные методы оценки идей.",
+   "en": "Balanced scorecard measures outcomes on four dimensions: financial, business process, customer, learning & growth, using KPIs. GDSS: interactive system to facilitate solution of unstructured problems by a group.",
+   "asked_as": [
+    "Which is NOT a dimension of the balanced scorecard?",
+    "KPIs are used in which framework?",
+    "GDSS facilitates the solution of ___ problems by a group."
+   ],
+   "trap_ru": "4 измерения BSC: financial, business process, customer, learning & growth. «Employee satisfaction» или «market share» отдельным измерением НЕ являются. GDSS — для НЕструктурированных задач.",
+   "example_ru": "Университет: financial (бюджет), customer (удовлетворённость студентов), business process (время выдачи справок), learning & growth (обучение преподавателей)."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Time value of money",
+   "q": "What is the present value of $110 received in one year at a 10% discount rate?",
+   "options": [
+    "$99",
+    "$121",
+    "$100",
+    "$110"
+   ],
+   "answer": 2,
+   "explain_ru": "PV = FV/(1+r)^t = 110/1.10 = 100. 121 = 110·1.1 — это ошибочное умножение; 99 = 110·0.9 — неверная формула."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Time value of money",
+   "q": "You can take $100 today or $110 in one year. If the discount rate is 20%, what is the PV of $110 and what should you choose?",
+   "options": [
+    "$110; indifferent",
+    "≈ $132; take $110 later",
+    "≈ $88; take $110 later",
+    "≈ $91.67; take $100 today"
+   ],
+   "answer": 3,
+   "explain_ru": "PV = 110/1.2 ≈ 91.67 < 100 → выгоднее $100 сегодня. 132 = 110·1.2 (умножение вместо деления); 88 = 110·0.8 (неверно)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Time value of money",
+   "q": "The higher the discount rate, the lower the present value of a given future amount.",
+   "answer": true,
+   "explain_ru": "Верно: PV = FV/(1+r)^t — r в знаменателе. При 10% PV(110) = 100, при 20% ≈ 91.67."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Time value of money",
+   "q": "In the course spreadsheet, 50,000 KZT is invested at 20% per year compounded monthly. What is the value after ONE month? (=50000*(1+0.2/12))",
+   "options": [
+    "≈ 50,833 KZT",
+    "60,000 KZT",
+    "≈ 51,681 KZT",
+    "≈ 50,200 KZT"
+   ],
+   "answer": 0,
+   "explain_ru": "Месячная ставка = 0.2/12 ≈ 0.016667; 50 000·1.016667 ≈ 50 833.33. 51 681 — это через ДВА месяца (50 000·1.016667²); 60 000 — 20% за год простым образом."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Expected value",
+   "q": "A lottery pays 250 with probability 0.5 and 0 with probability 0.5. What is E(X)?",
+   "options": [
+    "250",
+    "125",
+    "0",
+    "62.5"
+   ],
+   "answer": 1,
+   "explain_ru": "E(X) = 0.5·250 + 0.5·0 = 125. 62.5 — это certainty equivalent для U = √x, а не EV."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Expected value",
+   "q": "If a lottery has an expected value of $125, you will actually receive $125 when you play it once.",
+   "answer": false,
+   "explain_ru": "Неверно: в одной игре вы получите 250 или 0. EV — среднее при многократном повторении."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Expected utility and risk attitudes",
+   "q": "Which utility function represents a RISK-AVERSE decision maker in the lecture?",
+   "options": [
+    "U(x) = x (linear)",
+    "U(x) = constant",
+    "U(x) = √x (concave)",
+    "U(x) = x² (convex)"
+   ],
+   "answer": 2,
+   "explain_ru": "Risk aversion — вогнутая функция √x. x — risk neutral, x² — risk seeking."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Expected utility and risk attitudes",
+   "q": "With U(x) = √x, what is the expected utility of the lottery 250 (p = 0.5) / 0 (p = 0.5)?",
+   "options": [
+    "≈ 11.18",
+    "≈ 7.91",
+    "125",
+    "10"
+   ],
+   "answer": 1,
+   "explain_ru": "EU = 0.5·√250 + 0.5·√0 = 0.5·15.81 ≈ 7.91. 11.18 = √125 — это U(EV), а не EU; 10 = U(100)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Expected utility and risk attitudes",
+   "q": "A decision maker with U(x) = √x chooses between $100 certain and the lottery 250/0 (p = 0.5 each). What does she choose and why?",
+   "options": [
+    "$100 certain, because U(100) = 10 > EU(lottery) ≈ 7.91",
+    "The lottery, because EU ≈ 11.18 > 10",
+    "The lottery, because E(X) = 125 > 100",
+    "She is indifferent, because both give utility 10"
+   ],
+   "answer": 0,
+   "explain_ru": "Сравниваем полезности: √100 = 10 против 0.5·√250 ≈ 7.91 → берёт гарантированные $100. Сравнение по деньгам (125 > 100) — подход risk-neutral."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Expected utility and risk attitudes",
+   "q": "With U(x) = x² (x ≥ 0), what is EU of the lottery 250/0 (p = 0.5 each), and which option is preferred over $100 certain?",
+   "options": [
+    "62,500; the lottery",
+    "10,000; indifferent",
+    "15,625; $100 certain",
+    "31,250; the lottery"
+   ],
+   "answer": 3,
+   "explain_ru": "EU = 0.5·250² + 0.5·0² = 0.5·62 500 = 31 250 > U(100) = 100² = 10 000 → лотерея. 62 500 — забыли умножить на 0.5."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Expected utility and risk attitudes",
+   "q": "For a risk-neutral decision maker with U(x) = x, the lottery 250/0 (p = 0.5) is preferred to $100 certain.",
+   "answer": true,
+   "explain_ru": "Верно: EU = 0.5·250 = 125 > U(100) = 100."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Expected utility and risk attitudes",
+   "q": "With U(x) = √x: U(100) = 10, U(400) = 20, U(900) = 30. What does this illustrate?",
+   "options": [
+    "Constant marginal utility",
+    "Diminishing marginal utility",
+    "Increasing marginal utility",
+    "Risk seeking"
+   ],
+   "answer": 1,
+   "explain_ru": "+10 утилей требует +300, затем +500 долларов — каждая следующая сотня приносит меньше полезности: diminishing marginal utility."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Expected utility and risk attitudes",
+   "q": "Match each utility function with the attitude toward risk.",
+   "pairs": [
+    [
+     "U(x) = √x",
+     "Risk aversion (concave)"
+    ],
+    [
+     "U(x) = x",
+     "Risk neutrality"
+    ],
+    [
+     "U(x) = x²",
+     "Risk seeking (convex)"
+    ]
+   ],
+   "explain_ru": "Вогнутая — избегание риска, линейная — нейтральность, выпуклая — склонность к риску."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Expected utility and risk attitudes",
+   "q": "Expected utility is calculated as EU = Σ p_i·U(x_i).",
+   "answer": true,
+   "explain_ru": "Верно — формула со слайда «Expected Value vs. Expected Utility»."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Certainty equivalent and risk premium",
+   "q": "With U(x) = √x and the 250/0 lottery (p = 0.5), what is the certainty equivalent?",
+   "options": [
+    "62.5",
+    "100",
+    "7.91",
+    "125"
+   ],
+   "answer": 0,
+   "explain_ru": "U(CE) = EU = 0.5·√250 ≈ 7.906 → CE = 7.906² = 62.5. 125 — EV; 7.91 — EU в утилях, не в деньгах."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Certainty equivalent and risk premium",
+   "q": "In the same example (EV = 125, CE = 62.5), what is the risk premium?",
+   "options": [
+    "0",
+    "187.5",
+    "125",
+    "62.5"
+   ],
+   "answer": 3,
+   "explain_ru": "Risk premium = EV − CE = 125 − 62.5 = 62.5."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Certainty equivalent and risk premium",
+   "q": "Course spreadsheet: a lottery pays $1,000,000 or $0 with p = 0.5 each, U(x) = √x. EU = 0.5·√1,000,000 = 500. What is the certainty equivalent?",
+   "options": [
+    "$500,000",
+    "$707,107",
+    "$250,000",
+    "$500"
+   ],
+   "answer": 2,
+   "explain_ru": "CE = EU² = 500² = 250 000. 500 000 — это E[X]; 500 — EU в утилях."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Certainty equivalent and risk premium",
+   "q": "For a risk-averse decision maker, the certainty equivalent of a lottery is lower than its expected value.",
+   "answer": true,
+   "explain_ru": "Верно: 62.5 < 125. Для risk seeking — наоборот (например, CE ≈ 35 355 > 25 000 в xlsx)."
+  },
+  {
+   "type": "multi",
+   "level": 3,
+   "topic": "Certainty equivalent and risk premium",
+   "q": "Course spreadsheet (risk seeking, U = x²): lottery 50,000 KZT or 0 with p = 0.5 each. Choose TWO correct statements.",
+   "options": [
+    "The certainty equivalent ≈ 35,355 KZT, which is higher than E[X]",
+    "The certainty equivalent equals E[X] = 25,000 KZT, as for risk neutrality",
+    "E[X] = 25,000 KZT",
+    "E[U(X)] = 25,000²"
+   ],
+   "answer": [
+    0,
+    2
+   ],
+   "explain_ru": "E[X] = 0.5·50 000 = 25 000. E[U] = 0.5·50 000² = 1.25·10⁹ (а не 25 000²) → CE = √(1.25·10⁹) ≈ 35 355 (в файле округлено ≈ 35 300) > 25 000 — признак склонности к риску. CE = E[X] было бы только при U(x) = x."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Insurance and risk aversion",
+   "q": "W0 = 1000, P(loss of 900) = 0.1, U(x) = √x. What is EU without insurance?",
+   "options": [
+    "≈ 29.46",
+    "≈ 31.62",
+    "30",
+    "≈ 28.46"
+   ],
+   "answer": 0,
+   "explain_ru": "EU = 0.9·√1000 + 0.1·√100 = 0.9·31.62 + 1 ≈ 29.46. 30 = √900 (с страховкой); 31.62 = √1000 (без учёта риска)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Insurance and risk aversion",
+   "q": "In the course example, why would a risk-averse person pay $100 for insurance against an expected loss of $90?",
+   "options": [
+    "Because the premium is lower than the expected loss",
+    "Because she is risk seeking",
+    "Because EV(no insurance) is lower than 900",
+    "Because U(900) = 30 > EU(no insurance) ≈ 29.46"
+   ],
+   "answer": 3,
+   "explain_ru": "Ожидаемый убыток = 0.1·900 = 90 < 100, но для √x полезность гарантированных 900 (30) выше ожидаемой полезности риска (29.46)."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Maximax",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Which investment does the MAXIMAX criterion choose?",
+   "options": [
+    "Medium and Large equally",
+    "Large",
+    "Small",
+    "Medium"
+   ],
+   "answer": 1,
+   "explain_ru": "Максимумы строк: 60, 100, 180 → Large (180). Maximax — выбор оптимиста."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Maximin (Wald)",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Which investment does the MAXIMIN (Wald) criterion choose?",
+   "options": [
+    "Large, since it has the highest payoff",
+    "Medium",
+    "Small",
+    "Large"
+   ],
+   "answer": 2,
+   "explain_ru": "Минимумы строк: 40, 10, −60 → max = 40 → Small. Large (180) — это ответ maximax, а не maximin."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Hurwicz criterion",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Using the Hurwicz criterion with α = 0.6, what is the score of Large and which investment wins?",
+   "options": [
+    "108; Large",
+    "52; Small",
+    "84; Large",
+    "64; Medium"
+   ],
+   "answer": 2,
+   "explain_ru": "H = α·max + (1−α)·min. Large: 0.6·180 + 0.4·(−60) = 108 − 24 = 84; Medium: 60 + 4 = 64; Small: 36 + 16 = 52 → Large. 108 — это α = 0.7 (xlsx)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Hurwicz criterion",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). A pessimistic manager uses Hurwicz with α = 0.3. Which investment does she choose?",
+   "options": [
+    "Large (12)",
+    "Small (46)",
+    "Large (108)",
+    "Medium (37)"
+   ],
+   "answer": 1,
+   "explain_ru": "Small: 0.3·60 + 0.7·40 = 18 + 28 = 46; Medium: 30 + 7 = 37; Large: 54 − 42 = 12 → Small."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Hurwicz criterion",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Hurwicz with α = 0.45. Which investment has the highest score?",
+   "options": [
+    "Small (49.0)",
+    "Large (48.0)",
+    "Large (84.0)",
+    "Medium (50.5)"
+   ],
+   "answer": 3,
+   "explain_ru": "Small: 0.45·60 + 0.55·40 = 27 + 22 = 49; Medium: 45 + 5.5 = 50.5; Large: 81 − 33 = 48 → Medium. Задача показывает, что выбор зависит от α."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Hurwicz criterion",
+   "q": "When α = 1, the Hurwicz criterion gives the same choice as the maximax criterion.",
+   "answer": true,
+   "explain_ru": "Верно: H = 1·max + 0·min = max → maximax. При α = 0 — maximin."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Hurwicz criterion",
+   "q": "In the Hurwicz criterion H_i = α·max_j a_ij + (1 − α)·min_j a_ij, α represents the:",
+   "options": [
+    "Coefficient of optimism",
+    "Probability of the worst state",
+    "Discount rate",
+    "Regret"
+   ],
+   "answer": 0,
+   "explain_ru": "α — вес лучшего исхода, т.е. коэффициент оптимизма."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Laplace criterion",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Which investment does the LAPLACE criterion choose?",
+   "options": [
+    "Small (50)",
+    "Large (≈ 58.33)",
+    "Medium (≈ 63.33)",
+    "Large (180)"
+   ],
+   "answer": 2,
+   "explain_ru": "Средние: Small 150/3 = 50; Medium 190/3 ≈ 63.33; Large 175/3 ≈ 58.33 → Medium."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Savage criterion (minimax regret)",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). What are the maximum regrets of Small, Medium and Large, respectively?",
+   "options": [
+    "20, 90, 240",
+    "120, 80, 100",
+    "0, 0, 0",
+    "120, 100, 80"
+   ],
+   "answer": 1,
+   "explain_ru": "Максимумы столбцов 40/80/180. Regret Small: 0, 30, 120 → 120; Medium: 30, 0, 80 → 80; Large: 100, 25, 0 → 100."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Savage criterion (minimax regret)",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Which investment does the SAVAGE (minimax regret) criterion choose?",
+   "options": [
+    "Small",
+    "Small and Large equally",
+    "Large",
+    "Medium"
+   ],
+   "answer": 3,
+   "explain_ru": "Max regret: 120 / 80 / 100 → минимум 80 → Medium."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Savage criterion (minimax regret)",
+   "q": "In the Savage criterion, the regret R_ij is calculated as:",
+   "options": [
+    "The best payoff in that state (column) minus the actual payoff",
+    "The best payoff in that alternative (row) minus the actual payoff",
+    "The actual payoff minus the worst payoff",
+    "Probability times payoff"
+   ],
+   "answer": 0,
+   "explain_ru": "R_ij = max_k a_kj − a_ij: лучшее в столбце (при том же состоянии природы) минус фактическое."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Savage criterion (minimax regret)",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Demand turns out LOW, but the firm chose Large. What is its regret?",
+   "options": [
+    "100",
+    "60",
+    "0",
+    "−60"
+   ],
+   "answer": 0,
+   "explain_ru": "Лучший результат при Low = 40 (Small). Regret = 40 − (−60) = 100."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Expected monetary value (EMV) and EVPI",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). With P(Low) = 0.5, P(Medium) = 0.3, P(High) = 0.2, what is the EMV of Medium?",
+   "options": [
+    "47",
+    "22.5",
+    "63.33",
+    "49"
+   ],
+   "answer": 3,
+   "explain_ru": "EMV(Medium) = 0.5·10 + 0.3·80 + 0.2·100 = 5 + 24 + 20 = 49. 47 — Small; 22.5 — Large; 63.33 — Laplace."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Expected monetary value (EMV) and EVPI",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). With P = 0.5 / 0.3 / 0.2, which investment has the highest expected profit?",
+   "options": [
+    "Large (58.33)",
+    "Medium (49)",
+    "Large (22.5)",
+    "Small (47)"
+   ],
+   "answer": 1,
+   "explain_ru": "Small: 20 + 15 + 12 = 47; Medium: 5 + 24 + 20 = 49; Large: −30 + 16.5 + 36 = 22.5 → Medium."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Expected monetary value (EMV) and EVPI",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). With P = 0.5 / 0.3 / 0.2, what is the expected value of perfect information (EVPI)?",
+   "options": [
+    "80",
+    "33",
+    "31",
+    "49"
+   ],
+   "answer": 2,
+   "explain_ru": "EV с совершенной информацией = 0.5·40 + 0.3·80 + 0.2·180 = 20 + 24 + 36 = 80. EVPI = 80 − max EMV (49) = 31. 33 — ожидаемое сожаление Small."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Expected monetary value (EMV) and EVPI",
+   "q": "A decision tree: decision node → (A) take $100 for sure, or (B) chance node: $250 with p = 0.5, $0 with p = 0.5. Rolling back the tree with EMV, which branch is chosen and what is its value?",
+   "options": [
+    "A, 62.5",
+    "A, 100",
+    "B, 125",
+    "B, 250"
+   ],
+   "answer": 2,
+   "explain_ru": "Сворачиваем дерево: EMV(B) = 0.5·250 + 0 = 125 > 100 → B (для risk-neutral). Risk-averse с √x выбрал бы A — EMV не учитывает отношение к риску."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Expected monetary value (EMV) and EVPI",
+   "q": "In the course matrix, the Laplace criterion and the EMV criterion choose the same investment.",
+   "answer": true,
+   "explain_ru": "Верно: оба выбирают Medium (63.33 и 49 соответственно), хотя значения различны."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Expected monetary value (EMV) and EVPI",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Match each criterion with the investment it selects for the course matrix (EMV with P = 0.5/0.3/0.2, Hurwicz α = 0.6).",
+   "pairs": [
+    [
+     "Maximax",
+     "Large (180)"
+    ],
+    [
+     "Maximin (Wald)",
+     "Small (40)"
+    ],
+    [
+     "Savage (minimax regret)",
+     "Medium (max regret 80)"
+    ],
+    [
+     "EMV",
+     "Medium (49)"
+    ],
+    [
+     "Hurwicz α = 0.6",
+     "Large (84)"
+    ]
+   ],
+   "explain_ru": "Сводная таблица ответов по матрице курса — её стоит выучить."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Expected monetary value (EMV) and EVPI",
+   "q": "Matrix (rows = investment, columns = demand): Small: 40 / 50 / 60; Medium: 10 / 80 / 100; Large: −60 / 55 / 180 (Low / Medium / High). Choose THREE criteria that select MEDIUM for the course matrix.",
+   "options": [
+    "Savage (minimax regret)",
+    "EMV with P = 0.5 / 0.3 / 0.2",
+    "Laplace",
+    "Maximin (Wald criterion)",
+    "Maximax (optimistic criterion)"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Medium: Laplace (63.33), Savage (80), EMV (49). Maximax → Large, Maximin → Small."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Types of decisions",
+   "q": "'Should we enter a new market?' is an example of which type of decision?",
+   "options": [
+    "Structured",
+    "Semistructured",
+    "Automated high-velocity",
+    "Unstructured"
+   ],
+   "answer": 3,
+   "explain_ru": "Вопрос senior managers, требует суждения и инсайта — unstructured."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Types of decisions",
+   "q": "'Does the customer meet the criteria for credit?' is typically decided by whom, and what type of decision is it?",
+   "options": [
+    "Senior managers; unstructured",
+    "Operational managers; structured",
+    "Board of directors; semistructured",
+    "Middle managers; unstructured"
+   ],
+   "answer": 1,
+   "explain_ru": "Operational managers и рядовые сотрудники принимают structured решения по определённой процедуре."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Types of decisions",
+   "q": "Match each decision type with its description.",
+   "pairs": [
+    [
+     "Unstructured",
+     "Decision maker must provide judgment, evaluation, and insight"
+    ],
+    [
+     "Structured",
+     "Repetitive and routine with a definite procedure"
+    ],
+    [
+     "Semistructured",
+     "Only part of the problem has a clear-cut answer"
+    ]
+   ],
+   "explain_ru": "Определения со слайда 3 Laudon гл. 12."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Types of decisions",
+   "q": "High-velocity automated decision making (e.g., trades executed in 30 milliseconds) takes humans out of highly structured decisions and requires safeguards.",
+   "answer": true,
+   "explain_ru": "Верно — алгоритмы для высокоструктурированных решений; нужны safeguards и регулирование."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Stages of decision making",
+   "q": "Which is the correct order of the four stages of decision making?",
+   "options": [
+    "Intelligence → Design → Choice → Implementation",
+    "Intelligence → Choice → Design → Implementation",
+    "Choice → Design → Intelligence → Implementation",
+    "Design → Intelligence → Choice → Implementation"
+   ],
+   "answer": 0,
+   "explain_ru": "Порядок по Laudon: Intelligence, Design, Choice, Implementation."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Stages of decision making",
+   "q": "In which stage are solutions to the problem identified and explored?",
+   "options": [
+    "Implementation",
+    "Choice",
+    "Intelligence",
+    "Design"
+   ],
+   "answer": 3,
+   "explain_ru": "Design — identifying and exploring solutions. Intelligence — обнаружение проблемы."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Stages of decision making",
+   "q": "Choose THREE reasons why investments in IT do not always produce positive results (Laudon).",
+   "options": [
+    "Information quality",
+    "Organizational inertia and politics",
+    "Use of pivot tables and OLAP cubes",
+    "Management filters",
+    "Too many KPIs on the balanced scorecard"
+   ],
+   "answer": [
+    0,
+    1,
+    3
+   ],
+   "explain_ru": "Три причины: information quality, management filters, organizational inertia and politics."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Business intelligence and business analytics",
+   "q": "Databases, data warehouses and data marts form the:",
+   "options": [
+    "Decision support user interface",
+    "Business intelligence infrastructure",
+    "Balanced scorecard performance model",
+    "Business analytics toolset (OLAP)"
+   ],
+   "answer": 1,
+   "explain_ru": "BI — инфраструктура для сбора, хранения и анализа данных. BA — инструменты (OLAP, data mining)."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Business intelligence and business analytics",
+   "q": "According to Laudon, about 80% of BI users are casual users relying on production reports.",
+   "answer": true,
+   "explain_ru": "Верно — 80% casual users; power users создают отчёты, модели и прогнозы."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Business intelligence and business analytics",
+   "q": "Which BI strategy offers greater flexibility and independence but potential difficulties in integration?",
+   "options": [
+    "One-stop integrated solution",
+    "Group decision support",
+    "Multiple best-of-breed solution",
+    "Balanced scorecard"
+   ],
+   "answer": 2,
+   "explain_ru": "Best-of-breed: гибкость, но несколько вендоров и интеграция. One-stop — зависимость от одного вендора (switching costs)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Business intelligence and business analytics",
+   "q": "Choose THREE main functionalities of BI systems listed by Laudon.",
+   "options": [
+    "Dashboards/scorecards",
+    "Parameterized reports",
+    "Drill down",
+    "Inference engine",
+    "Payroll processing"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Функции: production reports, parameterized reports, dashboards/scorecards, ad hoc query, drill down, forecasts/scenarios/models. Inference engine — часть экспертной системы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Decision support systems (DSS)",
+   "q": "A pivot table is an example of which type of analysis?",
+   "options": [
+    "Multidimensional analysis / OLAP",
+    "Balanced scorecard",
+    "Production report",
+    "Backward sensitivity analysis"
+   ],
+   "answer": 0,
+   "explain_ru": "Слайд: Multidimensional analysis / OLAP – e.g. pivot tables."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Decision support systems (DSS)",
+   "q": "A manager asks: 'How many units must we sell to reach a profit of 10 million KZT?' Which DSS analysis is this?",
+   "options": [
+    "Pivot table production report",
+    "Backward sensitivity analysis",
+    "Forward what-if analysis",
+    "Drill-down analysis (OLAP)"
+   ],
+   "answer": 1,
+   "explain_ru": "От желаемого результата к требуемому входу — backward sensitivity analysis. What-if идёт от изменения входа к результату."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Balanced scorecard and GDSS",
+   "q": "Which is NOT one of the four dimensions of the balanced scorecard?",
+   "options": [
+    "Market share",
+    "Learning & growth",
+    "Customer",
+    "Financial"
+   ],
+   "answer": 0,
+   "explain_ru": "Четыре измерения: financial, business process, customer, learning & growth."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Balanced scorecard and GDSS",
+   "q": "GDSS are designed to facilitate the solution of structured problems by individuals.",
+   "answer": false,
+   "explain_ru": "Неверно: GDSS — для НЕструктурированных проблем, решаемых ГРУППОЙ."
+  }
+ ]
+}

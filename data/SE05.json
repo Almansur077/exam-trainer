@@ -1,0 +1,1319 @@
+{
+ "id": "SE05",
+ "subject": "SE",
+ "n": 5,
+ "title_ru": "Надёжные системы и продвинутая программная инженерия",
+ "title_en": "Dependable Systems & Advanced Software Engineering",
+ "source": "Lesson #05 Lecture + Practice; Book Chapters 10–21 (text file contains Ch. 10–12)",
+ "summary_ru": "Самая большая лекция курса. Часть 1 (гл. 10–14): dependability и её свойства (availability, reliability, safety, security, resilience), стоимость надёжности, социотехнический стек, надёжные процессы и формальные методы; модель fault → error → failure, fault avoidance/detection/tolerance, метрики POFOD/ROCOF/MTTF/AVAIL, правила надёжного программирования; safety vs reliability и safety case; security (CIA, уровни безопасности, требования, тестирование), resilience (4R) и кибербезопасность (Swiss cheese). Часть 2 (гл. 15–21): reuse, CBSE, распределённые системы, сервис-ориентированная инженерия и real-time. Практика — AI-assisted coding функции can_book с граничными тестами.",
+ "exam_focus_ru": [
+  "Определения свойств dependability: availability vs reliability vs safety vs security vs resilience (и «other»: repairability, maintainability, error tolerance)",
+  "Модель human error → fault → error → failure и fault avoidance / detection / tolerance",
+  "Метрики POFOD, ROCOF, MTTF (=1/ROCOF), availability — и в какой ситуации какую выбрать",
+  "Safety ≠ reliability (надёжная система может быть опасной); safety case; 4 отличия safety и security; risk avoidance/detection/mitigation; penetration testing",
+  "Resilience 4R (recognition, resistance, recovery, reinstatement), Swiss cheese model, 4 характеристики organizational resilience",
+  "Reuse: benefits vs problems; CBSE essentials и принципы; характеристики распределённых систем; свойства сервисов (loosely coupled, без requires-интерфейса)"
+ ],
+ "topics": [
+  {
+   "term": "System dependability",
+   "kid_ru": "Надёжный друг — тот, на кого можно положиться: он приходит вовремя, не подводит и не рассказывает твои секреты. Dependability системы — это насколько ей можно доверять.",
+   "tech_ru": "Dependability отражает степень доверия пользователя к системе — уверенность, что она будет работать как ожидается и не «откажет» при нормальном использовании. Охватывает взаимосвязанные атрибуты: reliability, availability, security (и др.). Важность: отказы затрагивают много людей; ненадёжные, небезопасные системы отвергаются пользователями; стоимость отказа может быть огромной (экономические потери, физический ущерб); возможна потеря информации с дорогим восстановлением. Причины отказов: hardware failure (ошибки проектирования/производства, конец срока службы), software failure (ошибки в спецификации, дизайне, реализации), operational failure (ошибки операторов — сейчас, возможно, крупнейшая единичная причина отказов в социотехнических системах). Стоимость dependability растёт экспоненциально с ростом требуемого уровня: (1) более дорогие техники разработки и железо, (2) больше тестирования и валидации, чтобы убедить клиента и регуляторов. Иногда выгоднее принять ненадёжную систему и платить за отказы, но это зависит от социальных/политических факторов (репутация); для бизнес-систем часто достаточно умеренного уровня.",
+   "en": "The dependability of a system reflects the user's degree of trust in that system: the extent of the user's confidence that it will operate as users expect and that it will not 'fail' in normal use.",
+   "asked_as": [
+    "Dependability of a system reflects ___",
+    "Which is now perhaps the largest single cause of system failures in socio-technical systems?",
+    "Why do dependability costs increase exponentially?"
+   ],
+   "trap_ru": "Крупнейшая причина отказов сейчас — НЕ software и НЕ hardware, а operational failure (человеческие ошибки операторов). Стоимость dependability растёт экспоненциально, а не линейно.",
+   "example_ru": "Если Kaspi «лежит» час в день зарплаты — затронуты миллионы людей, клиенты теряют доверие и уходят."
+  },
+  {
+   "term": "Dependability properties",
+   "kid_ru": "Пять качеств хорошего лифта: он работает, когда нужен (availability); привозит на правильный этаж (reliability); не травмирует людей (safety); в него не залезут хулиганы (security); после поломки быстро снова едет (resilience).",
+   "tech_ru": "Principal properties: Availability — вероятность, что система работает и может предоставлять полезные сервисы; Reliability — вероятность, что система правильно предоставляет сервисы, как ожидают пользователи; Safety — суждение о том, насколько вероятно, что система нанесёт вред людям или окружающей среде; Security — суждение о том, насколько система может противостоять случайным или преднамеренным вторжениям; Resilience — суждение о том, насколько хорошо система сохраняет непрерывность критических сервисов при разрушительных событиях (отказ оборудования, кибератаки). Other properties: Repairability (насколько систему можно починить после отказа), Maintainability (насколько её можно адаптировать к новым требованиям), Error tolerance (насколько можно избежать и допустить ошибки ввода пользователя). Зависимости: безопасная работа требует доступности и надёжности; данные, повреждённые атакой, делают систему ненадёжной; DoS-атаки делают систему недоступной; вирус — нельзя быть уверенным в надёжности и safety.",
+   "en": "Principal dependability properties: availability, reliability, safety, security, and resilience.",
+   "asked_as": [
+    "Which dependability property reflects the probability that the system will be up and running?",
+    "A judgment of how likely it is that the system will cause damage to people or its environment is ___",
+    "Which of the following is NOT a principal dependability property?"
+   ],
+   "trap_ru": "Availability = «работает в данный момент», reliability = «работает ПРАВИЛЬНО». Safety = вред людям/среде; Security = защита от вторжений. Maintainability и repairability — «other», не principal.",
+   "example_ru": "Insulin pump: reliability — правильная доза; safety — не навредить пациенту даже при сбое; security — никто не изменит дозу удалённо."
+  },
+  {
+   "term": "Sociotechnical systems",
+   "kid_ru": "Школа — это не только здание (компьютер), а ещё расписание, учителя, правила министерства и сами ученики. Если меняется закон, меняются и правила в школе, и расписание.",
+   "tech_ru": "ПО — часть более широкой системы с человеческой, социальной или организационной целью (пример — wilderness weather system как часть систем прогнозирования). Sociotechnical systems stack (снизу вверх): Equipment (устройства, часто со встроенными системами), Operating system (общие возможности для верхних уровней), Communications and data management (middleware, доступ к удалённым системам и БД), Application systems (специфическая функциональность для организации), Business processes (процессы с людьми и компьютерами), Organizations (стратегические бизнес-активности), Society (законы, регуляции, культура). Изменения на одном уровне распространяются на другие (holistic design): например, изменение регуляций (society) → изменения бизнес-процессов и ПО. Regulated systems (ядерные, авиадиспетчерские, медицинские устройства) должны быть одобрены внешним регулятором до ввода; нужен safety and dependability case; регулирование применяется ко всей социотехнической системе; документация для сертификации может стоить столько же, сколько сама разработка.",
+   "en": "Software systems are not isolated systems but are essential components of broader systems that have a human, social or organizational purpose.",
+   "asked_as": [
+    "Which layer of the sociotechnical systems stack includes laws, regulation and culture?",
+    "Middleware that provides access to remote systems and databases belongs to which layer?",
+    "Which systems are typically regulated systems?"
+   ],
+   "trap_ru": "Society — самый верхний уровень (законы, культура), Organizations — стратегия бизнеса, Business processes — процессы людей и компьютеров. Не путать communications/data management (middleware) с operating system.",
+   "example_ru": "Новые требования Нацбанка к KYC (society) меняют процесс открытия счёта (business process) и мобильное приложение (application)."
+  },
+  {
+   "term": "Dependable processes",
+   "kid_ru": "Чтобы пирог точно получился, повар пишет рецепт (explicitly defined), по которому любой повар испечёт такой же (repeatable), и пробует тесто несколькими разными способами, а не одним.",
+   "tech_ru": "Process diversity and redundancy: валидация не должна зависеть от одного подхода (например, только тестирования); избыточные и разнообразные активности дополняют друг друга и позволяют перекрёстную проверку. Проблема: избыточность и разнообразие повышают сложность и вероятность ошибок из-за непредвиденных взаимодействий; поэтому некоторые инженеры предпочитают простоту и обширную V&V (Airbus FCS — redundant/diverse; Boeing 777 FCS — без программного разнообразия). Характеристики dependable process: Explicitly defined (определённая модель процесса, собираются данные, доказывающие следование ей), Repeatable (не зависит от индивидуальной интерпретации, повторяем в разных проектах и командах). Активности: requirements reviews, requirements management, formal specification, system modeling, design and program inspections, static analysis, test planning and management. Agility: нужна сертификация и документация, up-front анализ требований — конфликтует с agile; agile-процесс с итерациями, test-first и вовлечением пользователей возможен, но «pure agile» непрактичен для dependable systems.",
+   "en": "A dependable process is explicitly defined and repeatable; redundant and diverse process activities are important especially for verification and validation.",
+   "asked_as": [
+    "Which characteristic means that a process does not rely on individual interpretation and judgment?",
+    "Why is 'pure agile' impractical for dependable systems engineering?",
+    "Which is a problem with adding redundancy and diversity?"
+   ],
+   "trap_ru": "Explicitly defined = есть модель процесса и доказательства следования ей; Repeatable = не зависит от людей. Избыточность — не «бесплатный плюс»: она добавляет сложность.",
+   "example_ru": "Банк проверяет модуль переводов и инспекцией кода, и static analysis, и тестами — разные активности ловят разные ошибки."
+  },
+  {
+   "term": "Formal methods",
+   "kid_ru": "Вместо того чтобы описывать дом словами («большой, уютный»), архитектор пишет точные формулы прочности — и может математически доказать, что дом не рухнет.",
+   "tech_ru": "Formal methods — подходы, основанные на математическом представлении и анализе ПО: formal specification; specification analysis and proof; transformational development; program verification. Verification-based approaches — доказывают эквивалентность разных представлений (спецификации и программы) → демонстрируют отсутствие ошибок реализации. Refinement-based approaches — представление систематически преобразуется в низкоуровневое (спецификация → реализация); при корректном преобразовании они эквивалентны (например, B method). Находят: ошибки и упущения в спецификации/дизайне (model checking находит, например, deadlock), несоответствия спецификации и программы. Польза: детальный анализ требований, автоматический анализ, снижение стоимости тестирования. Основная область — dependable systems. Ограниченное влияние: заказчики не понимают формальную спецификацию; сложно оценить выгоду; инженеры не знакомы с подходом; плохо масштабируется; несовместимо с agile.",
+   "en": "Formal methods are approaches to software development that are based on mathematical representation and analysis of software.",
+   "asked_as": [
+    "Which approach systematically transforms a specification into a lower-level implementation?",
+    "Why have formal methods had limited impact on practical software development?",
+    "The principal benefit of formal methods is ___"
+   ],
+   "trap_ru": "Verification-based = доказать, что спецификация и программа эквивалентны; Refinement-based = автоматически трансформировать спецификацию в реализацию. Главная польза — меньше ошибок, а не скорость разработки.",
+   "example_ru": "Система управления метро во Франции разработана B-методом: спецификация трансформирована в «корректную» программу."
+  },
+  {
+   "term": "Faults, errors and failures",
+   "kid_ru": "Ребёнок ошибся в рецепте (human error) → в записи рецепта опечатка (fault) → торт пекут неправильно, тесто не то (error — неправильное состояние) → гости получили невкусный торт (failure). Но если по этой странице рецепта никто не готовит — ничего плохого не случится.",
+   "tech_ru": "Модель Randell: Human error or mistake — поведение человека, вносящее fault; System fault — характеристика ПО, которая может привести к system error; System error — ошибочное состояние системы во время выполнения, которое может привести к неожиданному поведению; System failure — событие, когда система не предоставляет сервис, ожидаемый пользователями. Faults не обязательно приводят к errors (ошибочное состояние временное и «исправлено» до ошибки; faulty code никогда не выполняется). Errors не обязательно ведут к failures (встроенное обнаружение и восстановление; защитные механизмы).",
+   "en": "Failures are usually a result of system errors that are derived from faults in the system; however, faults do not necessarily result in errors, and errors do not necessarily lead to failures.",
+   "asked_as": [
+    "An erroneous system state during execution is called ___",
+    "Why do faults not necessarily result in system errors?",
+    "An event when the system does not deliver a service as expected by its users is ___"
+   ],
+   "trap_ru": "Порядок: human error → fault → error → failure. Fault — статический дефект в коде; error — состояние во время выполнения; failure — видимое пользователю событие.",
+   "example_ru": "Программист прибавляет 1 час к времени передачи без проверки 23:00 (fault) → переменная = 24.XX (error) → данные погоды не отправлены (failure)."
+  },
+  {
+   "term": "Fault management",
+   "kid_ru": "Три способа уберечь велосипед от аварии: учиться ездить аккуратно (avoidance), осматривать его перед поездкой (detection and removal), иметь шлем и запасное колесо, чтобы ехать дальше даже при поломке (tolerance).",
+   "tech_ru": "Reliability achievement: Fault avoidance — техники разработки, минимизирующие ошибки или перехватывающие их до внесения faults; Fault detection and removal — V&V-техники для обнаружения и исправления ошибок до ввода в эксплуатацию; Fault tolerance — run-time техники, чтобы faults не вели к errors и/или errors не вели к failures. Стоимость устранения остаточных дефектов растёт. Fault tolerance нужна при высоких требованиях к доступности или очень высокой стоимости отказа; нужна даже если доказано соответствие спецификации (спецификация или валидация могут быть ошибочны). Fault-tolerant architectures основаны на redundancy и diversity (flight control, reactor systems, telecom 24/7); по книге — protection systems, self-monitoring architectures, N-version programming. Dependable programming guidelines: 1) limit the visibility of information; 2) check all inputs for validity; 3) provide a handler for all exceptions; 4) minimize the use of error-prone constructs; 5) provide restart capabilities; 6) check array bounds; 7) include timeouts when calling external components; 8) name all constants that represent real-world values.",
+   "en": "Fault avoidance, fault detection and removal, and fault tolerance; fault tolerance means that the system can continue in operation in spite of software failure.",
+   "asked_as": [
+    "Run-time techniques that ensure system faults do not result in system failures are ___",
+    "Which is NOT a dependable programming guideline?",
+    "Fault-tolerant architectures are generally based on ___"
+   ],
+   "trap_ru": "Detection = ДО поставки (V&V); Tolerance = ВО ВРЕМЯ работы (run-time). Fault-tolerant архитектуры = redundancy + diversity.",
+   "example_ru": "Платёжный сервис вызывает внешний банк с timeout в 5 секунд и обрабатывает исключение, а не зависает навсегда."
+  },
+  {
+   "term": "Reliability and availability",
+   "kid_ru": "Reliability — как часто будильник звонит ПРАВИЛЬНО все дни подряд. Availability — включён ли будильник прямо сейчас, когда тебе надо проснуться.",
+   "tech_ru": "Reliability — вероятность безотказной работы за указанное время в данном окружении для данной цели. Availability — вероятность того, что система в момент времени работоспособна и может предоставить запрошенные сервисы. Оба выражаются количественно: availability 0.999 = работает 99.9% времени. Reliability формально определяется относительно спецификации (failure = отклонение от спецификации), но спецификации бывают неполными/неверными, и пользователи их не читают, поэтому на практике важнее perceived reliability. Functional reliability requirements — функции, которые избегают, обнаруживают или допускают faults; non-functional — количественно (число допустимых отказов, время доступности). Критичные системы с очень высокими требованиями: медицинские, телеком и энергетика, аэрокосмические, ядерные.",
+   "en": "Reliability: the probability of failure-free system operation over a specified time in a given environment for a given purpose. Availability: the probability that a system, at a point in time, will be operational and able to deliver the requested services.",
+   "asked_as": [
+    "An availability of 0.999 means that ___",
+    "Why is perceived reliability more important in practice?",
+    "The probability of failure-free operation over a specified time in a given environment is ___"
+   ],
+   "trap_ru": "Не перепутать: reliability — «за период времени без отказов»; availability — «в момент времени доступна». Availability зависит и от времени восстановления.",
+   "example_ru": "Сервис бронирования доступен 99.9% времени — в сутки он недоступен около 84 секунд."
+  },
+  {
+   "term": "Reliability metrics",
+   "kid_ru": "Как оценить, хороша ли кофемашина: сколько раз из 1000 нажатий она не налила кофе (POFOD), сколько поломок в неделю (ROCOF), сколько в среднем дней между поломками (MTTF) и какую долю времени она готова работать (availability).",
+   "tech_ru": "Reliability metrics — единицы измерения надёжности; измеряются через подсчёт операционных отказов относительно запросов и времени работы; для критичных систем нужна долгосрочная программа измерений. POFOD (probability of failure on demand) — вероятность отказа при запросе сервиса (0.001 = 1 из 1000); подходит, когда отказ при запросе может быть серьёзным, независимо от частоты запросов (например, защитная система реактора). ROCOF (rate of occurrence of failures) — вероятное число отказов за период или на число выполнений; для регулярных запросов (транзакционные системы). MTTF (mean time to failure) — обратная величина ROCOF, среднее время между отказами (ROCOF 2/час → MTTF 30 мин); для длинных транзакций (CAD). AVAIL — вероятность, что система работоспособна при запросе; зависит и от времени ремонта/перезапуска. Данные: число отказов на число запросов (POFOD); время/число транзакций между отказами (ROCOF, MTTF); время ремонта/перезапуска (availability). Reliability testing (statistical testing) — запуск программы, чтобы оценить достигнутый уровень надёжности; требует специально подготовленного набора данных, повторяющего реальный профиль входов (operational profile), т.к. данные defect testing нетипичны.",
+   "en": "Reliability metrics: probability of failure on demand (POFOD), rate of occurrence of failures (ROCOF)/mean time to failure (MTTF), and availability.",
+   "asked_as": [
+    "Which metric is most appropriate for a protection system that is rarely called on?",
+    "The reciprocal of ROCOF is ___",
+    "Which data is used to measure availability?"
+   ],
+   "trap_ru": "POFOD — для редких, но критичных запросов; ROCOF — для частых, регулярных запросов; MTTF = 1/ROCOF. Statistical testing ≠ defect testing (данные должны быть ТИПИЧНЫМИ).",
+   "example_ru": "Подушка безопасности срабатывает редко → POFOD. Онлайн-банк с тысячами транзакций → ROCOF (отказов на 1000 транзакций)."
+  },
+  {
+   "term": "Safety engineering",
+   "kid_ru": "Надёжный нож всегда хорошо режет (reliability), но безопасный нож ещё и не порежет ребёнка (safety). Нож может быть очень надёжным и при этом опасным.",
+   "tech_ru": "Safety — свойство системы работать нормально или ненормально без опасности травм/смерти людей и без ущерба окружающей среде. ПО в safety-critical системах: само управляет (решения ПО критичны) или проверяет/мониторит другие критичные компоненты (мониторинг двигателей самолёта). Reliability и availability — необходимые, но НЕ достаточные условия safety: reliability — соответствие спецификации; safety — система не наносит вреда независимо от соответствия спецификации. Reliable systems can be unsafe: dormant faults, specification errors (система работает по спецификации, но вызывает аварию), hardware failures с ложными входами, context-sensitive commands (правильная команда в неправильное время, часто ошибка оператора). Safety case — документированный набор доказательств, дающий убедительный и обоснованный аргумент, что система достаточно безопасна для данного применения в данном окружении; основан на структурированных аргументах (claim подтверждается evidence). Термины (книга): accident (mishap), hazard (условие, которое может привести к аварии), damage, hazard probability, hazard severity, risk.",
+   "en": "Safety is a property of a system that reflects the system's ability to operate, normally or abnormally, without danger of causing human injury or death and without damage to the system's environment.",
+   "asked_as": [
+    "Which statement about safety and reliability is correct?",
+    "A documented body of evidence that provides a convincing argument that a system is adequately safe is ___",
+    "Which is a reason why reliable systems can be unsafe?"
+   ],
+   "trap_ru": "Главная ловушка: «надёжная система всегда безопасна» — НЕВЕРНО. Reliability необходима, но недостаточна. Hazard — условие (потенциал), accident — само событие.",
+   "example_ru": "Инсулиновая помпа точно выполняет спецификацию, но спецификация не учла максимум дозы → система надёжна, но опасна."
+  },
+  {
+   "term": "Security engineering",
+   "kid_ru": "Безопасность дома: никто чужой не читает твой дневник (confidentiality), никто не испортил твои вещи (integrity), и ты всегда можешь зайти домой (availability).",
+   "tech_ru": "Security engineering — инструменты, техники и методы разработки и сопровождения систем, способных противостоять злонамеренным атакам; подобласть компьютерной безопасности. Security dimensions: Confidentiality (информация может быть раскрыта неавторизованным), Integrity (информация может быть повреждена), Availability (доступ к системе/данным может стать невозможным). Security levels: Infrastructure security (системы и сети, общая инфраструктура — задача системного администрирования), Application security (отдельные приложения — задача software engineering, проектирование для противодействия атакам), Operational security (безопасная эксплуатация — прежде всего человеческая и социальная проблема: не сообщать пароли, не оставлять компьютер залогиненным; компромисс безопасности и эффективности). System security management: user and permission management, software deployment and maintenance, attack monitoring, detection and recovery. Security — необходимое условие availability, reliability и safety: при вторжении исполняемая система может отличаться от разработанной, и гарантии надёжности/безопасности недействительны; DoS-атака делает систему недоступной; resilience — способность противостоять и восстанавливаться (чаще всего от кибератак).",
+   "en": "Security engineering: tools, techniques and methods to support the development and maintenance of systems that can resist malicious attacks that are intended to damage a computer-based system or its data.",
+   "asked_as": [
+    "Which security dimension is violated if information is disclosed to unauthorized people?",
+    "Application security is primarily a ___ problem",
+    "Why is security an essential prerequisite for reliability and safety?"
+   ],
+   "trap_ru": "Application security = проблема software engineering; Infrastructure security = проблема системного управления; Operational security = человеческая/социальная. Integrity = повреждение данных, Confidentiality = раскрытие.",
+   "example_ru": "Сотрудник оставил компьютер разблокированным и рассказал пароль коллеге — нарушение operational security."
+  },
+  {
+   "term": "Security specification and validation",
+   "kid_ru": "Защита от дождя (safety) и защита от вора (security) похожи — обе «чтобы не случилось плохое». Но дождь не думает, а вор хитрит, прячет следы и ищет слабое окно.",
+   "tech_ru": "Security — бизнес-вопрос: не тратить больше стоимости актива; risk-based подход, security policy на основе risk analysis (бизнес-, а не технический процесс). Политика (короткая, не технический документ) задаёт: какие активы защищать, уровень защиты для разных активов, обязанности пользователей/менеджеров/организации, существующие процедуры и технологии. Четыре отличия security от safety: 1) safety-проблемы случайны, а в security атакующий знает слабости; 2) при атаке атакующий может скрыть причину; 3) отключение системы может предотвратить safety-сбой, но отключение может быть целью атаки; 4) safety-события не генерирует разумный противник, а атакующий может зондировать защиту со временем. Типы требований: identification, authentication, authorisation, immunity, integrity, intrusion detection, non-repudiation, privacy, security auditing, system maintenance security. Классификация: risk avoidance (риски не могут возникнуть), risk detection (обнаружить и нейтрализовать до потерь), risk mitigation (восстановить активы после потерь). Security должна проектироваться изначально. Design compromises: performance (доп. проверки замедляют), usability (надо запоминать данные, больше шагов). Security testing трудно: требования «shall not»; атакующие умны. Validation: experience-based testing (анализ против известных атак), penetration testing (команда пытается взломать систему), tool-based analysis (password checkers и т.п.), formal verification (против формальной security-спецификации).",
+   "en": "Security specification has something in common with safety requirements specification – in both cases, your concern is to avoid something bad happening.",
+   "asked_as": [
+    "Requirements that define how the system can recover and restore assets after a loss are ___",
+    "A team established to breach the security of the system by simulating attacks performs ___",
+    "Which is a difference between safety and security specification?"
+   ],
+   "trap_ru": "Avoidance (не допустить) / Detection (обнаружить до потерь) / Mitigation (восстановить ПОСЛЕ потерь). Penetration testing ≠ experience-based: первый — реальные попытки взлома командой.",
+   "example_ru": "В Smart Campus: authentication — вход по KBTU ID; authorisation — студент отменяет только свои брони; non-repudiation — лог, кто отменил бронь."
+  },
+  {
+   "term": "Resilience engineering",
+   "kid_ru": "Резилиентность — как у неваляшки: её всё равно толкнут, но она быстро замечает, сопротивляется, встаёт и снова стоит ровно.",
+   "tech_ru": "Resilience — суждение о том, насколько хорошо система сохраняет непрерывность критических сервисов при разрушительных событиях (отказы оборудования, кибератаки). Essential ideas: некоторые сервисы — критические; некоторые события разрушительны; resilience — это суждение, метрик нет, оценивают эксперты. Assumptions: невозможно избежать всех отказов, поэтому цель — ограничить их стоимость и восстановиться; предполагается, что хорошая reliability engineering уже применена, поэтому фокус на внешних событиях (ошибки операторов, кибератаки). Activities (4R): Recognition (распознать ранние признаки отказа), Resistance (снизить вероятность отказа при раннем обнаружении; изоляция критичных частей; proactive — защиты встроены заранее, reactive — действия при обнаружении), Recovery (быстро восстановить критические сервисы), Reinstatement (восстановить все сервисы, нормальная работа).",
+   "en": "The resilience of a system is a judgment of how well that system can maintain the continuity of its critical services in the presence of disruptive events, such as equipment failure and cyberattacks.",
+   "asked_as": [
+    "Which resilience activity restores ALL system services so normal operation can continue?",
+    "Why is resilience described as a judgment?",
+    "Put the resilience activities in order"
+   ],
+   "trap_ru": "Recovery — восстановить КРИТИЧЕСКИЕ сервисы быстро; Reinstatement — восстановить ВСЕ сервисы. Метрик resilience нет — это суждение экспертов.",
+   "example_ru": "Банк под DDoS: заметили рост трафика (recognition), включили фильтры (resistance), подняли переводы (recovery), затем вернули все остальные функции (reinstatement)."
+  },
+  {
+   "term": "Cybersecurity",
+   "kid_ru": "Защита замка из нескольких стен, у каждой стены есть дырки (как в сыре). Враг проходит только тогда, когда дырки во всех стенах совпали.",
+   "tech_ru": "Cybercrime — незаконное использование сетевых систем. Cybersecurity шире, чем security engineering: социотехническая проблема защиты граждан, бизнеса и критической инфраструктуры от угроз, связанных с компьютерами и Интернетом; касается всех IT-активов организации. Факторы провала: незнание организацией серьёзности проблемы; плохой дизайн и небрежное применение процедур; человеческая беспечность; неверные компромиссы между usability и security. Socio-technical resilience: события легче обрабатывать в широкой социотехнической системе, а не только в ПО. Organizational resilience — 4 характеристики: responsiveness (адаптировать процессы к рискам), monitoring (следить за внутренними операциями и внешней средой), anticipation (предвидеть будущие события), learning (учиться на опыте, особенно на успешных ответах). Reason's Swiss Cheese Model: защитные слои имеют уязвимости (дырки), они динамичны; отказ происходит, когда дырки выстраиваются в линию. Resilient systems design: identifying critical services and assets; designing components for recognition, resistance, recovery, reinstatement (например, watchdog timer в диспетчерской скорой). Survivable systems analysis: system understanding, critical service identification, attack simulation, survivability analysis.",
+   "en": "Cybersecurity is a sociotechnical issue covering all aspects of ensuring the protection of citizens, businesses and critical infrastructures from threats that arise from their use of computers and the Internet.",
+   "asked_as": [
+    "According to the Swiss cheese model, system failures occur when ___",
+    "Which is NOT one of the four characteristics of organizational resilience?",
+    "Which factor contributes to cybersecurity failure?"
+   ],
+   "trap_ru": "Swiss cheese — отказ, когда дырки ВСЕХ слоёв совпали; дыры динамичны (меняют место и размер). Четыре характеристики: respond, monitor, anticipate, learn (не «ignore», не «outsource»).",
+   "example_ru": "Фишинговое письмо прошло спам-фильтр (дырка 1), сотрудник кликнул (дырка 2), антивирус устарел (дырка 3) — атака успешна."
+  },
+  {
+   "term": "Software reuse",
+   "kid_ru": "Инженеры строят машины из готовых колёс, двигателей и фар, а не изобретают колесо каждый раз. Так быстрее, дешевле и надёжнее.",
+   "tech_ru": "Переход к reuse-based разработке за последние 15–20 лет: лучше ПО, быстрее, дешевле. Уровни: System reuse (целые системы из нескольких программ), Application reuse (приложение без изменений или семейства приложений), Component reuse (от подсистем до отдельных объектов), Object and function reuse (маленькие компоненты одного объекта/функции). Benefits: accelerated development, effective use of specialists, increased dependability, lower development costs, reduced process risk, standards compliance. Problems: creating, maintaining, and using a component library; finding, understanding, and adapting reusable components; increased maintenance costs; lack of tool support; not-invented-here syndrome.",
+   "en": "Software engineering now recognizes that to achieve better software, more quickly and at lower cost, we need a design process that is based on systematic software reuse.",
+   "asked_as": [
+    "Which of the following is a problem with software reuse?",
+    "Which is NOT a benefit of software reuse?",
+    "Reusing small-scale components that implement a single well-defined object or function is ___"
+   ],
+   "trap_ru": "Increased dependability и reduced process risk — ПЛЮСЫ; increased maintenance costs и not-invented-here syndrome — МИНУСЫ. Not-invented-here = инженеры предпочитают переписать сами, а не довериться чужому.",
+   "example_ru": "Smart Campus использует готовую библиотеку календаря и сервис авторизации Google вместо собственной разработки."
+  },
+  {
+   "term": "Component-based software engineering",
+   "kid_ru": "Компоненты — как бытовые приборы с вилкой: любую лампу можно заменить другой, если вилка подходит к розетке (интерфейс), и не важно, что внутри лампы.",
+   "tech_ru": "CBSE — подход к разработке, основанный на повторном использовании «software components»; возник из-за провала ООП в эффективном reuse (отдельные классы слишком детальны и специфичны). Компоненты абстрактнее классов, это самостоятельные поставщики сервисов. CBSE essentials: независимые компоненты, специфицированные интерфейсами; стандарты компонентов для интеграции; middleware для совместимости; процесс разработки, ориентированный на reuse. Design principles: компоненты независимы; реализации скрыты; взаимодействие через чётко определённые интерфейсы; компонент заменяем другим, если интерфейс сохранён; инфраструктуры дают стандартные сервисы. Конкурирующие стандарты (Sun Enterprise Java Beans, Microsoft COM и .NET, CORBA CCM) помешали распространению CBSE. Executable service — независимый компонент с 'provides' интерфейсом, но без 'requires'; сервисы изначально основаны на стандартах; производительность может быть ниже, но подход заменяет CBSE во многих системах.",
+   "en": "Component-based software engineering (CBSE) is an approach to software development that relies on the reuse of entities called 'software components'.",
+   "asked_as": [
+    "CBSE emerged from the failure of ___ to support effective reuse",
+    "Which is NOT one of the CBSE essentials?",
+    "What hindered the uptake of CBSE?"
+   ],
+   "trap_ru": "Компонент можно заменить, если сохранён ИНТЕРФЕЙС (не реализация). Service = только 'provides', без 'requires'. Помешали CBSE именно МНОЖЕСТВЕННЫЕ конкурирующие стандарты.",
+   "example_ru": "Модуль оплаты подключается через интерфейс PaymentProvider — можно заменить провайдера, не трогая остальной код."
+  },
+  {
+   "term": "Distributed systems",
+   "kid_ru": "Много поваров на разных кухнях готовят один обед, но гостю кажется, что это один ресторан.",
+   "tech_ru": "Распределённая система — «коллекция независимых компьютеров, которая для пользователя выглядит как единая согласованная система»; почти все крупные системы сейчас распределённые; обработка информации распределена по нескольким компьютерам. Характеристики: Resource sharing (совместное использование железа и ПО), Openness (оборудование и ПО разных производителей), Concurrency (параллельная обработка для производительности), Scalability (рост пропускной способности добавлением ресурсов), Fault tolerance (продолжение работы после сбоя). Важно для enterprise-систем.",
+   "en": "A distributed system is a collection of independent computers that appears to the user as a single coherent system.",
+   "asked_as": [
+    "Which characteristic of distributed systems means using equipment and software from different vendors?",
+    "Increased throughput by adding new resources is ___",
+    "A distributed system is defined as ___"
+   ],
+   "trap_ru": "Openness = разные поставщики; Scalability = добавить ресурсы для роста; Concurrency = параллельность для производительности. Не путать scalability и concurrency.",
+   "example_ru": "Kaspi.kz работает на сотнях серверов, но пользователь видит одно приложение."
+  },
+  {
+   "term": "Service-oriented software engineering",
+   "kid_ru": "Сервис — как такси: тебе не нужна своя машина, ты вызываешь её, когда надо, и платишь только за поездку. Любая компания такси подойдёт, если работает по общим правилам.",
+   "tech_ru": "Service — «действие или исполнение, предлагаемое одной стороной другой; обычно нематериально и не приводит к владению». Суть: предоставление сервиса независимо от приложения, его использующего. Web service — слабо связанный (loosely coupled), повторно используемый компонент, инкапсулирующий отдельную функциональность, может быть распределённым и доступен программно; доступ через стандартные Интернет- и XML-протоколы. Сервисы независимы (нет requires interface), не зависят от платформы и языка. Преимущества: сервисы от любых провайдеров внутри/вне организации; публичная информация о сервисе; позднее связывание (до развёртывания или выполнения) — приложения адаптивны; оппортунистическое создание новых сервисов; оплата по использованию; приложения меньше (важно для мобильных), тяжёлые вычисления выносятся. Пример — in-car information system: GPS, service discovery находит подходящий сервис по месту; translation service позволяет пересекать границы. Interface design stages: logical interface design (операции, параметры, исключения), message design (SOAP — структура сообщений; логическая спецификация → WSDL), REST interface design (как операции отображаются на REST-операции и ресурсы).",
+   "en": "A web service is a loosely coupled, reusable software component that encapsulates discrete functionality, which may be distributed and programmatically accessed, using standard Internet and XML-based protocols.",
+   "asked_as": [
+    "Services are reusable components that are ___",
+    "Which benefit allows applications to delay the binding of services until deployment or execution?",
+    "For SOAP-based services, the logical specification is converted to a ___ description"
+   ],
+   "trap_ru": "Сервисы — loosely coupled и НЕ имеют requires-интерфейса. WSDL — для SOAP; для REST проектируют ресурсы и операции. Сервисы независимы от платформы и языка.",
+   "example_ru": "Приложение Smart Campus вызывает внешний сервис погоды и платит только за реальные запросы."
+  },
+  {
+   "term": "Real-time systems",
+   "kid_ru": "Подушка безопасности должна сработать за доли секунды. Если она откроется правильно, но через 5 секунд — это провал.",
+   "tech_ru": "Real-time system — система, корректность которой зависит и от результатов, и от времени, когда эти результаты получены. В ООП есть накладные расходы на производительность (доп. код для доступа к атрибутам и вызовов операций), что может сделать невозможным соблюдение real-time дедлайнов — поэтому для real-time программирования C предпочтительнее Java. Используются real-time OS.",
+   "en": "A real-time system is a software system where the correct functioning of the system depends on the results produced by the system and the time at which these results are produced.",
+   "asked_as": [
+    "The correct functioning of a real-time system depends on ___",
+    "Why may object-oriented languages be a problem for real-time systems?",
+    "For real-time programming, which language does the lecture prefer?"
+   ],
+   "trap_ru": "Real-time = важна не скорость «вообще», а своевременность: правильный, но поздний ответ — это отказ.",
+   "example_ru": "Система ABS в автомобиле должна отреагировать на блокировку колеса за миллисекунды."
+  },
+  {
+   "term": "AI-assisted coding",
+   "kid_ru": "ИИ — как помощник-повар: он может предложить рецепт и нарезать овощи, но пробуешь блюдо и решаешь, подавать ли его, ты сам.",
+   "tech_ru": "Практика #05: превращение требования в маленькую функцию с явным контрактом (can_book(start, end, now, blocked, existing)). ИИ помогает на стадиях Plan (шаги, предположения), Implement (первый черновик), Test (кандидатные тест-кейсы), Refine (точечное исправление); студент отвечает за scope и acceptance rules, понимание кода, ожидаемые результаты и запуск тестов, финальное изменение и объяснение. AC: 0 ≤ start < end ≤ 1440 и start > now; длительность ≤ 120 мин; комната не заблокирована; нет пересечений (касание концов допустимо — интервал включает start и исключает end); вернуть True только если всё выполнено, не изменять existing. Тестировать нормальные, граничные (ровно 120 мин, начало = now, касание) и невалидные случаи; сохранять v1, фиксировать доказательства, перезапускать весь набор тестов после каждого принятого изменения.",
+   "en": "Turn a requirement into a small function with clear inputs and outputs; use AI to propose code, then review each change; test normal, boundary, and invalid requests.",
+   "asked_as": [
+    "In AI-assisted coding, who is responsible for the expected results of tests?",
+    "Existing booking (600, 660); is request (660, 720) an overlap?",
+    "What should you do after each accepted AI change?"
+   ],
+   "trap_ru": "ИИ предлагает — человек решает и проверяет. Касание (660 после 600–660) — НЕ пересечение, потому что конец интервала исключается.",
+   "example_ru": "Неправильная проверка if start <= b and end >= a отклоняет допустимую бронь 660–720 — нужна строгая проверка start < b and end > a."
+  }
+ ],
+ "questions": [
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "System dependability",
+   "q": "The dependability of a system reflects:",
+   "options": [
+    "The number of lines of code",
+    "The speed of the development team",
+    "The user's degree of trust in that system",
+    "The price of the software license"
+   ],
+   "answer": 2,
+   "explain_ru": "Dependability — степень доверия пользователя: уверенность, что система работает как ожидается и не откажет при нормальном использовании."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "System dependability",
+   "q": "Which cause of failure is now perhaps the largest single cause of system failures in socio-technical systems?",
+   "options": [
+    "Operational failure (human operator mistakes)",
+    "Software failure (specification or design errors)",
+    "Hardware failure (components wearing out)",
+    "Compiler failure (incorrect code generation)"
+   ],
+   "answer": 0,
+   "explain_ru": "По лекции, ошибки операторов (operational failure) — возможно, крупнейшая единичная причина. Hardware — износ/производство, software — ошибки спецификации/дизайна/реализации."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "System dependability",
+   "q": "Match each cause of failure with its description.",
+   "pairs": [
+    [
+     "Hardware failure",
+     "Design and manufacturing errors or components reaching the end of their natural life"
+    ],
+    [
+     "Software failure",
+     "Errors in specification, design or implementation"
+    ],
+    [
+     "Operational failure",
+     "Human operators make mistakes"
+    ]
+   ],
+   "explain_ru": "Три причины отказов из лекции."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "System dependability",
+   "q": "Why do dependability costs tend to increase exponentially as higher levels of dependability are required?",
+   "options": [
+    "Because users are willing to pay a much higher price for dependable systems, so vendors raise prices",
+    "Because of costlier development techniques and hardware, and more testing and validation to convince clients and regulators",
+    "Because dependable systems need many more programmers whose only task is to write detailed documentation",
+    "Because dependable systems cannot reuse any existing components, so everything is developed from scratch"
+   ],
+   "answer": 1,
+   "explain_ru": "Две причины из лекции: дорогие техники и железо + больше тестирования/валидации для убеждения клиента и регуляторов."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "System dependability",
+   "q": "Because dependability is expensive, it may sometimes be more cost-effective to accept untrustworthy systems and pay for failure costs.",
+   "answer": true,
+   "explain_ru": "Да (dependability economics), но это зависит от социальных и политических факторов — репутация ненадёжных продуктов может стоить будущего бизнеса; для бизнес-систем часто достаточно умеренного уровня."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Dependability properties",
+   "q": "The probability that the system will be up and running and able to deliver useful services to users is:",
+   "options": [
+    "Reliability",
+    "Maintainability",
+    "Safety",
+    "Availability"
+   ],
+   "answer": 3,
+   "explain_ru": "Availability — система работает и способна предоставлять сервисы. Reliability — сервисы предоставляются ПРАВИЛЬНО; safety — отсутствие вреда; maintainability — адаптация к новым требованиям."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Dependability properties",
+   "q": "A judgment of how likely it is that the system can resist accidental or deliberate intrusions is:",
+   "options": [
+    "Security",
+    "Safety",
+    "Resilience",
+    "Error tolerance"
+   ],
+   "answer": 0,
+   "explain_ru": "Security — противостояние вторжениям. Safety — вред людям/среде; resilience — непрерывность критических сервисов; error tolerance — допуск ошибок ввода пользователя."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Dependability properties",
+   "q": "Match each dependability property with its description.",
+   "pairs": [
+    [
+     "Reliability",
+     "Probability that the system will correctly deliver services as expected by users"
+    ],
+    [
+     "Safety",
+     "How likely it is that the system will cause damage to people or its environment"
+    ],
+    [
+     "Resilience",
+     "How well the system maintains continuity of critical services during disruptive events"
+    ],
+    [
+     "Repairability",
+     "The extent to which the system can be repaired in the event of a failure"
+    ],
+    [
+     "Error tolerance",
+     "The extent to which user input errors can be avoided and tolerated"
+    ]
+   ],
+   "explain_ru": "Principal: availability, reliability, safety, security, resilience. Other: repairability, maintainability, error tolerance."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Dependability properties",
+   "q": "Choose THREE of the principal dependability properties.",
+   "options": [
+    "Availability",
+    "Reliability",
+    "Security",
+    "Portability",
+    "Usability"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Principal: availability, reliability, safety, security, resilience. Portability и usability не входят в этот список."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Sociotechnical systems",
+   "q": "Which layer of the sociotechnical systems stack contains laws, regulation and culture?",
+   "options": [
+    "Organizations",
+    "Business processes",
+    "Operating system",
+    "Society"
+   ],
+   "answer": 3,
+   "explain_ru": "Society — верхний уровень: законы, регуляции, культура. Organizations — стратегические бизнес-активности; business processes — процессы с людьми и компьютерами."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Sociotechnical systems",
+   "q": "Middleware that provides access to remote systems and databases belongs to which layer of the STS stack?",
+   "options": [
+    "Equipment and peripheral devices",
+    "Application systems (functionality)",
+    "Communications and data management",
+    "Business processes and workflows"
+   ],
+   "answer": 2,
+   "explain_ru": "Communications and data management = middleware для доступа к удалённым системам и БД."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Sociotechnical systems",
+   "q": "Regulation and compliance apply only to the software element of a critical system, not to the sociotechnical system as a whole.",
+   "answer": false,
+   "explain_ru": "Неверно: регулирование применяется ко всей социотехнической системе, а не только к ПО."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Dependable processes",
+   "q": "A process that does not rely on individual interpretation and judgment and can be repeated across projects and team members is:",
+   "options": [
+    "Explicitly defined",
+    "Repeatable",
+    "Agile",
+    "Diverse"
+   ],
+   "answer": 1,
+   "explain_ru": "Repeatable — не зависит от людей. Explicitly defined — есть модель процесса и собираются данные, что команда ей следовала."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Dependable processes",
+   "q": "Choose THREE activities that may be included in dependable processes.",
+   "options": [
+    "Requirements reviews",
+    "Static analysis",
+    "Design and program inspections",
+    "Skipping documentation to save time",
+    "Releasing without test planning"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Активности: requirements reviews, requirements management, formal specification, system modeling, inspections, static analysis, test planning and management. Отказ от документации и тест-планирования противоречит dependable process."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Dependable processes",
+   "q": "'Pure agile' is practical for dependable systems engineering because it minimizes documentation.",
+   "answer": false,
+   "explain_ru": "Неверно: для dependable систем нужны сертификация, документация и up-front анализ требований; agile-элементы можно использовать, но pure agile непрактичен."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Dependable processes",
+   "q": "Why do some engineers advocate simplicity and extensive V&V instead of redundancy and diversity?",
+   "options": [
+    "Diversity requires different hardware vendors, which is not allowed in most safety-critical domains",
+    "Redundancy is forbidden by most regulators, so it cannot be used in certified safety-critical systems",
+    "Redundancy and diversity increase system complexity and can cause errors through unanticipated interactions",
+    "Simplicity removes the need for testing, because simple software cannot contain any design faults"
+   ],
+   "answer": 2,
+   "explain_ru": "Избыточность увеличивает сложность и вероятность ошибок из-за непредвиденных взаимодействий (пример: Boeing 777 FCS без программного разнообразия, в отличие от Airbus)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Formal methods",
+   "q": "An approach where a specification is systematically transformed into a lower-level implementation is:",
+   "options": [
+    "Verification-based approach",
+    "Statistical testing",
+    "Penetration testing",
+    "Refinement-based approach"
+   ],
+   "answer": 3,
+   "explain_ru": "Refinement-based — трансформация спецификации в реализацию (например, B method). Verification-based — доказательство эквивалентности спецификации и программы."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Formal methods",
+   "q": "Choose TWO reasons why formal methods have had limited impact on practical software development.",
+   "options": [
+    "Problem owners cannot understand a formal specification",
+    "Formal methods are hard to scale up to large systems",
+    "Formal methods increase the number of faults",
+    "Formal methods cannot be used for dependable systems"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Причины: заказчики не понимают формальную спецификацию; сложно оценить выгоду; инженеры незнакомы; плохая масштабируемость; несовместимость с agile. Формальные методы СНИЖАЮТ число ошибок и применяются именно в dependable systems."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Formal methods",
+   "q": "The principal benefit of formal methods is reducing the number of faults in systems.",
+   "answer": true,
+   "explain_ru": "Да, поэтому основная область применения — dependable systems engineering, где стоимость отказа высока."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Faults, errors and failures",
+   "q": "An erroneous system state during execution that can lead to system behavior unexpected by users is a:",
+   "options": [
+    "System error",
+    "System fault",
+    "Human error",
+    "System failure"
+   ],
+   "answer": 0,
+   "explain_ru": "System error — состояние во время выполнения. Fault — характеристика (дефект) ПО; failure — событие, когда сервис не предоставлен; human error — поведение человека, вносящее fault."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Faults, errors and failures",
+   "q": "What is the correct order in Randell's fault–error–failure model?",
+   "options": [
+    "Failure → error → fault → human error",
+    "Human error → fault → error → failure",
+    "Fault → human error → failure → error",
+    "Error → failure → fault → human error"
+   ],
+   "answer": 1,
+   "explain_ru": "Человеческая ошибка вносит fault, fault приводит к error (состоянию), error — к failure (событию для пользователя)."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Faults, errors and failures",
+   "q": "Choose TWO reasons why faults do not necessarily result in system errors.",
+   "options": [
+    "The faulty code may never be executed",
+    "The erroneous state may be transient and corrected before an error arises",
+    "Faults always cause failures immediately",
+    "Users do not read specifications"
+   ],
+   "answer": [
+    0,
+    1
+   ],
+   "explain_ru": "Faults могут не вызвать error: код не выполняется или состояние временно и исправляется. Утверждение про «всегда сразу» — ложно; про спецификации относится к perceived reliability."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Faults, errors and failures",
+   "q": "System errors always lead to system failures.",
+   "answer": false,
+   "explain_ru": "Нет: error может быть исправлена встроенным обнаружением и восстановлением, а защитные механизмы могут предотвратить failure."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Faults, errors and failures",
+   "q": "Match each term with its definition (Randell's model).",
+   "pairs": [
+    [
+     "Human error",
+     "Human behavior that results in the introduction of faults"
+    ],
+    [
+     "System fault",
+     "A characteristic of a software system that can lead to a system error"
+    ],
+    [
+     "System error",
+     "An erroneous system state during execution"
+    ],
+    [
+     "System failure",
+     "An event when the system does not deliver a service as expected by users"
+    ]
+   ],
+   "explain_ru": "Модель fault–error–failure."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Fault management",
+   "q": "Run-time techniques used to ensure that system faults do not result in errors and/or that errors do not lead to failures are:",
+   "options": [
+    "Fault avoidance",
+    "Fault tolerance",
+    "Fault detection and removal",
+    "Fault injection"
+   ],
+   "answer": 1,
+   "explain_ru": "Fault tolerance — во время работы. Avoidance — не допустить ошибок при разработке; detection and removal — V&V до ввода."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Fault management",
+   "q": "Using verification and validation techniques to discover and remove faults before the system is deployed is:",
+   "options": [
+    "Fault detection and removal",
+    "Fault tolerance and recovery",
+    "Fault avoidance by design",
+    "Resilience engineering"
+   ],
+   "answer": 0,
+   "explain_ru": "Fault detection and removal — V&V, чтобы найти и убрать ошибки до развёртывания. Fault avoidance — техники разработки, уменьшающие шанс внести ошибку; fault tolerance — обработка ошибок во время работы; resilience engineering — ограничение последствий отказов и восстановление."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Fault management",
+   "q": "Even if a system has been proved to conform to its specification, it must also be fault tolerant.",
+   "answer": true,
+   "explain_ru": "Да: спецификация может содержать ошибки, а валидация может быть некорректной."
+  },
+  {
+   "type": "multi",
+   "level": 3,
+   "topic": "Fault management",
+   "q": "Choose THREE good practice guidelines for dependable programming.",
+   "options": [
+    "Check all inputs for validity",
+    "Provide a handler for all exceptions",
+    "Include timeouts when calling external components",
+    "Maximize the use of global variables",
+    "Use unnamed literal numbers for real-world values"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "8 рекомендаций: ограничить видимость информации, проверять все входы, обрабатывать все исключения, минимизировать error-prone конструкции, restart capabilities, проверять границы массивов, timeouts, именовать константы. Глобальные переменные и «магические числа» противоречат им."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Reliability and availability",
+   "q": "The probability of failure-free system operation over a specified time in a given environment for a given purpose is:",
+   "options": [
+    "Availability",
+    "Safety",
+    "Reliability",
+    "Security"
+   ],
+   "answer": 2,
+   "explain_ru": "Это определение reliability. Availability — вероятность работоспособности в момент времени."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Reliability and availability",
+   "q": "An availability of 0.999 means that:",
+   "options": [
+    "The system fails once every 999 requests",
+    "The mean time to failure is 999 hours",
+    "The system has 999 users",
+    "The system is up and running for 99.9% of the time"
+   ],
+   "answer": 3,
+   "explain_ru": "Availability 0.999 = система работает 99.9% времени (около 84 секунд недоступности в сутки по книге)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Reliability and availability",
+   "q": "Because specifications may be incomplete or incorrect and users don't read them, perceived reliability is more important in practice.",
+   "answer": true,
+   "explain_ru": "Да: система может соответствовать спецификации, но «отказывать» с точки зрения пользователей."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Reliability metrics",
+   "q": "Match each reliability metric with its meaning.",
+   "pairs": [
+    [
+     "POFOD",
+     "Probability that a demand for service results in a failure"
+    ],
+    [
+     "ROCOF",
+     "Number of failures observed relative to a time period or number of executions"
+    ],
+    [
+     "MTTF",
+     "Average time between observed system failures"
+    ],
+    [
+     "AVAIL",
+     "Probability that the system is operational when a demand is made"
+    ]
+   ],
+   "explain_ru": "POFOD, ROCOF, MTTF (= 1/ROCOF), availability."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Reliability metrics",
+   "q": "A protection system shuts down a chemical reactor if it overheats; demands on it are rare but a failure on demand is serious. Which reliability metric is most appropriate?",
+   "options": [
+    "ROCOF",
+    "MTTF",
+    "Lines of code",
+    "POFOD"
+   ],
+   "answer": 3,
+   "explain_ru": "POFOD — для ситуаций, когда отказ при запросе критичен, независимо от частоты запросов (пример из книги). ROCOF — для регулярных запросов; MTTF — для длинных транзакций."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Reliability metrics",
+   "q": "If ROCOF is two failures per hour, the mean time to failure (MTTF) is:",
+   "options": [
+    "2 hours",
+    "30 minutes",
+    "120 minutes",
+    "0.5 failures"
+   ],
+   "answer": 1,
+   "explain_ru": "MTTF — обратная величина ROCOF: 1 / (2 в час) = 30 минут (пример из книги)."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Reliability metrics",
+   "q": "A bank transaction system processes thousands of transactions per day. Which metric fits best for specifying its reliability?",
+   "options": [
+    "ROCOF",
+    "POFOD",
+    "Hazard severity",
+    "Safety case"
+   ],
+   "answer": 0,
+   "explain_ru": "При регулярных частых запросах — ROCOF (например, число отказов на 1000 транзакций)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Reliability metrics",
+   "q": "Reliability (statistical) testing can normally be included as part of ordinary defect testing, because defect test data is typical of actual usage.",
+   "answer": false,
+   "explain_ru": "Неверно: данные defect testing обычно нетипичны; для статистического тестирования нужен специальный набор, повторяющий реальный профиль входов (operational profile)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Safety engineering",
+   "q": "Which statement about safety and reliability is correct?",
+   "options": [
+    "A reliable system is always safe, because it behaves exactly as its specification says",
+    "Safety is concerned only with conformance of the system to its specification",
+    "Reliability and availability are necessary but not sufficient conditions for safety",
+    "Safety and reliability are the same property, measured as the probability of failure"
+   ],
+   "answer": 2,
+   "explain_ru": "Reliability необходима, но недостаточна: надёжные системы могут быть небезопасными. Safety — отсутствие вреда независимо от соответствия спецификации."
+  },
+  {
+   "type": "multi",
+   "level": 3,
+   "topic": "Safety engineering",
+   "q": "Choose THREE reasons why a reliable system can still be unsafe.",
+   "options": [
+    "Specification errors: the system behaves as specified but still causes an accident",
+    "Hardware failures generating spurious inputs",
+    "Context-sensitive commands, i.e. the right command at the wrong time",
+    "The system has too many unit tests",
+    "The system uses formal methods"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Причины unsafe reliable systems: ошибки спецификации, ложные входы от сбоев железа, правильная команда в неправильное время (часто ошибка оператора), dormant faults."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Safety engineering",
+   "q": "A documented body of evidence that provides a convincing and valid argument that a system is adequately safe for a given application in a given environment is a:",
+   "options": [
+    "Test plan",
+    "Safety case",
+    "Security policy",
+    "Use case"
+   ],
+   "answer": 1,
+   "explain_ru": "Safety case — документированный набор доказательств; основан на структурированных аргументах (claim + evidence)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Safety engineering",
+   "q": "According to the book, a condition with the potential for causing or contributing to an accident is a:",
+   "options": [
+    "Hazard",
+    "Damage",
+    "Risk",
+    "Mishap"
+   ],
+   "answer": 0,
+   "explain_ru": "Hazard — условие (например, отказ датчика глюкозы). Accident/mishap — само событие с вредом; damage — мера потерь; risk — вероятность аварии."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Security engineering",
+   "q": "Information in a system being disclosed to people or programs not authorized to access it violates:",
+   "options": [
+    "Integrity",
+    "Availability",
+    "Reliability",
+    "Confidentiality"
+   ],
+   "answer": 3,
+   "explain_ru": "Confidentiality — раскрытие. Integrity — повреждение/порча данных; availability — недоступность."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Security engineering",
+   "q": "Match each security level with its concern.",
+   "pairs": [
+    [
+     "Infrastructure security",
+     "Security of all systems and networks providing shared services to the organization"
+    ],
+    [
+     "Application security",
+     "Security of individual application systems or related groups of systems"
+    ],
+    [
+     "Operational security",
+     "Secure operation and use of the organization's systems"
+    ]
+   ],
+   "explain_ru": "Три уровня безопасности. Application security — задача software engineering; infrastructure — системного управления; operational — человеческая/социальная."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Security engineering",
+   "q": "Why are statements about the reliability and safety of an insecure networked system unreliable?",
+   "options": [
+    "Because security is unrelated to dependability, so security failures do not affect other attributes",
+    "Because networked systems cannot be tested at all before they are connected to the Internet",
+    "Because intrusion can change the executing system and/or its data, so it may differ from the developed system",
+    "Because safety and reliability apply only to hardware, not to software that runs over a network"
+   ],
+   "answer": 2,
+   "explain_ru": "Гарантии надёжности и безопасности основаны на том, что исполняемая система = разработанной; вторжение может это нарушить. Security — необходимое условие availability, reliability, safety."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Security specification and validation",
+   "q": "Requirements that set out how the system should be designed so that it can recover and restore system assets after some loss has occurred are:",
+   "options": [
+    "Risk mitigation requirements",
+    "Risk detection requirements",
+    "Risk avoidance requirements",
+    "Privacy requirements"
+   ],
+   "answer": 0,
+   "explain_ru": "Mitigation — восстановление после потерь. Avoidance — риск не может возникнуть; detection — обнаружить и нейтрализовать ДО потерь."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Security specification and validation",
+   "q": "Choose THREE differences between safety and security specification mentioned in the lecture.",
+   "options": [
+    "In security, you must assume attackers have knowledge of system weaknesses",
+    "An attacker may conceal the cause of a failure",
+    "Causing a shutdown may be the aim of an attack",
+    "Security problems are always accidental",
+    "Safety events are generated by an intelligent adversary"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Четыре отличия: атакующий знает слабости; может скрыть причину; отключение может быть целью атаки; атакующий — разумный противник, зондирующий защиту. В safety события случайны и без противника."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Security specification and validation",
+   "q": "A team is established whose goal is to breach the security of the system by simulating attacks. This is:",
+   "options": [
+    "Experience-based testing",
+    "Tool-based analysis",
+    "Penetration testing",
+    "Formal verification"
+   ],
+   "answer": 2,
+   "explain_ru": "Penetration testing — команда имитирует атаки. Experience-based — анализ против известных типов атак; tool-based — инструменты (password checkers); formal — проверка против формальной спецификации."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "Security specification and validation",
+   "q": "Adding extra security checks makes users enter a code from SMS on every action, and the system response becomes slower. Which design compromises are illustrated?",
+   "options": [
+    "Coverage and regression",
+    "Reliability and repairability",
+    "Openness and scalability",
+    "Performance and usability"
+   ],
+   "answer": 3,
+   "explain_ru": "Design compromises: performance (доп. проверки замедляют) и usability (доп. действия раздражают пользователей)."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Security specification and validation",
+   "q": "Security testing is difficult partly because security requirements are 'shall not' requirements that specify what should not happen.",
+   "answer": true,
+   "explain_ru": "Да: их трудно выразить как простые проверяемые ограничения, а атакующие умны и ищут лазейки."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Resilience engineering",
+   "q": "Match each resilience activity with its description.",
+   "pairs": [
+    [
+     "Recognition",
+     "The system or operators recognise early indications of system failure"
+    ],
+    [
+     "Resistance",
+     "Strategies used to reduce the probability that the system will fail"
+    ],
+    [
+     "Recovery",
+     "Critical system services are restored quickly"
+    ],
+    [
+     "Reinstatement",
+     "All system services are restored and normal operation continues"
+    ]
+   ],
+   "explain_ru": "4R: recognition → resistance → recovery → reinstatement."
+  },
+  {
+   "type": "tf",
+   "level": 1,
+   "topic": "Resilience engineering",
+   "q": "Resilience can be measured precisely using standard resilience metrics.",
+   "answer": false,
+   "explain_ru": "Неверно: resilience — это суждение (judgment), метрик нет; её оценивают эксперты, изучающие систему и процессы."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Resilience engineering",
+   "q": "Resilience engineering assumes that:",
+   "options": [
+    "All system failures can be avoided by good design, so it focuses on removing faults before deployment",
+    "It is impossible to avoid system failures, so it focuses on limiting their costs and recovering from them",
+    "Reliability engineering is unnecessary, so it replaces fault avoidance and fault tolerance techniques",
+    "Only hardware failures matter, so it focuses on adding redundant hardware to recover from them"
+   ],
+   "answer": 1,
+   "explain_ru": "Resilience engineering исходит из того, что отказов не избежать; также предполагается, что reliability engineering уже применена, поэтому фокус — внешние события (ошибки операторов, кибератаки)."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Cybersecurity",
+   "q": "According to Reason's Swiss Cheese Model, system failures occur when:",
+   "options": [
+    "A single defensive layer has a vulnerability that an attacker manages to exploit",
+    "The holes in all defensive layers line up and all of the defenses fail",
+    "Users choose weak passwords and the organization has no security policy",
+    "The defensive layers are added in the wrong order and block each other"
+   ],
+   "answer": 1,
+   "explain_ru": "Каждый слой имеет «дырки» (уязвимости), они динамичны; отказ — когда дырки всех слоёв совпали."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Cybersecurity",
+   "q": "Choose THREE factors that contribute to cybersecurity failure.",
+   "options": [
+    "Organizational ignorance of the seriousness of the problem",
+    "Human carelessness",
+    "Inappropriate trade-offs between usability and security",
+    "Too many formal specifications",
+    "Using fault-tolerant architectures"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Факторы: незнание серьёзности проблемы, плохой дизайн и небрежное применение процедур, человеческая беспечность, неверные компромиссы usability/security."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Cybersecurity",
+   "q": "Which of the following is NOT one of the four characteristics of organizational resilience?",
+   "options": [
+    "Responsiveness",
+    "Monitoring",
+    "Outsourcing",
+    "Anticipation"
+   ],
+   "answer": 2,
+   "explain_ru": "Четыре характеристики: responsiveness, monitoring, anticipation, learning."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Software reuse",
+   "q": "Which of the following is a PROBLEM with software reuse?",
+   "options": [
+    "Not-invented-here syndrome",
+    "Standards compliance",
+    "Accelerated development",
+    "Reduced process risk"
+   ],
+   "answer": 0,
+   "explain_ru": "Not-invented-here syndrome — проблема (инженеры предпочитают писать сами). Остальное — преимущества reuse."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Software reuse",
+   "q": "Choose THREE benefits of software reuse.",
+   "options": [
+    "Increased dependability",
+    "Lower development costs",
+    "Effective use of specialists",
+    "Increased maintenance costs",
+    "Lack of tool support"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Benefits: accelerated development, effective use of specialists, increased dependability, lower costs, reduced process risk, standards compliance. Increased maintenance costs и lack of tool support — проблемы."
+  },
+  {
+   "type": "match",
+   "level": 1,
+   "topic": "Software reuse",
+   "q": "Match each level of reuse with its description.",
+   "pairs": [
+    [
+     "System reuse",
+     "Complete systems, which may include several application programs"
+    ],
+    [
+     "Application reuse",
+     "An application incorporated without change or developed as an application family"
+    ],
+    [
+     "Component reuse",
+     "Components from sub-systems to single objects"
+    ],
+    [
+     "Object and function reuse",
+     "Small-scale components implementing a single well-defined object or function"
+    ]
+   ],
+   "explain_ru": "Четыре уровня reuse-based software engineering."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Component-based software engineering",
+   "q": "CBSE emerged from the failure of ___ to support effective reuse.",
+   "options": [
+    "The waterfall development model",
+    "Formal specification methods",
+    "Agile development methods",
+    "Object-oriented development"
+   ],
+   "answer": 3,
+   "explain_ru": "Отдельные классы слишком детальны и специфичны; компоненты абстрактнее и являются самостоятельными поставщиками сервисов."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Component-based software engineering",
+   "q": "Which of the following is NOT one of the CBSE essentials?",
+   "options": [
+    "Independent components specified by their interfaces",
+    "Component standards to facilitate component integration",
+    "Middleware that provides support for component interoperability",
+    "Components that expose their implementation to all clients"
+   ],
+   "answer": 3,
+   "explain_ru": "Реализация компонента СКРЫТА. Четвёртое essential — процесс разработки, ориентированный на reuse."
+  },
+  {
+   "type": "tf",
+   "level": 2,
+   "topic": "Component-based software engineering",
+   "q": "According to CBSE design principles, one component can be replaced by another if its interface is maintained.",
+   "answer": true,
+   "explain_ru": "Да: взаимодействие через чётко определённые интерфейсы позволяет заменять компоненты."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Component-based software engineering",
+   "q": "An executable service, as a type of independent component, has:",
+   "options": [
+    "A 'provides' interface but not a 'requires' interface",
+    "Both a 'provides' and a 'requires' interface",
+    "A 'requires' interface but not a 'provides' interface",
+    "Neither a 'provides' nor a 'requires' interface"
+   ],
+   "answer": 0,
+   "explain_ru": "Сервис имеет только provides-интерфейс; изначально основан на стандартах, поэтому сервисы разных поставщиков совместимы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Distributed systems",
+   "q": "A distributed system is best defined as:",
+   "options": [
+    "A single powerful mainframe computer that serves many users through remote terminals",
+    "A system whose data are stored in one central database shared by all its components",
+    "A collection of independent computers that appears to the user as a single coherent system",
+    "A set of separate computers that users access one by one as clearly independent systems"
+   ],
+   "answer": 2,
+   "explain_ru": "Определение со слайдов: коллекция независимых компьютеров, выглядящая для пользователя как одна система."
+  },
+  {
+   "type": "match",
+   "level": 2,
+   "topic": "Distributed systems",
+   "q": "Match each distributed system characteristic with its description.",
+   "pairs": [
+    [
+     "Openness",
+     "Use of equipment and software from different vendors"
+    ],
+    [
+     "Concurrency",
+     "Concurrent processing to enhance performance"
+    ],
+    [
+     "Scalability",
+     "Increased throughput by adding new resources"
+    ],
+    [
+     "Fault tolerance",
+     "The ability to continue in operation after a fault has occurred"
+    ]
+   ],
+   "explain_ru": "Характеристики: resource sharing, openness, concurrency, scalability, fault tolerance."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Service-oriented software engineering",
+   "q": "Services are reusable components that are:",
+   "options": [
+    "Tightly coupled and specific to one platform and language",
+    "Independent (no 'requires' interface) and loosely coupled",
+    "Written in Java and executed inside a single application",
+    "Dependent on the application that uses and configures them"
+   ],
+   "answer": 1,
+   "explain_ru": "Сервисы независимы, слабо связаны, не зависят от платформы и языка реализации."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Service-oriented software engineering",
+   "q": "Which benefit of the service-oriented approach allows an in-car system to find and bind to the most appropriate information service as the car moves?",
+   "options": [
+    "Applications can delay the binding of services until deployment or execution",
+    "Services must be chosen and bound when the system is programmed",
+    "Services are discovered at design time and then fixed for the system's life",
+    "Services are always free, so the car can switch providers at no cost"
+   ],
+   "answer": 0,
+   "explain_ru": "Позднее связывание: не нужно заранее решать, какой провайдер будет использован; service discovery находит подходящий сервис во время работы."
+  },
+  {
+   "type": "multi",
+   "level": 2,
+   "topic": "Service-oriented software engineering",
+   "q": "Choose THREE benefits of a service-oriented approach.",
+   "options": [
+    "Service users can pay for services according to their use",
+    "Applications can be made smaller, which is important for mobile devices",
+    "Opportunistic construction of new services is possible",
+    "Services must be implemented in the same language as the client",
+    "Services cannot be offered by external providers"
+   ],
+   "answer": [
+    0,
+    1,
+    2
+   ],
+   "explain_ru": "Benefits: оплата по использованию, меньшие приложения и вынос вычислений, оппортунистическое создание сервисов, провайдеры внутри и вне организации, позднее связывание."
+  },
+  {
+   "type": "mc",
+   "level": 2,
+   "topic": "Service-oriented software engineering",
+   "q": "For SOAP-based services, the logical interface specification is converted to a:",
+   "options": [
+    "REST resource",
+    "UML use-case diagram",
+    "WSDL description",
+    "Safety case"
+   ],
+   "answer": 2,
+   "explain_ru": "Message design (SOAP): структура входных/выходных сообщений; логическая спецификация → WSDL. Для REST проектируют, как операции отображаются на REST-операции и ресурсы."
+  },
+  {
+   "type": "mc",
+   "level": 1,
+   "topic": "Real-time systems",
+   "q": "The correct functioning of a real-time system depends on:",
+   "options": [
+    "Only the correctness of the results, not when they are produced",
+    "The number of developers and the speed of the development process",
+    "The user interface and how quickly users learn to operate it",
+    "The results produced and the time at which these results are produced"
+   ],
+   "answer": 3,
+   "explain_ru": "Real-time: важны и результат, и время его получения."
+  },
+  {
+   "type": "mc",
+   "level": 3,
+   "topic": "AI-assisted coding",
+   "q": "An existing booking is (600, 660). Intervals include the start and exclude the end. Which new request does NOT overlap it?",
+   "options": [
+    "(630, 690)",
+    "(660, 720)",
+    "(570, 690)",
+    "(615, 645)"
+   ],
+   "answer": 1,
+   "explain_ru": "(660, 720) начинается ровно в момент окончания существующей брони — касание, не пересечение. Остальные — частичное пересечение, внутри и охватывает."
+  },
+  {
+   "type": "tf",
+   "level": 3,
+   "topic": "AI-assisted coding",
+   "q": "With now=540, a booking request (540, 570) should be accepted, because it starts at the current time.",
+   "answer": false,
+   "explain_ru": "AC1 требует start > now (строго после текущего времени), поэтому начало ровно в now отклоняется."
+  }
+ ]
+}
